@@ -32,6 +32,7 @@ let capaGeoJson = null; // Capa para dibujar el polígono seleccionado
 let marker = null;      // Marcador informativo flotante
 let capaSatelitalGEE = null;
 let ultimaGeometriaConsultada = null;
+let ultimaConsultaParametros = null;
 
 /*=========================================
     2. CAPTURA DE ELEMENTOS DEL DOM
@@ -351,7 +352,11 @@ if (btnConsultar) {
         const loader = document.getElementById("loader");
         if (loader) loader.style.display = "flex";
         ultimaGeometriaConsultada = null;
+        ultimaConsultaParametros = null;
         if (window.ultimaConsultaGeoespacial) window.ultimaConsultaGeoespacial = null;
+        btnConsultar.disabled = true;
+        btnConsultar.dataset.originalText = btnConsultar.textContent;
+        btnConsultar.textContent = 'Procesando análisis…';
 
         // Limpieza de capas anteriores
         if (capaGeoJson && map.hasLayer(capaGeoJson)) map.removeLayer(capaGeoJson);
@@ -499,6 +504,7 @@ if (btnConsultar) {
                     const resultFinal = Number(anioFin) === Number(anioIni) ? resultInicio : await consultarAnio(anioFin);
                     const result = resultFinal;
                     ultimaGeometriaConsultada = geometriaUnificada;
+                    ultimaConsultaParametros = { geometria: geometriaUnificada, indice: ind, satelite: sat, anioInicio: Number(anioIni), anioFinal: Number(anioFin), departamento: isAmbiental ? 'Área Ambiental' : dep, provincia: isAmbiental ? capaAmb : prov, distrito: isAmbiental ? nomArea : dist, categoria: isAmbiental ? capaAmb : 'Límite político', area: tituloPopup };
                     const geoTemporal = Object.assign({}, geometriaUnificada, { _anio_final: Number(anioFin) });
                     const postTemporal = async (endpoint) => {
                         const response = await fetch(`${BASE_URL_API_REAL}/${endpoint}`, {
@@ -583,12 +589,16 @@ if (btnConsultar) {
                     if (status) status.textContent = "Error";
                 } finally {
                     if (loader) loader.style.display = "none";
+                    btnConsultar.disabled = false;
+                    btnConsultar.textContent = btnConsultar.dataset.originalText || 'EJECUTAR ANÁLISIS';
                 }
             })();
 
         } catch (error) {
             console.error("Error general:", error);
             if (loader) loader.style.display = "none";
+            btnConsultar.disabled = false;
+            btnConsultar.textContent = btnConsultar.dataset.originalText || 'EJECUTAR ANÁLISIS';
             generarResultadosManejoFallas();
         }
     });
@@ -665,6 +675,8 @@ if (btnLimpiar) {
         if (capaSatelitalGEE && map.hasLayer(capaSatelitalGEE)) map.removeLayer(capaSatelitalGEE);
 
         ultimaGeometriaConsultada = null;
+        ultimaConsultaParametros = null;
+        if (window.ultimaConsultaGeoespacial) window.ultimaConsultaGeoespacial = null;
         map.setView([-9.19, -75.0152], 6);
     });
 }
@@ -703,7 +715,7 @@ if (btnFullscreen) {
 if (btnTiff) {
     btnTiff.addEventListener("click", async (e) => {
         e.preventDefault();
-        if (!ultimaGeometriaConsultada) return alert("⚠️ No hay consulta activa con geometría.");
+        if (!ultimaConsultaParametros) return alert("⚠️ No hay una consulta válida para exportar. Ejecuta primero el análisis.");
         const loader = document.getElementById("loader");
         if (loader) loader.style.display = "flex";
 
@@ -712,9 +724,10 @@ if (btnTiff) {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    indice: indice.value,
-                    año: parseInt(anioInicio.value),
-                    geometria: ultimaGeometriaConsultada
+                    indice: ultimaConsultaParametros.indice,
+                    año: ultimaConsultaParametros.anioFinal,
+                    satelite: ultimaConsultaParametros.satelite,
+                    geometria: ultimaConsultaParametros.geometria
                 })
             });
             const data = await response.json();
@@ -734,22 +747,23 @@ if (btnTiff) {
 if (btnShp) {
     btnShp.addEventListener("click", async (e) => {
         e.preventDefault();
-        if (!ultimaGeometriaConsultada) return alert("⚠️ Realiza una consulta antes de descargar el SHP.");
+        if (!ultimaConsultaParametros) return alert("⚠️ Realiza una consulta válida antes de descargar el SHP.");
         const loader = document.getElementById("loader");
         if (loader) loader.style.display = "flex";
-        const isAmbiental = tipoConsulta && tipoConsulta.value === "conservacion";
+        const consulta = ultimaConsultaParametros;
         try {
             const response = await fetch(`${BASE_URL_API_REAL}/descargar-shp`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    departamento: isAmbiental ? "Área Ambiental" : (departamento?.value || ""),
-                    provincia: isAmbiental ? (capaAmbiental?.value || "") : (provincia?.value || ""),
-                    distrito: isAmbiental ? (nombreArea?.value || "") : (distrito?.value || ""),
-                    indice: indice?.value || "NDVI",
-                    año: parseInt(anioInicio?.value || "2020", 10),
-                    satelite: satelite?.value || "",
-                    geometria: ultimaGeometriaConsultada
+                    departamento: consulta.departamento,
+                    provincia: consulta.provincia,
+                    distrito: consulta.distrito,
+                    indice: consulta.indice,
+                    año: consulta.anioFinal,
+                    anio_final: consulta.anioFinal,
+                    satelite: consulta.satelite,
+                    geometria: consulta.geometria
                 })
             });
             if (!response.ok) throw new Error(await response.text() || `HTTP ${response.status}`);
@@ -761,7 +775,7 @@ if (btnShp) {
             document.body.appendChild(link);
             link.click();
             link.remove();
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
         } catch (error) {
             console.error("Error exportando SHP:", error);
             alert("❌ No se pudo generar el SHP: " + error.message);
@@ -774,19 +788,19 @@ if (btnShp) {
 if (btnPng) {
     btnPng.addEventListener("click", async (e) => {
         e.preventDefault();
-        if (!ultimaGeometriaConsultada) return alert("Realiza primero un análisis válido.");
+        if (!ultimaConsultaParametros) return alert("Realiza primero un análisis válido.");
         const loader = document.getElementById("loader");
         if (loader) loader.style.display = "flex";
         try {
             const response = await fetch(`${BASE_URL_API_REAL}/descargar-png`, {
                 method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ indice: indice.value, año: Number(anioFinal?.value || anioInicio.value), satelite: satelite.value, geometria: ultimaGeometriaConsultada })
+                body: JSON.stringify({ indice: ultimaConsultaParametros.indice, año: ultimaConsultaParametros.anioFinal, satelite: ultimaConsultaParametros.satelite, geometria: ultimaConsultaParametros.geometria })
             });
             if (!response.ok) throw new Error(await response.text() || "No se pudo renderizar el mapa.");
             const blob = await response.blob();
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.href = url; link.download = `GEOVISOR_${indice.value}_${anioFinal?.value || anioInicio.value}.png`;
+            link.href = url; link.download = `GEOVISOR_${ultimaConsultaParametros.indice}_${ultimaConsultaParametros.anioFinal}.png`;
             document.body.appendChild(link); link.click(); link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1500);
         } catch (err) {
@@ -799,25 +813,25 @@ if (btnPng) {
 if (btnPdf) {
     btnPdf.addEventListener("click", async (e) => {
         e.preventDefault();
-        if (!ultimaGeometriaConsultada) return alert("⚠️ Realiza una consulta antes de descargar el reporte.");
+        if (!ultimaConsultaParametros) return alert("⚠️ Realiza una consulta válida antes de descargar el reporte.");
         const loader = document.getElementById("loader");
         if (loader) loader.style.display = "flex";
 
-        const isAmbiental = tipoConsulta && tipoConsulta.value === "conservacion";
+        const consulta = ultimaConsultaParametros;
 
         try {
             const response = await fetch(`${BASE_URL_API_REAL}/descargar-pdf`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    departamento: isAmbiental ? "Área Ambiental" : (departamento?.value || "No especificado"),
-                    provincia: isAmbiental ? (capaAmbiental?.value || "Área de conservación") : (provincia?.value || "No especificada"),
-                    distrito: isAmbiental ? (nombreArea?.value || "Área seleccionada") : (distrito?.value || "No especificado"),
-                    indice: indice.value,
-                    año: Number(anioInicio.value),
-                    anio_final: Number(anioFinal?.value || anioInicio.value),
-                    satelite: satelite.value,
-                    geometria: ultimaGeometriaConsultada,
+                    departamento: consulta.departamento || "No especificado",
+                    provincia: consulta.provincia || "No especificada",
+                    distrito: consulta.distrito || "No especificado",
+                    indice: consulta.indice,
+                    año: consulta.anioInicio,
+                    anio_final: consulta.anioFinal,
+                    satelite: consulta.satelite,
+                    geometria: consulta.geometria,
                     resultados: { inicio: window.ultimaConsultaGeoespacial?.inicio || {}, final: window.ultimaConsultaGeoespacial?.final || {} },
                     serie_temporal: window.ultimaConsultaGeoespacial?.serie_temporal || [],
                     clasificacion: window.ultimaConsultaGeoespacial?.clasificacion || {},
@@ -830,7 +844,7 @@ if (btnPdf) {
                 const blob = await response.blob();
                 const link = document.createElement("a");
                 link.href = window.URL.createObjectURL(blob);
-                link.download = `REPORTE_${indice.value}_${anioInicio.value}.pdf`;
+                link.download = `REPORTE_${consulta.indice}_${consulta.anioInicio}_${consulta.anioFinal}.pdf`;
                 link.click();
                 setTimeout(() => URL.revokeObjectURL(link.href), 1500);
             } else {
