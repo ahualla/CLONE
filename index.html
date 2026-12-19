@@ -152,6 +152,48 @@
 
         /* ================= FOOTER ================= */
         footer { height: var(--footer-h); background: #fff; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-size: 9px; color: var(--text-muted); flex-shrink: 0; }
+
+        /* ================= RESPONSIVE / ACCESIBILIDAD ================= */
+        .btn:disabled, button:disabled { opacity: .55; cursor: wait; }
+        .form-control:focus, .search-input:focus, button:focus-visible, a:focus-visible {
+            outline: 2px solid #2563eb; outline-offset: 2px;
+        }
+        @media (max-width: 1450px) {
+            .workspace { grid-template-columns: 215px minmax(0, 1fr) 220px; }
+            .metrics-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .key-ind-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .chart-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 330px; }
+        }
+        @media (max-width: 1050px) {
+            body { height: auto; min-height: 100vh; overflow: auto; }
+            header { height: auto; min-height: var(--header-h); flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+            .logo-area { flex-wrap: wrap; }
+            .nav-links { margin-left: 0; gap: 10px; overflow-x: auto; max-width: 100%; }
+            .user-area { margin-left: auto; }
+            .workspace { display: flex; flex-direction: column; height: auto; min-height: 0; }
+            .col-left, .col-right, .col-center { overflow: visible; padding-right: 0; }
+            .col-left, .col-right { max-height: none; }
+            .center-top-panel { min-height: 360px; height: 45vh; }
+            .metrics-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .chart-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 360px; }
+            .chart-grid-complex { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+            .chart-grid-complex .chart-box { min-height: 190px; }
+            .key-ind-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            footer { min-height: var(--footer-h); height: auto; gap: 8px; flex-wrap: wrap; padding: 8px 12px; }
+        }
+        @media (max-width: 640px) {
+            .nav-links { width: 100%; gap: 12px; }
+            .nav-links li a { white-space: nowrap; font-size: 10px; }
+            .search-input { width: 145px; }
+            .center-top-panel { flex-direction: column; height: auto; }
+            .map-info-side { width: 100%; max-height: 180px; border-right: 0; border-bottom: 1px solid var(--border-color); }
+            #main-map { min-height: 340px; }
+            .metrics-row, .key-ind-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .chart-grid-4, .chart-grid-complex { grid-template-columns: 1fr; height: auto; }
+            .chart-grid-4 .chart-box, .chart-grid-complex .chart-box { min-height: 190px; }
+            .info-grid { grid-template-columns: 90px 1fr; }
+            footer { font-size: 8px; }
+        }
     </style>
 </head>
 <body>
@@ -161,13 +203,13 @@
             <div class="logo-icon"><div></div><div></div><div></div></div>
             <div class="logo-text"><h1>GEOVISOR PERÚ</h1><span>Plataforma de Análisis Geoespacial</span></div>
             <ul class="nav-links">
-                <li><a href="#">⌂ Inicio</a></li>
-                <li><a href="#" class="active">🗺️ Mapa</a></li>
-                <li><a href="#">📈 Análisis</a></li>
-                <li><a href="#">📄 Reportes</a></li>
-                <li><a href="#">⬇️ Descargas</a></li>
-                <li><a href="#">ℹ️ Acerca de</a></li>
-                <li><a href="#">❓ Ayuda</a></li>
+                <li><a href="#" data-nav="home">⌂ Inicio</a></li>
+                <li><a href="#" class="active" data-nav="map">🗺️ Mapa</a></li>
+                <li><a href="#" data-nav="analysis">📈 Análisis</a></li>
+                <li><a href="#" data-nav="report">📄 Reportes</a></li>
+                <li><a href="#" data-nav="downloads">⬇️ Descargas</a></li>
+                <li><a href="#" data-nav="about">ℹ️ Acerca de</a></li>
+                <li><a href="#" data-nav="help">❓ Ayuda</a></li>
             </ul>
         </div>
         <div class="user-area">
@@ -303,7 +345,7 @@
             <!-- 5. EXPORTACIÓN DE DATOS -->
             <div class="form-group">
                 <label>5. EXPORTACIÓN DE DATOS</label>
-                <div class="export-grid">
+                <div class="export-grid" id="downloads-section">
                     <div class="export-btn" id="btnTiff" style="cursor: pointer;"><span>📄</span>GeoTIFF</div>
                     <div class="export-btn" id="btnShp" style="cursor: pointer;"><span>🗺️</span>SHP</div>
                     <div class="export-btn" style="cursor: not-allowed; opacity: 0.5;"><span>📊</span>CSV</div>
@@ -397,7 +439,7 @@
             </div>
 
             <!-- Gráficos Fila 1 -->
-            <div class="chart-grid-4">
+            <div class="chart-grid-4" id="analysis-section">
                 <div class="chart-box">
                     <div class="c-header">CLASIFICACIÓN DEL CAMBIO DEL ÍNDICE</div>
                     <div class="c-body" style="flex-direction:row; padding:0;">
@@ -643,7 +685,7 @@
 </div>
 <style>@keyframes geoSpin{to{transform:rotate(360deg)}}</style>
 
-<footer>
+<footer id="about-section">
     <div><strong>GEOVISOR PERÚ v3.0</strong> | Plataforma de análisis espacial para investigación y conservación ambiental</div>
     <div>Datos: Google Earth Engine | Composición anual | WGS84 - EPSG:4326</div>
     <div>Desarrollado por: <strong>Alessandro Ahualla Molina</strong> 
