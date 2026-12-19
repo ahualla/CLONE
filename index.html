@@ -705,9 +705,9 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap)
                     const cambio = Number(ultimo.media) - Number(primero.media);
                     const cambioPct = Number(primero.media) !== 0 ? (cambio / Math.abs(Number(primero.media))) * 100 : null;
                     const duracion = Number(ultimo.anio) - Number(primero.anio);
-                    setText('temporalChange', cambioPct === null ? fmt(cambio) : (cambioPct >= 0 ? '+' : '') + cambioPct.toFixed(2) + '%');
-                    setText('temporalRate', duracion > 0 && cambioPct !== null ? (cambioPct / duracion).toFixed(3) + '% / año' : '--');
-                    setText('temporalSummary', 'Inicio ' + primero.anio + ': ' + fmt(primero.media) + ' | Final ' + ultimo.anio + ': ' + fmt(ultimo.media) + ' | Variación: ' + (cambioPct === null ? fmt(cambio) : cambioPct.toFixed(2) + '%'));
+                    setText('temporalChange', (cambio >= 0 ? '+' : '') + fmt(cambio));
+                    setText('temporalRate', duracion > 0 ? (cambio / duracion >= 0 ? '+' : '') + fmt(cambio / duracion) + ' / año' : '--');
+                    setText('temporalSummary', 'Inicio ' + primero.anio + ': ' + fmt(primero.media) + ' | Final ' + ultimo.anio + ': ' + fmt(ultimo.media) + ' | Cambio: ' + ((cambio >= 0 ? '+' : '') + fmt(cambio)));
                     setText('trendStatus', 'Comparación ' + primero.anio + '–' + ultimo.anio + ' (extremos)');
                 } else {
                     setText('temporalChange', '--');
@@ -720,7 +720,10 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap)
                 chartHist.data.datasets[0].data = [min,p25,median,mean,p75,max].map(v => v == null ? null : Number(v));
                 chartHist.update();
                 if ([min,p25,median,p75,max].every(v => v !== null && v !== undefined && Number.isFinite(Number(v)))) {
-                    chartBox.data.datasets[0].data = [[min,p25,median,p75,max].map(Number)]; chartBox.update();
+                    chartBox.data.datasets[0].data = [[min,p25,median,p75,max].map(Number)];
+                    chartBox.options.scales.y.min = Math.min(-1, Number(min));
+                    chartBox.options.scales.y.max = Math.max(1, Number(max));
+                    chartBox.update();
                 }
 
                 chartPie.data.labels = ['Índice calculado']; chartPie.data.datasets[0].data = [1];
