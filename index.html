@@ -814,7 +814,8 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 setText('legendMid',((Number(legend[1])+Number(legend[2]))/2).toFixed(2));
                 setText('legendMax',String(legend[2]));
                 setText('legendCaption',meta.satelite==='Sentinel 1'?'Retrodispersión / métrica radar':'Valores bajos → altos');
-                const indices = meta.indices || {}, indicators = meta.indicadores || {};
+                const indices = Object.assign({}, meta.indices || {}), indicators = meta.indicadores || {};
+                if (indices[meta.indice] == null) indices[meta.indice] = mean;
                 const ranges = {NDVI:[-1,1],EVI:[-1,1],SAVI:[-1,1],MSAVI:[-1,1],ARVI:[-1,1],NDRE:[-1,1],NDWI:[-1,1],MNDWI:[-1,1],NDMI:[-1,1],LSWI:[-1,1],NDSI:[-1,1],BSI:[-1,1],NBR:[-1,1],GCI:[0,5],BAI:[0,1000],CRI:[-1,5],VV:[-30,0],VH:[-35,0],VV_VH_RATIO:[0,20],RVI:[0,1]};
                 document.querySelectorAll('.progress-row').forEach(row => {
                     const key=row.querySelector('.prog-label')?.textContent?.trim();
