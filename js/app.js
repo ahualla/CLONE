@@ -478,21 +478,43 @@ if (btnConsultar) {
                     };
 
                     const resultInicio = await consultarAnio(anioIni);
-                    const resultFinal = Number(anioFin) === Number(anioIni)
-                        ? resultInicio
-                        : await consultarAnio(anioFin);
+                    const resultFinal = Number(anioFin) === Number(anioIni) ? resultInicio : await consultarAnio(anioFin);
                     const result = resultFinal;
-                    const serie = [
+                    const geoTemporal = Object.assign({}, geometriaUnificada, { _anio_final: Number(anioFin) });
+                    const postTemporal = async (endpoint) => {
+                        const response = await fetch(`${BASE_URL_API_REAL}/${endpoint}`, {
+                            method: "POST", headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ indice: ind, año: Number(anioIni), geometria: geoTemporal })
+                        });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok || data.status !== "success") throw new Error(data.detail || endpoint + " no disponible");
+                        return data;
+                    };
+                    let serie = [
                         { anio: Number(anioIni), media: Number(resultInicio.val_prom) },
-                        ...(Number(anioFin) !== Number(anioIni)
-                            ? [{ anio: Number(anioFin), media: Number(resultFinal.val_prom) }]
-                            : [])
+                        ...(Number(anioFin) !== Number(anioIni) ? [{ anio: Number(anioFin), media: Number(resultFinal.val_prom) }] : [])
                     ];
+                    let comparacion = null;
+                    if (Number(anioFin) !== Number(anioIni)) {
+                        const adicionales = await Promise.allSettled([
+                            postTemporal("serie-temporal-zona"),
+                            postTemporal("comparar-indice-zona")
+                        ]);
+                        if (adicionales[0].status === "fulfilled" && adicionales[0].value.serie?.length) {
+                            serie = adicionales[0].value.serie;
+                        } else {
+                            console.warn("Serie anual no disponible; se muestran los extremos:", adicionales[0].reason);
+                        }
+                        if (adicionales[1].status === "fulfilled") {
+                            comparacion = adicionales[1].value;
+                        } else {
+                            console.warn("Clasificación temporal no disponible:", adicionales[1].reason);
+                        }
+                    }
 
                     if (capaSatelitalGEE && map.hasLayer(capaSatelitalGEE)) map.removeLayer(capaSatelitalGEE);
                     capaSatelitalGEE = L.tileLayer(result.tile_url, {
-                        maxZoom: 18,
-                        attribution: "Google Earth Engine | GEOSPATIAL_PERU"
+                        maxZoom: 18, attribution: "Google Earth Engine | GEOSPATIAL_PERU"
                     }).addTo(map);
                     if (capaGeoJson) {
                         capaGeoJson.setStyle({ fillColor: "transparent", fillOpacity: 0 });
@@ -502,10 +524,18 @@ if (btnConsultar) {
                     if (valorProm) valorProm.textContent = result.val_prom ?? "--";
                     if (valorMax) valorMax.textContent = result.val_max ?? "--";
                     if (valorMin) valorMin.textContent = result.val_min ?? "--";
+                    window.ultimaConsultaGeoespacial = {
+                        indice: ind, anio: Number(anioIni), anio_final: Number(anioFin),
+                        geometria: geometriaUnificada, inicio: resultInicio, final: resultFinal,
+                        serie_temporal: serie, clasificacion: comparacion || {}
+                    };
+                    if (comparacion?.classification_tile_url && window.actualizarMapaReferencia) {
+                        window.actualizarMapaReferencia(comparacion, geometriaUnificada);
+                    }
                     if (window.actualizarDashboardGEE) {
                         window.actualizarDashboardGEE(result, {
                             indice: ind, anio: anioIni, anioFin, satelite: sat,
-                            area: tituloPopup, serie
+                            area: tituloPopup, serie, comparacion, geometria: geometriaUnificada
                         });
                     }
                     const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
@@ -715,27 +745,27 @@ if (btnShp) {
 }
 
 if (btnPng) {
-    btnPng.addEventListener("click", (e) => {
+    btnPng.addEventListener("click", async (e) => {
         e.preventDefault();
-        const isAmbiental = tipoConsulta && tipoConsulta.value === "conservacion";
-        if (!isAmbiental && departamento.value === "Seleccione...") return alert("⚠️ Realiza una consulta primero.");
-
-        const contenedorMapa = document.getElementById("main-map");
-        if (typeof html2canvas !== "undefined" && contenedorMapa) {
-            const loader = document.getElementById("loader");
-            if (loader) loader.style.display = "flex";
-            html2canvas(contenedorMapa, { useCORS: true, allowTaint: false }).then(canvas => {
-                const link = document.createElement("a");
-                link.download = `MAPA_${indice.value}_${anioInicio.value}.png`;
-                link.href = canvas.toDataURL("image/png");
-                link.click();
-            }).catch(err => {
-                console.error("Error captura PNG:", err);
-                alert("❌ No se pudo capturar la imagen del mapa.");
-            }).finally(() => { if (loader) loader.style.display = "none"; });
-        } else {
-            alert("⚠️ La librería html2canvas no está cargada.");
-        }
+        if (!ultimaGeometriaConsultada) return alert("Realiza primero un análisis válido.");
+        const loader = document.getElementById("loader");
+        if (loader) loader.style.display = "flex";
+        try {
+            const response = await fetch(`${BASE_URL_API_REAL}/descargar-png`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ indice: indice.value, año: Number(anioFinal?.value || anioInicio.value), geometria: ultimaGeometriaConsultada })
+            });
+            if (!response.ok) throw new Error(await response.text() || "No se pudo renderizar el mapa.");
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url; link.download = `GEOVISOR_${indice.value}_${anioFinal?.value || anioInicio.value}.png`;
+            document.body.appendChild(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } catch (err) {
+            console.error("Error exportando PNG:", err);
+            alert("No se pudo generar el PNG: " + err.message);
+        } finally { if (loader) loader.style.display = "none"; }
     });
 }
 
@@ -753,13 +783,18 @@ if (btnPdf) {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    departamento: isAmbiental ? "Área Ambiental" : departamento.value,
-                    provincia: isAmbiental ? capaAmbiental.value.toUpperCase() : provincia.value,
-                    distrito: isAmbiental ? nombreArea.value : distrito.value,
+                    departamento: isAmbiental ? "Área Ambiental" : (departamento?.value || "No especificado"),
+                    provincia: isAmbiental ? (capaAmbiental?.value || "Área de conservación") : (provincia?.value || "No especificada"),
+                    distrito: isAmbiental ? (nombreArea?.value || "Área seleccionada") : (distrito?.value || "No especificado"),
                     indice: indice.value,
-                    año: parseInt(anioInicio.value),
+                    año: Number(anioInicio.value),
+                    anio_final: Number(anioFinal?.value || anioInicio.value),
                     satelite: satelite.value,
-                    geometria: ultimaGeometriaConsultada
+                    geometria: ultimaGeometriaConsultada,
+                    resultados: window.ultimaConsultaGeoespacial?.final || {},
+                    serie_temporal: window.ultimaConsultaGeoespacial?.serie_temporal || [],
+                    clasificacion: window.ultimaConsultaGeoespacial?.clasificacion || {},
+                    graficos: window.obtenerGraficosReporte ? window.obtenerGraficosReporte() : {}
                 })
             });
             if (response.ok) {
