@@ -395,25 +395,24 @@
             <!-- Gráficos Fila 1 -->
             <div class="chart-grid-4">
                 <div class="chart-box">
-                    <div class="c-header">CLASIFICACIÓN DE COBERTURA</div>
+                    <div class="c-header">CLASIFICACIÓN DEL CAMBIO DEL ÍNDICE</div>
                     <div class="c-body" style="flex-direction:row; padding:0;">
                         <div style="width:40%; height:100%; position:relative;"><canvas id="chartPie"></canvas></div>
-                        <div style="width:60%; padding:4px; font-size:8px; display:flex; flex-direction:column; justify-content:center;">
-                            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#14532d">■ Veg. muy alta</span><strong>26.4%</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#22c55e">■ Veg. alta</span><strong>25.6%</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#a3e635">■ Veg. media</span><strong>17.5%</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#fcd34d">■ Veg. baja</span><strong>17.6%</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#b45309">■ Suelo desnudo</span><strong>6.8%</strong></div>
-                            <div style="display:flex; justify-content:space-between;"><span style="color:#64748b">■ Agua / Nubes</span><strong>6.1%</strong></div>
+                        <div id="pieLegend" style="width:60%; padding:4px; font-size:8px; display:flex; flex-direction:column; justify-content:center; gap:3px;">
+                            <div style="display:flex;justify-content:space-between;"><span>■ Disminución fuerte</span><strong id="classPct1">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span>■ Disminución moderada</span><strong id="classPct2">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span>■ Sin cambio</span><strong id="classPct3">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span>■ Aumento moderado</span><strong id="classPct4">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span>■ Aumento fuerte</span><strong id="classPct5">--</strong></div>
                         </div>
                     </div>
                 </div>
                 <div class="chart-box">
-                    <div class="c-header">RESUMEN ESTADÍSTICO REAL</div>
+                    <div class="c-header">RESUMEN ESTADÍSTICO DEL ÍNDICE</div>
                     <div class="c-body"><canvas id="chartHist"></canvas></div>
                 </div>
                 <div class="chart-box">
-                    <div class="c-header">DISTRIBUCIÓN (5 NÚMEROS)</div>
+                    <div class="c-header">DISTRIBUCIÓN ESTADÍSTICA (5 NÚMEROS)</div>
                     <div class="c-body"><canvas id="chartBox"></canvas></div>
                 </div>
                 <div class="chart-box">
@@ -447,7 +446,7 @@
                 </div>
                 
                 <div class="chart-box">
-                    <div class="c-header">MAPA DE REFERENCIA</div>
+                    <div class="c-header">MAPA DE CAMBIO CLASIFICADO (AÑO INICIAL → FINAL)</div>
                     <div class="c-body" style="padding:0; flex-direction:row;">
                         <div style="width:55%; height:100%; position:relative; padding:4px;"><div id="mini-map"></div></div>
                         <div style="width:45%; display:flex; flex-direction:column; justify-content:center; gap:4px; font-size:8px; padding:4px;">
@@ -639,15 +638,31 @@
     <script src="js/app.js"></script>
 
     <script>
+        let miniMap = null;
+        let miniMapLayer = null;
+        let miniMapOutline = null;
+
         document.addEventListener('DOMContentLoaded', () => {
             
             /* Mapa principal inicializado por js/app.js con capas y consultas reales. */
 
 /* ================= MINI MAPA (MAPA DE CAMBIO) ================= */
-const miniMap = L.map('mini-map', { zoomControl: false, attributionControl: false }).setView([-7.38, -79.43], 10);
+miniMap = L.map('mini-map', { zoomControl: false, attributionControl: false, scrollWheelZoom: false }).setView([-9.19, -75.0152], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(miniMap);
 
-// Agregamos la capa base de OpenStreetMap
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap);
+window.actualizarMapaReferencia = (comparacion, geometria) => {
+    if (!miniMap || !comparacion || !comparacion.classification_tile_url) return;
+    if (miniMapLayer) miniMap.removeLayer(miniMapLayer);
+    if (miniMapOutline) miniMap.removeLayer(miniMapOutline);
+    miniMapLayer = L.tileLayer(comparacion.classification_tile_url, { opacity: 0.88, maxZoom: 18, attribution: 'Google Earth Engine' }).addTo(miniMap);
+    if (geometria) {
+        miniMapOutline = L.geoJSON({ type: 'Feature', properties: {}, geometry: geometria }, {
+            style: { color: '#111827', weight: 2, fillOpacity: 0 }
+        }).addTo(miniMap);
+        const bounds = miniMapOutline.getBounds();
+        if (bounds.isValid()) miniMap.fitBounds(bounds, { padding: [8, 8], maxZoom: 11 });
+    }
+};
 
 
             setTimeout(() => { miniMap.invalidateSize(); }, 500);
