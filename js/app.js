@@ -254,6 +254,7 @@ if (satelite) satelite.addEventListener("change", () => { validarYFiltrarAniosPo
 =========================================*/
 let ubigeoOficial = [];
 let catalogoANP = null;
+const geojsonCache = new Map();
 
 async function cargarDepartamentosReal() {
     if (!departamento || !provincia || !distrito) return;
@@ -426,11 +427,17 @@ if (btnConsultar) {
             const valorBuscadoNormalizado = normalizarTexto(valorFiltro);
             const depBuscadoNormalizado = normalizarTexto(dep);
 
-            for (const url of archivosAPescar) {
+            const datasetsGeoJSON = await Promise.all(archivosAPescar.map(async url => {
+                if (geojsonCache.has(url)) return { url, data: geojsonCache.get(url) };
                 const response = await fetch(url, { cache: "force-cache" });
                 if (!response.ok) throw new Error("No se pudo cargar " + url + " (" + response.status + ").");
-                const geojsonData = await response.json();
-
+                const data = await response.json();
+                if (!Array.isArray(data.features)) throw new Error("El archivo " + url + " no contiene una colección GeoJSON válida.");
+                geojsonCache.set(url, data);
+                return { url, data };
+            }));
+            for (const dataset of datasetsGeoJSON) {
+                const geojsonData = dataset.data;
                 const filtrados = geojsonData.features.filter(f => {
                     if (!f.properties || !f.geometry) return false;
                     if (isAmbiental) {
@@ -719,6 +726,7 @@ if (btnFullscreen) {
         } else {
             document.exitFullscreen();
         }
+        setTimeout(() => map.invalidateSize(), 250);
     });
 }
 
