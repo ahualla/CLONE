@@ -509,14 +509,23 @@ if (btnConsultar) {
                         if (!response.ok || data.status !== "success") throw new Error(data.detail || endpoint + " no disponible");
                         return data;
                     };
+                    const postFinal = async (endpoint) => {
+                        const response = await fetch(`${BASE_URL_API_REAL}/${endpoint}`, {
+                            method: "POST", headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ indice: ind, año: Number(anioFin), satelite: sat, geometria: geometriaUnificada })
+                        });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok || data.status !== "success") throw new Error(data.detail || endpoint + " no disponible");
+                        return data;
+                    };
                     let serie = [
                         { anio: Number(anioIni), media: Number(resultInicio.val_prom) },
                         ...(Number(anioFin) !== Number(anioIni) ? [{ anio: Number(anioFin), media: Number(resultFinal.val_prom) }] : [])
                     ];
                     let comparacion = null;
                     const adicionales = await Promise.allSettled([
-                        postTemporal("resumen-indices-zona"),
-                        postTemporal("indicadores-ambientales-zona"),
+                        postFinal("resumen-indices-zona"),
+                        postFinal("indicadores-ambientales-zona"),
                         ...(Number(anioFin) !== Number(anioIni) ? [postTemporal("serie-temporal-zona"), postTemporal("comparar-indice-zona")] : [])
                     ]);
                     const resumenIndices = adicionales[0].status === "fulfilled" ? adicionales[0].value : null;
