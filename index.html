@@ -370,7 +370,7 @@
                     <div id="main-map"></div>
                     
                     <div class="legend-box">
-                        <div style="font-weight: 800; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">LEYENDA NDVI</div>
+                        <div style="font-weight: 800; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">VISUALIZACIÓN DEL ÍNDICE</div>
                         <div class="legend-item"><div class="legend-color" style="background:#64748b;"></div>Agua / Nubes</div>
                         <div class="legend-item"><div class="legend-color" style="background:#b45309;"></div>Suelo desnudo</div>
                         <div class="legend-item"><div class="legend-color" style="background:#fef08a;"></div>Vegetación muy baja</div>
@@ -385,7 +385,7 @@
             <!-- Fila 8 Métricas -->
             <div class="metrics-row">
                 <div class="metric-box"><span class="m-title">ÁREA DE ESTUDIO</span><span class="m-val" id="resArea">-- km²</span><span class="m-sub">100% delimitada</span></div>
-                <div class="metric-box"><span class="m-title">VALOR PROMEDIO</span><span class="m-val" id="resProm">--</span><span class="m-sub">Índice NDVI promedio</span></div>
+                <div class="metric-box"><span class="m-title">VALOR PROMEDIO</span><span class="m-val" id="resProm">--</span><span class="m-sub">Media del índice seleccionado</span></div>
                 <div class="metric-box"><span class="m-title">VALOR MEDIANA</span><span class="m-val" id="resMedian">--</span><span class="m-sub">Mediana del índice</span></div>
                 <div class="metric-box"><span class="m-title">DESV. ESTÁNDAR</span><span class="m-val" id="resStd">--</span><span class="m-sub">Desviación estándar</span></div>
                 <div class="metric-box"><span class="m-title">VALOR MÍNIMO</span><span class="m-val" id="resMin">--</span><span class="m-sub">Valor mínimo registrado</span></div>
@@ -443,7 +443,7 @@
                     <div class="c-body" style="position:relative;">
                         <canvas id="chartLine"></canvas>
                         <div style="position:absolute; bottom:20px; right:20px; font-size:9px; background:rgba(255,255,255,0.8); padding:4px; border-radius:2px;">
-                            <strong>Tendencia positiva</strong><br><span style="color:#64748b">Pendiente: 0.0062 / año</span><br><span style="color:#64748b">R²: 0.68</span>
+                            <strong id="trendStatus">Esperando consulta</strong>
                         </div>
                     </div>
                 </div>
@@ -467,15 +467,8 @@
                     <div class="c-header">RESUMEN TEMPORAL</div>
                     <div class="c-body" style="padding:0; align-items:flex-start;">
                         <table class="table" style="text-align:center; font-size:8px; width:100%;">
-                            <thead style="background:#f8fafc;"><tr><th>Año</th><th>NDVI Promedio</th><th>Cambio %</th><th>Cob. Nublada %</th></tr></thead>
-                            <tbody>
-                                <tr><td>1984</td><td>0.542</td><td>-</td><td>9.2</td></tr>
-                                <tr><td>1990</td><td>0.561</td><td style="color:var(--success)">↗ +3.5%</td><td>10.1</td></tr>
-                                <tr><td>1995</td><td>0.569</td><td style="color:var(--success)">↗ +1.3%</td><td>9.7</td></tr>
-                                <tr><td>2000</td><td>0.613</td><td style="color:var(--success)">↗ +4.0%</td><td>8.5</td></tr>
-                                <tr><td>2005</td><td>0.641</td><td style="color:var(--success)">↗ +4.6%</td><td>7.6</td></tr>
-                                <tr><td>2011</td><td>0.671</td><td style="color:var(--success)">↗ +4.7%</td><td>8.7</td></tr>
-                            </tbody>
+                            <thead style="background:#f8fafc;"><tr><th>Año</th><th>Índice promedio</th><th>Cambio %</th><th>Cob. Nublada %</th></tr></thead>
+                            <tbody><tr><td colspan="4" id="temporalSummary">Sin resultados. Ejecuta una consulta para actualizar esta tabla.</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -484,14 +477,14 @@
             <!-- Fila Inferior: Indicadores Clave -->
             <div class="key-indicators-header">INDICADORES CLAVE</div>
             <div class="key-ind-row">
-                <div class="k-box"><div class="k-top">📈 Cambio NDVI</div><div class="k-val" style="color:var(--success)">+23.8%</div><div class="k-sub">Incremento total</div></div>
-                <div class="k-box"><div class="k-top">⚡ Tasa Cambio</div><div class="k-val" style="color:var(--success)">+0.62% / año</div><div class="k-sub">Tendencia positiva</div></div>
-                <div class="k-box"><div class="k-top">⚖️ Estabilidad</div><div class="k-val">0.68</div><div class="k-sub">Índice de estabilidad</div></div>
-                <div class="k-box"><div class="k-top">🛡️ Resiliencia</div><div class="k-val">Alta</div><div class="k-sub">Recuperación eficiente</div></div>
-                <div class="k-box"><div class="k-top">🌡️ Estrés</div><div class="k-val" style="color:var(--success)">Bajo</div><div class="k-sub">Condición favorable</div></div>
-                <div class="k-box"><div class="k-top">🌳 Carbono</div><div class="k-val">142.6 t/ha</div><div class="k-sub">Biomasa aprox.</div></div>
-                <div class="k-box"><div class="k-top">☀️ Temp. Prom.</div><div class="k-val">17.3 °C</div><div class="k-sub">Temperatura superficie</div></div>
-                <div class="k-box"><div class="k-top">🌧️ Precipitación</div><div class="k-val">612 mm</div><div class="k-sub">Promedio estimado</div></div>
+                <div class="k-box"><div class="k-top">📈 Cambio temporal</div><div class="k-val">--</div><div class="k-sub">Requiere serie temporal</div></div>
+                <div class="k-box"><div class="k-top">⚡ Tasa de cambio</div><div class="k-val">--</div><div class="k-sub">Requiere serie temporal</div></div>
+                <div class="k-box"><div class="k-top">⚖️ Estabilidad</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
+                <div class="k-box"><div class="k-top">🛡️ Resiliencia</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
+                <div class="k-box"><div class="k-top">🌡️ Estrés</div><div class="k-val">--</div><div class="k-sub">No calculado</div></div>
+                <div class="k-box"><div class="k-top">🌳 Carbono</div><div class="k-val">--</div><div class="k-sub">No estimado</div></div>
+                <div class="k-box"><div class="k-top">☀️ Temp. Prom.</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
+                <div class="k-box"><div class="k-top">🌧️ Precipitación</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
             </div>
 
         </div>
@@ -505,7 +498,7 @@
                     <div style="display:flex; justify-content:space-between; font-size:10px;"><span>Escenas válidas:</span><strong id="qualityScenes">--</strong></div>
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px;">
                         <span>Calidad General:</span>
-                        <span style="color:#f59e0b; font-size:12px;">★★★★★ <span style="color:var(--success); font-size:9px; font-weight:800;">Excelente</span></span>
+                        <span style="color:#f59e0b; font-size:12px;"><span id="analysisStatus" style="font-size:9px;">Sin consulta</span></span>
                     </div>
                     <div style="background: var(--success-light); color: var(--success); text-align: center; padding: 6px; font-weight: 800; border-radius: 3px; font-size: 10px;">
                         ESPERANDO CONSULTA REAL
