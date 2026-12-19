@@ -376,11 +376,10 @@
                     <div id="main-map"></div>
                     
                     <div class="legend-box">
-                        <div style="font-weight:800;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">ESCALA DEL ÍNDICE</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#f1f5f9;"></div>Valores bajos</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#94a3b8;"></div>Valores intermedios</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#166534;"></div>Valores altos</div>
-                        <div style="font-size:8px;color:#64748b;margin-top:5px;">La paleta exacta depende del índice seleccionado.</div>
+                        <div id="legendTitle" style="font-weight:800;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">ESCALA NDVI</div>
+                        <div id="legendGradient" style="height:12px;border-radius:3px;background:linear-gradient(90deg,#4a3319,#8c6239,#c69c6d,#e6d594,#b3e09b,#78c679,#25b904,#238443,#008A2A);"></div>
+                        <div style="display:flex;justify-content:space-between;font-size:8px;margin-top:4px;"><span id="legendMin">-0.05</span><span id="legendMid">0.40</span><span id="legendMax">0.85</span></div>
+                        <div id="legendCaption" style="font-size:8px;color:#64748b;margin-top:5px;">Valores bajos → altos</div>
                     </div>
                 </div>
             </div>
@@ -785,6 +784,29 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 }
 
                 const comp = meta.comparacion;
+                const legendSets = {
+                    NDVI:[['#4a3319','#8c6239','#c69c6d','#e6d594','#b3e09b','#78c679','#25b904','#238443','#008A2A'],-0.05,0.85],
+                    EVI:[['#4a3319','#8c6239','#c69c6d','#e6d594','#b3e09b','#78c679','#25b904','#238443','#008A2A'],-0.05,0.85],
+                    NDWI:[['#fcfaf2','#d0f4de','#a8ded9','#43a2ca','#0868ac','#012a4a'],-0.15,0.70],
+                    MNDWI:[['#fcfaf2','#d0f4de','#a8ded9','#43a2ca','#0868ac','#012a4a'],-0.15,0.70],
+                    NDMI:[['#fcfaf2','#d0f4de','#a8ded9','#43a2ca','#0868ac','#012a4a'],-0.15,0.70],
+                    LSWI:[['#fcfaf2','#d0f4de','#a8ded9','#43a2ca','#0868ac','#012a4a'],-0.15,0.70],
+                    NDSI:[['#ffffff','#e0f7fa','#80deea','#00b4d8','#003049'],0.15,0.90],
+                    BAI:[['#ffffcc','#fed976','#fd8d3c','#e31a1c','#800026'],0,1000],
+                    BSI:[['#005f73','#94d2bd','#e9d8a6','#ee9b00','#ca6702','#9b2226'],-0.20,0.50],
+                    VV:[['#0b1d51','#1d4ed8','#38bdf8','#f8fafc','#f97316'],-30,0],
+                    VH:[['#0b1d51','#1d4ed8','#38bdf8','#f8fafc','#f97316'],-30,0],
+                    RVI:[['#8c2d04','#fdae6b','#ffffcc','#a1d99b','#006837'],0,1],
+                    VV_VH_RATIO:[['#440154','#3b528b','#21918c','#5ec962','#fde725'],0,20]
+                };
+                const legend = legendSets[meta.indice] || [legendSets.NDVI[0],-0.25,0.65];
+                const lg = document.getElementById('legendGradient');
+                if(lg) lg.style.background='linear-gradient(90deg,'+legend[0].join(',')+')';
+                setText('legendTitle','ESCALA '+meta.indice);
+                setText('legendMin',String(legend[1]));
+                setText('legendMid',((Number(legend[1])+Number(legend[2]))/2).toFixed(2));
+                setText('legendMax',String(legend[2]));
+                setText('legendCaption',meta.satelite==='Sentinel 1'?'Retrodispersión / métrica radar':'Valores bajos → altos');
                 const indices = meta.indices || {}, indicators = meta.indicadores || {};
                 const ranges = {NDVI:[-1,1],EVI:[-1,1],SAVI:[-1,1],MSAVI:[-1,1],ARVI:[-1,1],NDRE:[-1,1],NDWI:[-1,1],MNDWI:[-1,1],NDMI:[-1,1],LSWI:[-1,1],NDSI:[-1,1],BSI:[-1,1],NBR:[-1,1],GCI:[0,5],BAI:[0,1000],CRI:[-1,5],VV:[-30,0],VH:[-35,0],VV_VH_RATIO:[0,20],RVI:[0,1]};
                 document.querySelectorAll('.progress-row').forEach(row => {
