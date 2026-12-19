@@ -706,6 +706,13 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 setText('resMedian', fmt(median)); setText('resStd', fmt(std));
                 setText('resPixelsMetric', Number(r.pixel_count || 0).toLocaleString('es-PE'));
                 setText('resDate', new Date().toLocaleDateString('es-PE'));
+                setText('infoCategoria', meta.categoria || '--');
+                setText('infoCodigo', '--');
+                setText('infoDepartamento', meta.departamento || (meta.area || '--'));
+                setText('infoProvincia', meta.provincia || (meta.categoria || '--'));
+                setText('infoDistrito', meta.distrito || (meta.area || '--'));
+                setText('infoAreaOficial', Number(r.area_km2 || 0).toLocaleString('es-PE') + ' km²');
+                setText('infoAnioCreacion', meta.anioFin || meta.anio || '--');
                 setText('sceneCount', Number(r.scene_count || 0).toLocaleString('es-PE') + ' escenas');
                 setText('qualityScenes', Number(r.scene_count || 0).toLocaleString('es-PE'));
                 setText('analysisStatus', 'Procesado'); setText('geeStatus', 'Conectado');
