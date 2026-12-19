@@ -437,7 +437,7 @@
             <!-- Gráficos Fila 2 -->
             <div class="chart-grid-complex">
                 <div class="chart-box">
-                    <div class="c-header">VALOR DE LA CONSULTA</div>
+                    <div class="c-header">COMPARACIÓN TEMPORAL (AÑO INICIAL Y FINAL)</div>
                     <div class="c-body" style="position:relative;">
                         <canvas id="chartLine"></canvas>
                         <div style="position:absolute; bottom:20px; right:20px; font-size:9px; background:rgba(255,255,255,0.8); padding:4px; border-radius:2px;">
@@ -475,8 +475,8 @@
             <!-- Fila Inferior: Indicadores Clave -->
             <div class="key-indicators-header">INDICADORES CLAVE</div>
             <div class="key-ind-row">
-                <div class="k-box"><div class="k-top">📈 Cambio temporal</div><div class="k-val">--</div><div class="k-sub">Requiere serie temporal</div></div>
-                <div class="k-box"><div class="k-top">⚡ Tasa de cambio</div><div class="k-val">--</div><div class="k-sub">Requiere serie temporal</div></div>
+                <div class="k-box"><div class="k-top">📈 Cambio temporal</div><div class="k-val" id="temporalChange">--</div><div class="k-sub">Comparación de extremos</div></div>
+                <div class="k-box"><div class="k-top">⚡ Cambio medio anual</div><div class="k-val" id="temporalRate">--</div><div class="k-sub">Entre año inicial y final</div></div>
                 <div class="k-box"><div class="k-top">⚖️ Estabilidad</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
                 <div class="k-box"><div class="k-top">🛡️ Resiliencia</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
                 <div class="k-box"><div class="k-top">🌡️ Estrés</div><div class="k-val">--</div><div class="k-sub">No calculado</div></div>
@@ -696,8 +696,25 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap)
                 setText('statMin', fmt(min)); setText('statMax', fmt(max)); setText('statRange', fmt(max-min));
                 setText('statCV', Number.isFinite(std/mean) && mean !== 0 ? (Math.abs(std/mean)*100).toFixed(2)+'%' : '--');
                 setText('statP25', fmt(p25)); setText('statP75', fmt(p75));
-                setText('temporalSummary', meta.anio + ' | ' + fmt(mean) + ' | Consulta anual | --');
-                setText('trendStatus', 'Año ' + meta.anio + ' · tendencia no calculada');
+                const serie = Array.isArray(meta.serie) ? meta.serie : [{ anio: Number(meta.anio), media: mean }];
+                chartLine.data.labels = serie.map(p => String(p.anio));
+                chartLine.data.datasets[0].data = serie.map(p => p.media);
+                chartLine.update();
+                if (serie.length > 1) {
+                    const primero = serie[0], ultimo = serie[serie.length - 1];
+                    const cambio = Number(ultimo.media) - Number(primero.media);
+                    const cambioPct = Number(primero.media) !== 0 ? (cambio / Math.abs(Number(primero.media))) * 100 : null;
+                    const duracion = Number(ultimo.anio) - Number(primero.anio);
+                    setText('temporalChange', cambioPct === null ? fmt(cambio) : (cambioPct >= 0 ? '+' : '') + cambioPct.toFixed(2) + '%');
+                    setText('temporalRate', duracion > 0 && cambioPct !== null ? (cambioPct / duracion).toFixed(3) + '% / año' : '--');
+                    setText('temporalSummary', 'Inicio ' + primero.anio + ': ' + fmt(primero.media) + ' | Final ' + ultimo.anio + ': ' + fmt(ultimo.media) + ' | Variación: ' + (cambioPct === null ? fmt(cambio) : cambioPct.toFixed(2) + '%'));
+                    setText('trendStatus', 'Comparación ' + primero.anio + '–' + ultimo.anio + ' (extremos)');
+                } else {
+                    setText('temporalChange', '--');
+                    setText('temporalRate', '--');
+                    setText('temporalSummary', serie[0].anio + ' | ' + fmt(serie[0].media) + ' | Selecciona dos años para comparar.');
+                    setText('trendStatus', 'Solo un año seleccionado');
+                }
                 setText('formulaIndice', 'Índice: ' + meta.indice + ' (fórmula espectral aplicada en GEE)');
                 chartHist.data.labels = ['Mínimo','P25','Mediana','Media','P75','Máximo'];
                 chartHist.data.datasets[0].data = [min,p25,median,mean,p75,max].map(v => v == null ? null : Number(v));
@@ -705,7 +722,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap)
                 if ([min,p25,median,p75,max].every(v => v !== null && v !== undefined && Number.isFinite(Number(v)))) {
                     chartBox.data.datasets[0].data = [[min,p25,median,p75,max].map(Number)]; chartBox.update();
                 }
-                chartLine.data.labels = [String(meta.anio)]; chartLine.data.datasets[0].data = [mean]; chartLine.update();
+
                 chartPie.data.labels = ['Índice calculado']; chartPie.data.datasets[0].data = [1];
                 chartPie.data.datasets[0].backgroundColor = ['#22c55e']; chartPie.update();
                 const legend = document.getElementById('pieLegend');
