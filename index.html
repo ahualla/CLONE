@@ -484,7 +484,7 @@
                 <div class="k-box"><div class="k-top">⚖️ Estabilidad temporal</div><div class="k-val" id="metricStability">--</div><div class="k-sub" id="metricStabilityNote">Proxy temporal</div></div>
                 <div class="k-box"><div class="k-top">🛡️ Recuperación relativa</div><div class="k-val" id="metricResilience">--</div><div class="k-sub">Proxy temporal</div></div>
                 <div class="k-box"><div class="k-top">🌡️ Estrés vegetal</div><div class="k-val" id="metricStress">--</div><div class="k-sub">Proxy basado en índice</div></div>
-                <div class="k-box"><div class="k-top">🌳 Productividad NPP</div><div class="k-val" id="metricCarbon">--</div><div class="k-sub">kg C/ha/año · MODIS</div></div>
+                <div class="k-box"><div class="k-top">🌳 Productividad NPP</div><div class="k-val" id="metricCarbon">--</div><div class="k-sub">kg C/ha/año · MODIS desde 2001</div></div>
                 <div class="k-box"><div class="k-top">☀️ Temp. superficial</div><div class="k-val" id="metricTemp">--</div><div class="k-sub">°C · MODIS LST</div></div>
                 <div class="k-box"><div class="k-top">🌧️ Precipitación</div><div class="k-val" id="metricRain">--</div><div class="k-sub">mm/año · CHIRPS</div></div>
             </div>
@@ -594,6 +594,24 @@
             <div class="prog-label">NBR</div>
             <div class="prog-val" id="val-NBR">--</div>
             <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-NBR" style="width:0%; background: #78716c;"></div></div>
+        </div>
+
+        <!-- Índices de radar Sentinel-1 -->
+        <div class="progress-row">
+            <div class="prog-label">VV</div><div class="prog-val" id="val-VV">N/D</div>
+            <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-VV" style="width:0%;background:#2563eb;"></div></div>
+        </div>
+        <div class="progress-row">
+            <div class="prog-label">VH</div><div class="prog-val" id="val-VH">N/D</div>
+            <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-VH" style="width:0%;background:#0ea5e9;"></div></div>
+        </div>
+        <div class="progress-row">
+            <div class="prog-label" style="width:58px;">VV/VH</div><div class="prog-val" id="val-VV_VH_RATIO">N/D</div>
+            <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-VV_VH_RATIO" style="width:0%;background:#7c3aed;"></div></div>
+        </div>
+        <div class="progress-row">
+            <div class="prog-label">RVI</div><div class="prog-val" id="val-RVI">N/D</div>
+            <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-RVI" style="width:0%;background:#16a34a;"></div></div>
         </div>
 
         <!-- Pigmentos (Amarillo) -->
