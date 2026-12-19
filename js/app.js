@@ -92,9 +92,7 @@ const indicesPorObjetivo = {
 
 const limitesSatelites = {
     "Landsat 5": { min: 1984, max: 2011, def: 2010 },
-    "Landsat 7": { min: 1999, max: 2021, def: 2015 },
-    "Landsat 8": { min: 2013, max: 2021, def: 2018 },
-    "Landsat 9": { min: 2021, max: 2024, def: 2023 },
+    "Landsat 8": { min: 2013, max: 2014, def: 2013 },
     "Sentinel 2": { min: 2015, max: 2024, def: 2022 }
 };
 
