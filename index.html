@@ -728,8 +728,9 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 setText('infoAnioCreacion', meta.anioFin || meta.anio || '--');
                 setText('sceneCount', Number(r.scene_count || 0).toLocaleString('es-PE') + ' escenas');
                 setText('qualityScenes', Number(r.scene_count || 0).toLocaleString('es-PE'));
+                setText('qualityCloud', r.cloud_pct == null ? 'N/D' : Number(r.cloud_pct).toFixed(1)+'%');
                 setText('analysisStatus', 'Procesado'); setText('geeStatus', 'Conectado');
-                setText('resolutionInfo', meta.satelite === 'Sentinel 2' ? '20 m (bandas SWIR/red-edge)' : '30 m');
+                setText('resolutionInfo', ({'Sentinel 1':'10 m (SAR)','Sentinel 2':'20 m (bandas SWIR/red-edge)','Sentinel 3':'300 m (OLCI)','Landsat 5':'30 m','Landsat 7':'30 m','Landsat 8':'30 m','Landsat 9':'30 m'}[meta.satelite] || 'Según sensor'));
                 setText('statMean', fmt(mean)); setText('statMedian', fmt(median)); setText('statStd', fmt(std));
                 setText('statMin', fmt(min)); setText('statMax', fmt(max)); setText('statRange', fmt(max-min));
                 setText('statCV', Number.isFinite(std/mean) && mean !== 0 ? (Math.abs(std/mean)*100).toFixed(2)+'%' : '--');
