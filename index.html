@@ -651,10 +651,10 @@ miniMap = L.map('mini-map', { zoomControl: false, attributionControl: false, scr
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(miniMap);
 
 window.actualizarMapaReferencia = (comparacion, geometria) => {
-    if (!miniMap || !comparacion || !comparacion.classification_tile_url) return;
+    if (!miniMap || !comparacion || !(comparacion.classification_tile_url || comparacion.tile_url)) return;
     if (miniMapLayer) miniMap.removeLayer(miniMapLayer);
     if (miniMapOutline) miniMap.removeLayer(miniMapOutline);
-    miniMapLayer = L.tileLayer(comparacion.classification_tile_url, { opacity: 0.88, maxZoom: 18, attribution: 'Google Earth Engine' }).addTo(miniMap);
+    miniMapLayer = L.tileLayer(comparacion.classification_tile_url || comparacion.tile_url, { opacity: 0.88, maxZoom: 18, attribution: 'Google Earth Engine' }).addTo(miniMap);
     if (geometria) {
         miniMapOutline = L.geoJSON({ type: 'Feature', properties: {}, geometry: geometria }, {
             style: { color: '#111827', weight: 2, fillOpacity: 0 }
