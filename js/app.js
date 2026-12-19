@@ -193,7 +193,7 @@ function actualizarIndicesPorObjetivo() {
     indice.innerHTML = "";
     const radar = satelite?.value === "Sentinel 1";
     const lista = radar
-        ? ["VV", "VH", "VV_VH_RATIO", "RVI"]
+        ? (["Vegetación", "Agua"].includes(objetivo.value) ? ["VV", "VH", "VV_VH_RATIO", "RVI"] : [])
         : (indicesPorObjetivo[objetivo.value] || []);
     const listaS3 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI"];
     const listaS2 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","BSI","NBR","BAI","NDBI"];
@@ -353,6 +353,10 @@ if (btnConsultar) {
         const capaAmb = capaAmbiental?.value || "";
         const nomArea = nombreArea?.value || "";
 
+        if (!ind) {
+            alert("El sensor seleccionado no ofrece un índice compatible con el objetivo elegido. Cambia el objetivo o el sensor.");
+            return;
+        }
         if (!anioIni || !anioFin || !Number.isFinite(Number(anioIni)) || !Number.isFinite(Number(anioFin))) {
             alert("Selecciona un año válido para el análisis.");
             return;
