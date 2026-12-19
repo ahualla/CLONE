@@ -243,7 +243,7 @@
                     <span style="color:var(--text-muted)">Departamento:</span> <strong>-</strong>
                     <span style="color:var(--text-muted)">Provincia:</span> <strong>-</strong>
                     <span style="color:var(--text-muted)">Distrito:</span> <strong>-</strong>
-                    <span style="color:var(--text-muted)">Área Oficial:</span> <strong id="resArea">0 km²</strong>
+                    <span style="color:var(--text-muted)">Área Oficial:</span> <strong id="infoAreaOficial">0 km²</strong>
                     <span style="color:var(--text-muted)">Año Creación:</span> <strong>-</strong>
                 </div>
                 <button class="btn btn-outline" style="width: 100%; margin-top: 8px; font-size: 9px;">Ver Ficha Técnica ↗</button>
@@ -255,9 +255,7 @@
                 <span class="sub">Sensor Satelital</span>
                 <select id="satelite" class="form-control" style="margin-bottom: 4px;">
                     <option value="Landsat 5">Landsat 5 TM (1984 - 2011)</option>
-                    <option value="Landsat 7">Landsat 7 (1999 - 2021)</option>
-                    <option value="Landsat 8">Landsat 8 (2013 - 2026)</option>
-                    <option value="Landsat 9">Landsat 9 (2021 - 2026)</option>
+                    <option value="Landsat 8">Landsat 8 (2013 - 2014)</option>
                     <option value="Sentinel 2">Sentinel 2 (2015 - 2026)</option>
                 </select>
                 
@@ -266,9 +264,7 @@
                     <option value="Vegetación">Análisis de Vegetación</option>
                     <option value="Agua">Agua</option>
                     <option value="Área Glacial">Área Glacial</option>
-                    <option value="Temperatura">Temperatura</option>
                     <option value="Suelo">Suelo</option>
-                    <option value="Área Urbana">Área Urbana</option>
                     <option value="Incendios y Antropización">Incendios y Antropización</option>
                 </select>
                 
@@ -345,10 +341,10 @@
                 <div class="map-info-side">
                     <div class="map-info-header">🟢 CAPA ACTIVA - GOOGLE EARTH ENGINE</div>
                     <div class="map-info-body">
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Índice Espectral:</span> <strong>NDVI <span style="display:block; font-size:8px; font-weight:normal; color:#94a3b8">(Índice de Vegetación de Diferencia Normalizada)</span></strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Sensor:</span> <strong>Landsat 5 TM</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Índice Espectral:</span> <strong><span id="indiceNombre">NDVI</span> <span style="display:block; font-size:8px; font-weight:normal; color:#94a3b8">(Índice de Vegetación de Diferencia Normalizada)</span></strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Sensor:</span> <strong id="sensor">Landsat 5 TM</strong></div>
                         <div class="map-info-row"><span style="color:var(--text-muted)">Resolución espacial:</span> <strong>30 metros</strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Periodo analizado:</span> <strong>1984 - 2011</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Periodo analizado:</span> <strong id="anio">1984 - 2011</strong></div>
                         <div class="map-info-row"><span style="color:var(--text-muted)">Composición:</span> <strong>Mediana (anual)</strong></div>
                         <div class="map-info-row"><span style="color:var(--text-muted)">Imágenes utilizadas:</span> <strong>127 escenas</strong></div>
                         <div class="map-info-row"><span style="color:var(--text-muted)">Cobertura nubosa máx:</span> <strong>20%</strong></div>
@@ -364,12 +360,12 @@
                         <button>Comparador</button><button>Metadatos</button><button>Reporte</button>
                     </div>
                     <div class="map-tools" style="flex-direction: row; left:10px; top:45px; border-radius:4px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.2);">
-                        <button class="tool-btn" style="border:none; border-right:1px solid #ddd; background:var(--primary); color:white; width:auto; padding:0 10px; font-size:10px;">Mapa</button>
-                        <button class="tool-btn" style="border:none; width:auto; padding:0 10px; font-size:10px;">Satélite</button>
+                        <button id="btnBaseMap" class="tool-btn" style="border:none; border-right:1px solid #ddd; background:var(--primary); color:white; width:auto; padding:0 10px; font-size:10px;">Mapa</button>
+                        <button id="btnSatellite" class="tool-btn" style="border:none; width:auto; padding:0 10px; font-size:10px;">Satélite</button>
                     </div>
                     <div class="map-tools" style="top:80px;">
-                        <button class="tool-btn">+</button><button class="tool-btn">-</button>
-                        <button class="tool-btn">▤</button><button class="tool-btn">⬟</button><button class="tool-btn">🔗</button>
+                        <button id="btnZoomIn" class="tool-btn" title="Acercar">+</button><button id="btnZoomOut" class="tool-btn" title="Alejar">-</button>
+                        <button class="tool-btn">▤</button><button id="btnGps" class="tool-btn" title="Mi ubicación">⬟</button><button id="btnFullscreen" class="tool-btn" title="Pantalla completa">⛶</button>
                     </div>
                     <div id="main-map"></div>
                     
@@ -388,12 +384,12 @@
 
             <!-- Fila 8 Métricas -->
             <div class="metrics-row">
-                <div class="metric-box"><span class="m-title">ÁREA DE ESTUDIO</span><span class="m-val">15.01 km²</span><span class="m-sub">100% delimitada</span></div>
-                <div class="metric-box"><span class="m-title">VALOR PROMEDIO</span><span class="m-val">0.064</span><span class="m-sub">Índice NDVI promedio</span></div>
+                <div class="metric-box"><span class="m-title">ÁREA DE ESTUDIO</span><span class="m-val" id="resArea">-- km²</span><span class="m-sub">100% delimitada</span></div>
+                <div class="metric-box"><span class="m-title">VALOR PROMEDIO</span><span class="m-val" id="resProm">--</span><span class="m-sub">Índice NDVI promedio</span></div>
                 <div class="metric-box"><span class="m-title">VALOR MEDIANA</span><span class="m-val">0.671</span><span class="m-sub">Mediana del NDVI</span></div>
                 <div class="metric-box"><span class="m-title">DESV. ESTÁNDAR</span><span class="m-val">0.033</span><span class="m-sub">Variabilidad de datos</span></div>
-                <div class="metric-box"><span class="m-title">VALOR MÍNIMO</span><span class="m-val">-0.028</span><span class="m-sub">Valor mínimo registrado</span></div>
-                <div class="metric-box"><span class="m-title">VALOR MÁXIMO</span><span class="m-val">0.294</span><span class="m-sub">Valor máximo registrado</span></div>
+                <div class="metric-box"><span class="m-title">VALOR MÍNIMO</span><span class="m-val" id="resMin">--</span><span class="m-sub">Valor mínimo registrado</span></div>
+                <div class="metric-box"><span class="m-title">VALOR MÁXIMO</span><span class="m-val" id="resMax">--</span><span class="m-sub">Valor máximo registrado</span></div>
                 <div class="metric-box"><span class="m-title">PÍXELES TOTALES</span><span class="m-val">16,678</span><span class="m-sub">Píxeles en el área</span></div>
                 <div class="metric-box"><span class="m-title">FECHA DE ANÁLISIS</span><span class="m-val">16/07/2026</span><span class="m-sub">Última actualización</span></div>
             </div>
@@ -647,29 +643,14 @@
     </div>
 </footer>
 
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="js/ubigeo.js"></script>
+    <script src="js/app.js"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             
-            /* ================= MAPA PRINCIPAL ================= */
-// Inicializamos el mapa (habilitando el control de zoom por defecto)
-const map = L.map('main-map').setView([-7.38, -79.43], 12);
-
-// Capa base de OpenStreetMap (extraída de tu HTML)
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
-
-// Polígono complejo simulando el raster de la 3ra imagen
-const baseCoords = [[-7.25, -79.45], [-7.28, -79.35], [-7.35, -79.30], [-7.45, -79.32], [-7.55, -79.38], [-7.50, -79.48], [-7.40, -79.50], [-7.30, -79.48]];
-L.polygon(baseCoords, { color: '#fcd34d', fillColor: '#fcd34d', fillOpacity: 0.6, weight: 1 }).addTo(map);
-
-const midCoords = [[-7.30, -79.42], [-7.32, -79.38], [-7.38, -79.35], [-7.45, -79.38], [-7.48, -79.42], [-7.42, -79.45]];
-L.polygon(midCoords, { color: '#84cc16', fillColor: '#84cc16', fillOpacity: 0.7, weight: 1 }).addTo(map);
-
-const innerCoords = [[-7.35, -79.40], [-7.36, -79.39], [-7.40, -79.38], [-7.42, -79.40], [-7.39, -79.42]];
-L.polygon(innerCoords, { color: '#15803d', fillColor: '#15803d', fillOpacity: 0.8, weight: 1 }).addTo(map);
- 
-L.marker([-7.38, -79.40]).addTo(map);
+            /* Mapa principal inicializado por js/app.js con capas y consultas reales. */
 
 /* ================= MINI MAPA (MAPA DE CAMBIO) ================= */
 const miniMap = L.map('mini-map', { zoomControl: false, attributionControl: false }).setView([-7.38, -79.43], 10);
@@ -677,10 +658,8 @@ const miniMap = L.map('mini-map', { zoomControl: false, attributionControl: fals
 // Agregamos la capa base de OpenStreetMap
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap);
 
-L.polygon(baseCoords, { color: '#dc2626', fillColor: '#dc2626', fillOpacity: 0.6, weight: 0 }).addTo(miniMap);
-L.polygon(midCoords, { color: '#15803d', fillColor: '#15803d', fillOpacity: 0.7, weight: 0 }).addTo(miniMap);
 
-            setTimeout(() => { map.invalidateSize(); miniMap.invalidateSize(); }, 500);
+            setTimeout(() => { miniMap.invalidateSize(); }, 500);
 
             /* ================= CHART.JS CONFIG ================= */
             Chart.defaults.maintainAspectRatio = false;

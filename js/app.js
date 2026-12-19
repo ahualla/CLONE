@@ -11,7 +11,7 @@
 /*=========================================
     1. INICIALIZACIÓN DEL MAPA LEAFLET
 =========================================*/
-const map = L.map('map').setView([-9.19, -75.0152], 6);
+const map = L.map('main-map').setView([-9.19, -75.0152], 6);
 
 // Capas Base
 const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -81,21 +81,19 @@ const btnPdf          = document.getElementById("btnPdf");
     3. CONSTANTES Y MATRICES CIENTÍFICAS
 =========================================*/
 const indicesPorObjetivo = {
-    "Vegetación": ["NDVI", "EVI", "SAVI", "MSAVI", "GNDVI", "GCI", "ARVI", "NDRE"],
+    "Vegetación": ["NDVI", "EVI", "SAVI", "MSAVI", "GCI", "ARVI", "NDRE"],
     "Agua": ["NDWI", "MNDWI", "NDMI", "LSWI"],
     "Área Glacial": ["NDSI"],
-    "Temperatura": ["LST"],
-    "Suelo": ["BI", "BSI", "BAI"],
-    "Área Urbana": ["NDBI"],
+    "Temperatura": [],
+    "Suelo": ["BSI", "BAI"],
+    "Área Urbana": [],
     "Incendios y Antropización": ["NBR", "CRI"]
 };
 
 const limitesSatelites = {
     "Landsat 5": { min: 1984, max: 2011, def: 2010 },
-    "Landsat 7": { min: 1999, max: 2021, def: 2015 },
-    "Landsat 8": { min: 2013, max: 2026, def: 2020 },
-    "Landsat 9": { min: 2021, max: 2026, def: 2023 },
-    "Sentinel 2": { min: 2015, max: 2026, def: 2022 }
+    "Landsat 8": { min: 2013, max: 2014, def: 2013 },
+    "Sentinel 2": { min: 2015, max: 2024, def: 2022 }
 };
 
 const BASE_URL_API_REAL = "https://geovisor-uwu.onrender.com";
@@ -124,6 +122,22 @@ window.onload = () => {
     }
     setTimeout(() => { map.invalidateSize(); }, 400); 
 };
+
+// Controles de navegación presentes en el panel del mapa.
+const btnBaseMap = document.getElementById("btnBaseMap");
+const btnSatellite = document.getElementById("btnSatellite");
+const btnZoomIn = document.getElementById("btnZoomIn");
+const btnZoomOut = document.getElementById("btnZoomOut");
+if (btnBaseMap) btnBaseMap.addEventListener("click", () => {
+    if (map.hasLayer(esriSat)) map.removeLayer(esriSat);
+    if (!map.hasLayer(osm)) osm.addTo(map);
+});
+if (btnSatellite) btnSatellite.addEventListener("click", () => {
+    if (map.hasLayer(osm)) map.removeLayer(osm);
+    if (!map.hasLayer(esriSat)) esriSat.addTo(map);
+});
+if (btnZoomIn) btnZoomIn.addEventListener("click", () => map.zoomIn());
+if (btnZoomOut) btnZoomOut.addEventListener("click", () => map.zoomOut());
 
 /*=========================================
     5. CONTROLADORES DE INTERFAZ DINÁMICA
@@ -634,7 +648,7 @@ if (btnGps) {
 
 if (btnFullscreen) {
     btnFullscreen.addEventListener("click", () => {
-        const elem = document.getElementById("map");
+        const elem = document.getElementById("main-map");
         if (!elem) return;
         if (!document.fullscreenElement) {
             elem.requestFullscreen().catch(err => alert(`Error al activar pantalla completa: ${err.message}`));
@@ -679,16 +693,42 @@ if (btnTiff) {
 }
 
 if (btnShp) {
-    btnShp.addEventListener("click", (e) => {
+    btnShp.addEventListener("click", async (e) => {
         e.preventDefault();
+        if (!ultimaGeometriaConsultada) return alert("⚠️ Realiza una consulta antes de descargar el SHP.");
+        const loader = document.getElementById("loader");
+        if (loader) loader.style.display = "flex";
         const isAmbiental = tipoConsulta && tipoConsulta.value === "conservacion";
-        if (!isAmbiental && (departamento.value === "Seleccione..." || !departamento.value)) return alert("⚠️ Realiza una consulta territorial o ambiental primero.");
-        
-        const pDep = isAmbiental ? "Area Ambiental" : departamento.value;
-        const pProv = isAmbiental ? capaAmbiental.value.toUpperCase() : provincia.value;
-        const pDist = isAmbiental ? nombreArea.value : distrito.value;
-
-        window.location.href = `${BASE_URL_API_REAL}/descargar-shp?dep=${encodeURIComponent(pDep)}&prov=${encodeURIComponent(pProv)}&dist=${encodeURIComponent(pDist)}`;
+        try {
+            const response = await fetch(`${BASE_URL_API_REAL}/descargar-shp`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    departamento: isAmbiental ? "Área Ambiental" : (departamento?.value || ""),
+                    provincia: isAmbiental ? (capaAmbiental?.value || "") : (provincia?.value || ""),
+                    distrito: isAmbiental ? (nombreArea?.value || "") : (distrito?.value || ""),
+                    indice: indice?.value || "NDVI",
+                    año: parseInt(anioInicio?.value || "2020", 10),
+                    satelite: satelite?.value || "",
+                    geometria: ultimaGeometriaConsultada
+                })
+            });
+            if (!response.ok) throw new Error(await response.text() || `HTTP ${response.status}`);
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "GEOVISOR_PERU_EXPORT_SHP.zip";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error("Error exportando SHP:", error);
+            alert("❌ No se pudo generar el SHP: " + error.message);
+        } finally {
+            if (loader) loader.style.display = "none";
+        }
     });
 }
 
@@ -698,7 +738,7 @@ if (btnPng) {
         const isAmbiental = tipoConsulta && tipoConsulta.value === "conservacion";
         if (!isAmbiental && departamento.value === "Seleccione...") return alert("⚠️ Realiza una consulta primero.");
 
-        const contenedorMapa = document.getElementById("map");
+        const contenedorMapa = document.getElementById("main-map");
         if (typeof html2canvas !== "undefined" && contenedorMapa) {
             const loader = document.getElementById("loader");
             if (loader) loader.style.display = "flex";
