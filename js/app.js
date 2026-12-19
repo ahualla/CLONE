@@ -254,7 +254,6 @@ if (satelite) satelite.addEventListener("change", () => { validarYFiltrarAniosPo
 =========================================*/
 let ubigeoOficial = [];
 let catalogoANP = null;
-const geojsonCache = new Map();
 
 async function cargarDepartamentosReal() {
     if (!departamento || !provincia || !distrito) return;
@@ -427,17 +426,16 @@ if (btnConsultar) {
             const valorBuscadoNormalizado = normalizarTexto(valorFiltro);
             const depBuscadoNormalizado = normalizarTexto(dep);
 
-            const datasetsGeoJSON = await Promise.all(archivosAPescar.map(async url => {
-                if (geojsonCache.has(url)) return { url, data: geojsonCache.get(url) };
-                const response = await fetch(url, { cache: "force-cache" });
-                if (!response.ok) throw new Error("No se pudo cargar " + url + " (" + response.status + ").");
-                const data = await response.json();
-                if (!Array.isArray(data.features)) throw new Error("El archivo " + url + " no contiene una colección GeoJSON válida.");
-                geojsonCache.set(url, data);
-                return { url, data };
-            }));
-            for (const dataset of datasetsGeoJSON) {
-                const geojsonData = dataset.data;
+            for (let batchStart = 0; batchStart < archivosAPescar.length; batchStart += 3) {
+                const batchUrls = archivosAPescar.slice(batchStart, batchStart + 3);
+                const datasetsGeoJSON = await Promise.all(batchUrls.map(async url => {
+                    const response = await fetch(url, { cache: "force-cache" });
+                    if (!response.ok) throw new Error("No se pudo cargar " + url + " (" + response.status + ").");
+                    const data = await response.json();
+                    if (!Array.isArray(data.features)) throw new Error("El archivo " + url + " no contiene una colección GeoJSON válida.");
+                    return data;
+                }));
+                for (const geojsonData of datasetsGeoJSON) {
                 const filtrados = geojsonData.features.filter(f => {
                     if (!f.properties || !f.geometry) return false;
                     if (isAmbiental) {
@@ -456,6 +454,7 @@ if (btnConsultar) {
                     }
                 });
                 if (filtrados.length > 0) featuresFiltrados = featuresFiltrados.concat(filtrados);
+                }
             }
 
             if (featuresFiltrados.length === 0) {
