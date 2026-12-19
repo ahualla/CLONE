@@ -199,6 +199,17 @@ function actualizarIndicesPorObjetivo() {
     const listaS2 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","BSI","NBR","BAI","NDBI"];
     const listaLandsat = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDWI","MNDWI","NDMI","LSWI","NDSI","BAI","BSI","NBR","NDBI","LST"];
     const compatibles = satelite?.value === "Sentinel 3" ? lista.filter(ind => listaS3.includes(ind)) : satelite?.value === "Sentinel 2" ? lista.filter(ind => listaS2.includes(ind)) : satelite?.value === "Sentinel 1" ? lista : lista.filter(ind => listaLandsat.includes(ind) && (ind !== "NDRE"));
+    if (!compatibles.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = radar ? "No hay métricas radar disponibles" : "No hay índices compatibles con este sensor";
+        opt.disabled = true;
+        opt.selected = true;
+        indice.appendChild(opt);
+        indice.disabled = true;
+    } else {
+        indice.disabled = false;
+    }
     compatibles.forEach(ind => {
         const opt = document.createElement("option");
         opt.value = ind;
