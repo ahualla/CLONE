@@ -685,6 +685,14 @@
 </div>
 <style>@keyframes geoSpin{to{transform:rotate(360deg)}}</style>
 
+<dialog id="help-dialog" style="max-width:560px;width:calc(100% - 28px);border:1px solid #cbd5e1;border-radius:12px;padding:22px;color:#1e293b;margin:auto;box-shadow:0 20px 60px rgba(15,23,42,.25);">
+    <h2 style="font-size:18px;margin-bottom:10px;">Ayuda del Geovisor Perú</h2>
+    <p style="font-size:13px;line-height:1.6;margin-bottom:10px;">1. Elige el tipo de consulta: límites políticos o áreas de conservación.</p>
+    <p style="font-size:13px;line-height:1.6;margin-bottom:10px;">2. Selecciona departamento, provincia y distrito; o categoría y ANP. Después elige sensor, índice y periodo disponible.</p>
+    <p style="font-size:13px;line-height:1.6;margin-bottom:10px;">3. Ejecuta el análisis. El mapa, estadísticas, serie temporal y clasificación se actualizan con los resultados de Google Earth Engine.</p>
+    <p style="font-size:13px;line-height:1.6;margin-bottom:16px;">4. Exporta GeoTIFF, SHP, PNG o PDF. Las métricas N/D indican que la fuente o el sensor no dispone de datos válidos; no son ceros.</p>
+    <button type="button" id="close-help" class="btn btn-outline">Cerrar</button>
+</dialog>
 <footer id="about-section">
     <div><strong>GEOVISOR PERÚ v3.0</strong> | Plataforma de análisis espacial para investigación y conservación ambiental</div>
     <div>Datos: Google Earth Engine | Composición anual | WGS84 - EPSG:4326</div>
@@ -708,7 +716,20 @@
         let miniMapOutline = null;
 
         document.addEventListener('DOMContentLoaded', () => {
-            
+            const scrollToSection = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.querySelectorAll('[data-nav]').forEach(link => link.addEventListener('click', event => {
+                event.preventDefault();
+                const action = link.dataset.nav;
+                if (action === 'home') document.getElementById('limpiar')?.click();
+                if (action === 'map') { scrollToSection('main-map'); setTimeout(() => map.invalidateSize(), 200); }
+                if (action === 'analysis') scrollToSection('analysis-section');
+                if (action === 'report') document.getElementById('btnPdf')?.click();
+                if (action === 'downloads') scrollToSection('downloads-section');
+                if (action === 'about') scrollToSection('about-section');
+                if (action === 'help') document.getElementById('help-dialog')?.showModal();
+            }));
+            document.getElementById('close-help')?.addEventListener('click', () => document.getElementById('help-dialog')?.close());
+
             /* Mapa principal inicializado por js/app.js con capas y consultas reales. */
 
 /* ================= MINI MAPA (MAPA DE CAMBIO) ================= */
