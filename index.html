@@ -757,8 +757,15 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 document.querySelectorAll('.progress-row').forEach(row => {
                     const key = row.querySelector('.prog-label')?.textContent?.trim();
                     const valueEl = document.getElementById('val-' + key), bar = document.getElementById('bar-' + key);
-                    if (valueEl) valueEl.textContent = key === meta.indice ? fmt(mean) : '--';
-                    if (bar) bar.style.width = key === meta.indice ? '65%' : '0%';
+                    const active = key === meta.indice;
+                    if (valueEl) valueEl.textContent = active ? fmt(mean) : '--';
+                    if (bar) {
+                        const ranges = { GCI: [-1, 5], BAI: [0, 1000] };
+                        const limits = ranges[key] || [-1, 1];
+                        const width = active ? Math.max(0, Math.min(100, ((mean - limits[0]) / (limits[1] - limits[0])) * 100)) : 0;
+                        bar.style.width = width.toFixed(1) + '%';
+                        bar.title = active ? 'Valor medio del índice: ' + fmt(mean) : 'Ejecuta una consulta para calcular este índice';
+                    }
                 });
             };
             window.obtenerGraficosReporte = () => ({
