@@ -202,13 +202,11 @@ function actualizarIndicesPorObjetivo() {
         opt.textContent = radar ? ({VV:"VV (dB)",VH:"VH (dB)",VV_VH_RATIO:"Relación VV/VH",RVI:"Radar Vegetation Index"}[ind]) : ind;
         indice.appendChild(opt);
     });
-    if (satelite?.value === "Sentinel 3") {
-        const note = document.getElementById("sensorScientificNote");
-        if (note) note.textContent = "Sentinel-3 OLCI: radiancia TOA a 300 m; índices espectrales orientativos, no comparables directamente con reflectancia de superficie.";
-    }
-    if (radar) {
-        const note = document.getElementById("sensorScientificNote");
-        if (note) note.textContent = "Sentinel-1 SAR: análisis radar VV/VH y RVI. No calcula NDVI ni índices ópticos.";
+    const note = document.getElementById("sensorScientificNote");
+    if (note) {
+        if (radar) note.textContent = "Sentinel-1 SAR: análisis radar VV/VH y RVI. No calcula NDVI ni índices ópticos.";
+        else if (satelite?.value === "Sentinel 3") note.textContent = "Sentinel-3 OLCI: radiancia TOA a 300 m; índices espectrales orientativos, no comparables directamente con reflectancia de superficie.";
+        else note.textContent = "Reflectancia de superficie Landsat/Sentinel-2. Resolución e índices disponibles según bandas del sensor.";
     }
 }
 
