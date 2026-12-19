@@ -462,7 +462,7 @@ if (btnConsultar) {
 
             if (indiceNombre) indiceNombre.textContent = ind;
             if (sensor) sensor.textContent = sat;
-            if (anio) anio.textContent = anioIni === anioFin ? `${anioIni}` : `${anioIni} - ${anioFin}`;
+            if (anio) anio.textContent = `${anioIni}` + " (año consultado)";
 
             ultimaGeometriaConsultada = geometriaUnificada;
             if (loader) loader.style.display = "none";
@@ -472,53 +472,57 @@ if (btnConsultar) {
             if (valorMax) valorMax.textContent = "⏳...";
             if (valorMin) valorMin.textContent = "⏳...";
 
-            // Consulta asíncrona a Earth Engine
+            // Consulta real a Google Earth Engine
             (async () => {
                 try {
-                    const respuestaBackend = await fetch(`${BASE_URL_API_REAL}/calcular-indice-zona`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                    const response = await fetch(`${BASE_URL_API_REAL}/calcular-indice-zona`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             indice: ind,
-                            año: parseInt(anioIni),
+                            año: Number(anioIni),
                             geometria: geometriaUnificada
                         })
                     });
-
-                    if (respuestaBackend.status === 413 || respuestaBackend.status === 502) {
-                        throw new Error("Geometría demasiado pesada.");
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const detail = typeof result.detail === "string" ? result.detail : JSON.stringify(result.detail || result);
+                        throw new Error(detail || "Error HTTP " + response.status);
                     }
-
-                    const resultadoBackend = await respuestaBackend.json().catch(() => ({}));
-                    if (!respuestaBackend.ok) throw new Error(resultadoBackend.detail || ("El servidor respondió HTTP " + respuestaBackend.status + "."));
-
-                    if (resultadoBackend.status === "success" && resultadoBackend.tile_url) {
-                        capaSatelitalGEE = L.tileLayer(resultadoBackend.tile_url, {
-                            maxZoom: 18,
-                            attribution: 'Google Earth Engine | Geospatial Perú'
-                        }).addTo(map);
-                        
+                    if (result.status !== "success" || !result.tile_url) {
+                        throw new Error(result.detail || "El backend no devolvió una capa de Google Earth Engine.");
+                    }
+                    if (capaSatelitalGEE && map.hasLayer(capaSatelitalGEE)) map.removeLayer(capaSatelitalGEE);
+                    capaSatelitalGEE = L.tileLayer(result.tile_url, {
+                        maxZoom: 18,
+                        attribution: "Google Earth Engine | GEOSPATIAL_PERU"
+                    }).addTo(map);
+                    if (capaGeoJson) {
                         capaGeoJson.setStyle({ fillColor: "transparent", fillOpacity: 0 });
                         capaGeoJson.bringToFront();
-
-                        if (areaTotal) areaTotal.textContent = (resultadoBackend.area_km2 || 0) + " km²";
-                        if (valorProm) valorProm.textContent = resultadoBackend.val_prom || "0.000";
-                        if (valorMax) valorMax.textContent = resultadoBackend.val_max || "0.000";
-                        if (valorMin) valorMin.textContent = resultadoBackend.val_min ?? "0.000";
-                        if (window.actualizarDashboardGEE) window.actualizarDashboardGEE(resultadoBackend, { indice: ind, anio: anioIni, satelite: sat, area: tituloPopup });
-
-                        const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
-                        const nombreFilaProv = isAmbiental ? capaAmb.toUpperCase() : prov;
-                        const nombreFilaDist = isAmbiental ? nomArea : dist;
-
-                        agregarTabla(nombreFilaDep, nombreFilaProv, nombreFilaDist, ind, anioIni, sat, resultadoBackend.area_km2 || "0");
-                    } else {
-                        generarResultadosManejoFallas();
                     }
+                    if (areaTotal) areaTotal.textContent = Number(result.area_km2 || 0).toLocaleString("es-PE") + " km²";
+                    if (valorProm) valorProm.textContent = result.val_prom ?? "--";
+                    if (valorMax) valorMax.textContent = result.val_max ?? "--";
+                    if (valorMin) valorMin.textContent = result.val_min ?? "--";
+                    if (window.actualizarDashboardGEE) {
+                        window.actualizarDashboardGEE(result, { indice: ind, anio: anioIni, satelite: sat, area: tituloPopup });
+                    }
+                    const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
+                    const nombreFilaProv = isAmbiental ? capaAmb.toUpperCase() : prov;
+                    const nombreFilaDist = isAmbiental ? nomArea : dist;
+                    agregarTabla(nombreFilaDep, nombreFilaProv, nombreFilaDist, ind, anioIni, sat, result.area_km2 || "0");
                 } catch (err) {
                     console.error("Error en motor GEE:", err);
-                    alert("⚠️ Error: La geometría seleccionada es muy compleja o hubo un fallo de procesamiento en backend.");
-                    generarResultadosManejoFallas();
+                    alert("El polígono se cargó, pero el análisis satelital falló: " + err.message);
+                    if (areaTotal) areaTotal.textContent = "Error GEE";
+                    if (valorProm) valorProm.textContent = "--";
+                    if (valorMax) valorMax.textContent = "--";
+                    if (valorMin) valorMin.textContent = "--";
+                    const status = document.getElementById("geeStatus");
+                    if (status) status.textContent = "Error";
+                } finally {
+                    if (loader) loader.style.display = "none";
                 }
             })();
 
