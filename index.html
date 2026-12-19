@@ -613,13 +613,6 @@
             <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-RVI" style="width:0%;background:#16a34a;"></div></div>
         </div>
 
-        <!-- Pigmentos (Amarillo) -->
-        <div class="progress-row">
-            <div class="prog-label">CRI</div>
-            <div class="prog-val" id="val-CRI">--</div>
-            <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-CRI" style="width:0%; background: #eab308;"></div></div>
-        </div>
-
     </div>
 </div>
 
@@ -804,7 +797,7 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                     BAI:[['#ffffcc','#fed976','#fd8d3c','#e31a1c','#800026'],0,1000],
                     BSI:[['#005f73','#94d2bd','#e9d8a6','#ee9b00','#ca6702','#9b2226'],-0.20,0.50],
                     NBR:[['#2b9348','#e5e5e5','#f4a261','#e76f51','#b7094c','#510a32'],-0.25,0.65],
-                    CRI:[['#2b9348','#e5e5e5','#f4a261','#e76f51','#b7094c','#510a32'],-0.25,0.65],
+
                     VV:[['#0b1d51','#1d4ed8','#38bdf8','#f8fafc','#f97316'],-30,0],
                     VH:[['#0b1d51','#1d4ed8','#38bdf8','#f8fafc','#f97316'],-30,0],
                     RVI:[['#8c2d04','#fdae6b','#ffffcc','#a1d99b','#006837'],0,1],
@@ -820,7 +813,7 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 setText('legendCaption',meta.satelite==='Sentinel 1'?'Retrodispersión / métrica radar':'Valores bajos → altos');
                 const indices = Object.assign({}, meta.indices || {}), indicators = meta.indicadores || {};
                 if (indices[meta.indice] == null) indices[meta.indice] = mean;
-                const ranges = {NDVI:[-1,1],EVI:[-1,1],SAVI:[-1,1],MSAVI:[-1,1],ARVI:[-1,1],NDRE:[-1,1],NDWI:[-1,1],MNDWI:[-1,1],NDMI:[-1,1],LSWI:[-1,1],NDSI:[-1,1],BSI:[-1,1],NBR:[-1,1],GCI:[0,5],BAI:[0,1000],CRI:[-1,5],VV:[-30,0],VH:[-35,0],VV_VH_RATIO:[0,20],RVI:[0,1]};
+                const ranges = {NDVI:[-1,1],EVI:[-1,1],SAVI:[-1,1],MSAVI:[-1,1],ARVI:[-1,1],NDRE:[-1,1],NDWI:[-1,1],MNDWI:[-1,1],NDMI:[-1,1],LSWI:[-1,1],NDSI:[-1,1],BSI:[-1,1],NBR:[-1,1],GCI:[0,5],BAI:[0,1000],VV:[-30,0],VH:[-35,0],VV_VH_RATIO:[0,20],RVI:[0,1]};
                 document.querySelectorAll('.progress-row').forEach(row => {
                     const valueNode = row.querySelector('[id^="val-"]');
                     const barNode = row.querySelector('[id^="bar-"]');
