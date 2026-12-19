@@ -535,7 +535,9 @@ if (btnConsultar) {
                     if (window.actualizarDashboardGEE) {
                         window.actualizarDashboardGEE(result, {
                             indice: ind, anio: anioIni, anioFin, satelite: sat,
-                            area: tituloPopup, serie, comparacion, geometria: geometriaUnificada
+                            area: tituloPopup, departamento: dep, provincia: prov, distrito: dist,
+                            categoria: isAmbiental ? capaAmb : "Límite político",
+                            serie, comparacion, geometria: geometriaUnificada
                         });
                     }
                     const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
