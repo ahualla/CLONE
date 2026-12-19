@@ -694,7 +694,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap)
                 setText('sceneCount', Number(r.scene_count || 0).toLocaleString('es-PE') + ' escenas');
                 setText('qualityScenes', Number(r.scene_count || 0).toLocaleString('es-PE'));
                 setText('analysisStatus', 'Procesado'); setText('geeStatus', 'Conectado');
-                setText('resolutionInfo', meta.satelite === 'Sentinel 2' ? '10–20 m (bandas)' : '30 m');
+                setText('resolutionInfo', meta.satelite === 'Sentinel 2' ? '20 m (bandas SWIR/red-edge)' : '30 m');
                 setText('statMean', fmt(mean)); setText('statMedian', fmt(median)); setText('statStd', fmt(std));
                 setText('statMin', fmt(min)); setText('statMax', fmt(max)); setText('statRange', fmt(max-min));
                 setText('statCV', Number.isFinite(std/mean) && mean !== 0 ? (Math.abs(std/mean)*100).toFixed(2)+'%' : '--');
