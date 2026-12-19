@@ -620,7 +620,15 @@
         </div>
     </div>
 
-    <footer>
+    <div id="loader" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.38);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:10px;padding:22px 28px;box-shadow:0 12px 40px rgba(0,0,0,.2);display:flex;align-items:center;gap:14px;font-size:13px;font-weight:700;color:#14532d;">
+        <span style="width:22px;height:22px;border:3px solid #d1fae5;border-top-color:#16a34a;border-radius:50%;display:inline-block;animation:geoSpin .8s linear infinite;"></span>
+        Procesando consulta en Google Earth Engine...
+    </div>
+</div>
+<style>@keyframes geoSpin{to{transform:rotate(360deg)}}</style>
+
+<footer>
     <div><strong>GEOVISOR PERÚ v3.0</strong> | Plataforma de análisis espacial para investigación y conservación ambiental</div>
     <div>Datos: Google Earth Engine | Composición anual | WGS84 - EPSG:4326</div>
     <div>Desarrollado por: <strong>Alessandro Ahualla Molina</strong> 
