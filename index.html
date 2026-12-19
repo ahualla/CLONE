@@ -254,9 +254,13 @@
                 <label>3. PARÁMETROS DE MISIÓN</label>
                 <span class="sub">Sensor Satelital</span>
                 <select id="satelite" class="form-control" style="margin-bottom: 4px;">
-                    <option value="Landsat 5">Landsat 5 TM (1984 - 2011)</option>
-                    <option value="Landsat 8">Landsat 8 (2013 - 2014)</option>
-                    <option value="Sentinel 2">Sentinel 2 (2015 - 2026)</option>
+                    <option value="Landsat 5">Landsat 5 TM (1984–2011)</option>
+                    <option value="Landsat 7">Landsat 7 ETM+ (1999–2024)</option>
+                    <option value="Landsat 8">Landsat 8 OLI/TIRS (2013–2026)</option>
+                    <option value="Landsat 9">Landsat 9 OLI-2/TIRS-2 (2021–2026)</option>
+                    <option value="Sentinel 1">Sentinel-1 SAR (2014–2026)</option>
+                    <option value="Sentinel 2" selected>Sentinel-2 MSI (2015–2026)</option>
+                    <option value="Sentinel 3">Sentinel-3 OLCI (2016–2026)</option>
                 </select>
                 
                 <span class="sub">Objetivo del Estudio</span>
@@ -269,6 +273,7 @@
                 </select>
                 
                 <span class="sub">Índice Espectral</span>
+                <div id="sensorScientificNote" style="font-size:9px;color:#64748b;margin:3px 0 6px;line-height:1.35;"></div>
                 <select id="indice" class="form-control">
                     <!-- Se llena con JS -->
                 </select>
@@ -399,11 +404,11 @@
                     <div class="c-body" style="flex-direction:row; padding:0;">
                         <div style="width:40%; height:100%; position:relative;"><canvas id="chartPie"></canvas></div>
                         <div id="pieLegend" style="width:60%; padding:4px; font-size:8px; display:flex; flex-direction:column; justify-content:center; gap:3px;">
-                            <div style="display:flex;justify-content:space-between;"><span>■ Disminución fuerte</span><strong id="classPct1">--</strong></div>
-                            <div style="display:flex;justify-content:space-between;"><span>■ Disminución moderada</span><strong id="classPct2">--</strong></div>
-                            <div style="display:flex;justify-content:space-between;"><span>■ Sin cambio</span><strong id="classPct3">--</strong></div>
-                            <div style="display:flex;justify-content:space-between;"><span>■ Aumento moderado</span><strong id="classPct4">--</strong></div>
-                            <div style="display:flex;justify-content:space-between;"><span>■ Aumento fuerte</span><strong id="classPct5">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:9px;height:9px;background:#b91c1c;margin-right:4px;"></i>Disminución fuerte</span><strong id="classPct1">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:9px;height:9px;background:#f97316;margin-right:4px;"></i>Disminución moderada</span><strong id="classPct2">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:9px;height:9px;background:#fde68a;margin-right:4px;"></i>Sin cambio</span><strong id="classPct3">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:9px;height:9px;background:#84cc16;margin-right:4px;"></i>Aumento moderado</span><strong id="classPct4">--</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:9px;height:9px;background:#15803d;margin-right:4px;"></i>Aumento fuerte</span><strong id="classPct5">--</strong></div>
                         </div>
                     </div>
                 </div>
@@ -476,12 +481,12 @@
             <div class="key-ind-row">
                 <div class="k-box"><div class="k-top">📈 Cambio temporal</div><div class="k-val" id="temporalChange">--</div><div class="k-sub">Comparación de extremos</div></div>
                 <div class="k-box"><div class="k-top">⚡ Cambio medio anual</div><div class="k-val" id="temporalRate">--</div><div class="k-sub">Entre año inicial y final</div></div>
-                <div class="k-box"><div class="k-top">⚖️ Estabilidad</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
-                <div class="k-box"><div class="k-top">🛡️ Resiliencia</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
-                <div class="k-box"><div class="k-top">🌡️ Estrés</div><div class="k-val">--</div><div class="k-sub">No calculado</div></div>
-                <div class="k-box"><div class="k-top">🌳 Carbono</div><div class="k-val">--</div><div class="k-sub">No estimado</div></div>
-                <div class="k-box"><div class="k-top">☀️ Temp. Prom.</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
-                <div class="k-box"><div class="k-top">🌧️ Precipitación</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
+                <div class="k-box"><div class="k-top">⚖️ Estabilidad temporal</div><div class="k-val" id="metricStability">--</div><div class="k-sub" id="metricStabilityNote">Proxy temporal</div></div>
+                <div class="k-box"><div class="k-top">🛡️ Recuperación relativa</div><div class="k-val" id="metricResilience">--</div><div class="k-sub">Proxy temporal</div></div>
+                <div class="k-box"><div class="k-top">🌡️ Estrés vegetal</div><div class="k-val" id="metricStress">--</div><div class="k-sub">Proxy basado en índice</div></div>
+                <div class="k-box"><div class="k-top">🌳 Productividad NPP</div><div class="k-val" id="metricCarbon">--</div><div class="k-sub">kg C/ha/año · MODIS</div></div>
+                <div class="k-box"><div class="k-top">☀️ Temp. superficial</div><div class="k-val" id="metricTemp">--</div><div class="k-sub">°C · MODIS LST</div></div>
+                <div class="k-box"><div class="k-top">🌧️ Precipitación</div><div class="k-val" id="metricRain">--</div><div class="k-sub">mm/año · CHIRPS</div></div>
             </div>
 
         </div>
@@ -761,6 +766,21 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 }
 
                 const comp = meta.comparacion;
+                const indices = meta.indices || {}, indicators = meta.indicadores || {};
+                const ranges = {NDVI:[-1,1],EVI:[-1,1],SAVI:[-1,1],MSAVI:[-1,1],ARVI:[-1,1],NDRE:[-1,1],NDWI:[-1,1],MNDWI:[-1,1],NDMI:[-1,1],LSWI:[-1,1],NDSI:[-1,1],BSI:[-1,1],NBR:[-1,1],GCI:[0,5],BAI:[0,1000],CRI:[-1,5],VV:[-30,0],VH:[-35,0],VV_VH_RATIO:[0,20],RVI:[0,1]};
+                document.querySelectorAll('.progress-row').forEach(row => {
+                    const key=row.querySelector('.prog-label')?.textContent?.trim();
+                    const val=document.getElementById('val-'+key), bar=document.getElementById('bar-'+key), v=indices[key];
+                    if(val) val.textContent=v==null?'N/D':fmt(v);
+                    if(bar){const lim=ranges[key]||[-1,1];bar.style.width=v==null?'0%':Math.max(0,Math.min(100,(Number(v)-lim[0])/(lim[1]-lim[0])*100)).toFixed(1)+'%';bar.title=v==null?'No compatible o sin datos':key+': '+fmt(v);}
+                });
+                setText('metricStability',indicators.stability_index==null?'N/D':(indicators.stability_index*100).toFixed(1)+'%');
+                setText('metricResilience',indicators.resilience_proxy==null?'N/D':indicators.resilience_proxy.toFixed(2));
+                setText('metricStress',indicators.vegetation_stress_proxy==null?'No aplica':(indicators.vegetation_stress_proxy*100).toFixed(1)+'%');
+                setText('metricCarbon',indicators.npp_kg_c_ha_year==null?'N/D':Number(indicators.npp_kg_c_ha_year).toLocaleString('es-PE',{maximumFractionDigits:0}));
+                setText('metricTemp',indicators.temperature_c==null?'N/D':Number(indicators.temperature_c).toFixed(1)+' °C');
+                setText('metricRain',indicators.precipitation_mm==null?'N/D':Number(indicators.precipitation_mm).toFixed(0)+' mm');
+                setText('metricStabilityNote',indicators.temporal_samples?indicators.temporal_samples+' años · proxy':'Serie insuficiente');
                 const classLabels = ['Disminución fuerte','Disminución moderada','Sin cambio','Aumento moderado','Aumento fuerte'];
                 const classColors = ['#b91c1c','#f97316','#fde68a','#84cc16','#15803d'];
                 const pct = comp?.class_percentages || {};
@@ -771,19 +791,6 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 for (let k = 1; k <= 5; k++) setText('classPct' + k, comp ? Number(pct[String(k)] || 0).toFixed(1) + '%' : '--');
                 setText('analysisStatus', comp ? 'Comparación procesada' : 'Índice procesado; cambio no disponible');
                 setText('trendStatus', comp ? 'Cambio clasificado ' + meta.anio + '–' + meta.anioFin : 'No se pudo clasificar el cambio');
-                document.querySelectorAll('.progress-row').forEach(row => {
-                    const key = row.querySelector('.prog-label')?.textContent?.trim();
-                    const valueEl = document.getElementById('val-' + key), bar = document.getElementById('bar-' + key);
-                    const active = key === meta.indice;
-                    if (valueEl) valueEl.textContent = active ? fmt(mean) : '--';
-                    if (bar) {
-                        const ranges = { GCI: [-1, 5], BAI: [0, 1000] };
-                        const limits = ranges[key] || [-1, 1];
-                        const width = active ? Math.max(0, Math.min(100, ((mean - limits[0]) / (limits[1] - limits[0])) * 100)) : 0;
-                        bar.style.width = width.toFixed(1) + '%';
-                        bar.title = active ? 'Valor medio del índice: ' + fmt(mean) : 'Ejecuta una consulta para calcular este índice';
-                    }
-                });
             };
             window.obtenerGraficosReporte = () => ({
                 linea: document.getElementById('chartLine')?.toDataURL('image/png') || '',
