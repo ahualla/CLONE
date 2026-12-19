@@ -911,6 +911,31 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 cobertura: document.getElementById('chartPie')?.toDataURL('image/png') || '',
                 distribucion: document.getElementById('chartBox')?.toDataURL('image/png') || ''
             });
+            window.resetDashboardGEE = (status = 'Sin consulta activa') => {
+                ['resMedian','resStd','resPixelsMetric','resDate','infoCategoria','infoCodigo','infoDepartamento','infoProvincia','infoDistrito','infoAreaOficial','infoAnioCreacion','sceneCount','qualityScenes','qualityCloud','resolutionInfo','statMean','statMedian','statStd','statMin','statMax','statRange','statCV','statP25','statP75','temporalChange','temporalRate','temporalSummary','trendStatus','formulaIndice','metricStability','metricResilience','metricStress','metricCarbon','metricTemp','metricRain','metricStabilityNote','analysisStatus'].forEach(id => setText(id, '--'));
+                setText('analysisStatus', status);
+                setText('changeMapTitle', 'MAPA DE REFERENCIA — ' + status.toUpperCase());
+                setText('temporalSummary', 'Ejecuta una consulta para visualizar la evolución anual.');
+                setText('legendTitle', 'ESCALA DEL ÍNDICE');
+                setText('legendCaption', 'Esperando resultados');
+                setText('legendMin', '--'); setText('legendMid', '--'); setText('legendMax', '--');
+                const gradient = document.getElementById('legendGradient');
+                if (gradient) gradient.style.background = '#e2e8f0';
+                document.querySelectorAll('.progress-row').forEach(row => {
+                    const valueNode = row.querySelector('[id^="val-"]');
+                    const barNode = row.querySelector('[id^="bar-"]');
+                    if (valueNode) valueNode.textContent = 'N/D';
+                    if (barNode) barNode.style.width = '0%';
+                });
+                chartPie.data.labels = []; chartPie.data.datasets[0].data = []; chartPie.update();
+                chartHist.data.labels = []; chartHist.data.datasets[0].data = []; chartHist.update();
+                chartBox.data.datasets[0].data = []; chartBox.update();
+                chartLine.data.labels = []; chartLine.data.datasets[0].data = []; chartLine.update();
+                if (miniMapLayer) { miniMap.removeLayer(miniMapLayer); miniMapLayer = null; }
+                if (miniMapOutline) { miniMap.removeLayer(miniMapOutline); miniMapOutline = null; }
+                if (miniMap) { miniMap.setView([-9.19, -75.0152], 5); miniMap.invalidateSize(); }
+                for (let k = 1; k <= 5; k++) setText('classPct' + k, '--');
+            };
         });
     </script>
 </body>
