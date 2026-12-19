@@ -676,7 +676,7 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
 
             const chartPie = new Chart(document.getElementById('chartPie').getContext('2d'), {
                 type: 'doughnut',
-                data: { labels: ['Sin clasificación'], datasets: [{ data: [1], backgroundColor: ['#e2e8f0'], borderWidth: 0 }] },
+                data: { labels: ['Sin datos'], datasets: [{ data: [], backgroundColor: ['#e2e8f0'], borderWidth: 0 }] },
                 options: { plugins: { legend: { display: false }, tooltip: { enabled: false } }, cutout: '70%' }
             });
             const chartHist = new Chart(document.getElementById('chartHist').getContext('2d'), {
@@ -697,6 +697,7 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
 
             const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
             window.actualizarDashboardGEE = (r, meta) => {
+                window.ultimaConsultaDashboard = { resultado: r, meta: meta };
                 const fmt = v => v === null || v === undefined || !Number.isFinite(Number(v)) ? '--' : Number(v).toFixed(3);
                 const mean = Number(r.val_prom), min = Number(r.val_min), max = Number(r.val_max);
                 const median = r.val_median, p25 = r.val_p25, p75 = r.val_p75, std = r.val_std;
@@ -713,7 +714,8 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                 setText('statP25', fmt(p25)); setText('statP75', fmt(p75));
                 const serie = Array.isArray(meta.serie) ? meta.serie : [{ anio: Number(meta.anio), media: mean }];
                 chartLine.data.labels = serie.map(p => String(p.anio));
-                chartLine.data.datasets[0].data = serie.map(p => p.media);
+                chartLine.data.datasets[0].data = serie.map(p => Number(p.media));
+                chartLine.data.datasets[0].pointRadius = serie.length > 18 ? 2 : 4;
                 chartLine.update();
                 if (serie.length > 1) {
                     const primero = serie[0], ultimo = serie[serie.length - 1];
@@ -741,10 +743,17 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                     chartBox.update();
                 }
 
-                chartPie.data.labels = ['Índice calculado']; chartPie.data.datasets[0].data = [1];
-                chartPie.data.datasets[0].backgroundColor = ['#22c55e']; chartPie.update();
-                const legend = document.getElementById('pieLegend');
-                if (legend) legend.textContent = 'La clasificación de cobertura no se calcula en esta versión. Resultado real: ' + meta.indice + '.';
+                const comp = meta.comparacion;
+                const classLabels = ['Disminución fuerte','Disminución moderada','Sin cambio','Aumento moderado','Aumento fuerte'];
+                const classColors = ['#b91c1c','#f97316','#fde68a','#84cc16','#15803d'];
+                const pct = comp?.class_percentages || {};
+                chartPie.data.labels = classLabels;
+                chartPie.data.datasets[0].data = comp ? [1,2,3,4,5].map(k => Number(pct[String(k)] || 0)) : [];
+                chartPie.data.datasets[0].backgroundColor = classColors;
+                chartPie.update();
+                for (let k = 1; k <= 5; k++) setText('classPct' + k, comp ? Number(pct[String(k)] || 0).toFixed(1) + '%' : '--');
+                setText('analysisStatus', comp ? 'Comparación procesada' : 'Índice procesado; cambio no disponible');
+                setText('trendStatus', comp ? 'Cambio clasificado ' + meta.anio + '–' + meta.anioFin : 'No se pudo clasificar el cambio');
                 document.querySelectorAll('.progress-row').forEach(row => {
                     const key = row.querySelector('.prog-label')?.textContent?.trim();
                     const valueEl = document.getElementById('val-' + key), bar = document.getElementById('bar-' + key);
@@ -752,6 +761,12 @@ window.actualizarMapaReferencia = (comparacion, geometria) => {
                     if (bar) bar.style.width = key === meta.indice ? '65%' : '0%';
                 });
             };
+            window.obtenerGraficosReporte = () => ({
+                linea: document.getElementById('chartLine')?.toDataURL('image/png') || '',
+                histograma: document.getElementById('chartHist')?.toDataURL('image/png') || '',
+                cobertura: document.getElementById('chartPie')?.toDataURL('image/png') || '',
+                distribucion: document.getElementById('chartBox')?.toDataURL('image/png') || ''
+            });
         });
     </script>
 </body>
