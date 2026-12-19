@@ -143,25 +143,6 @@ if (btnZoomOut) btnZoomOut.addEventListener("click", () => map.zoomOut());
 /*=========================================
     5. CONTROLADORES DE INTERFAZ DINÁMICA
 =========================================*/
-function escucharCambiosTipoConsulta() {
-    if (tipoConsulta) {
-        tipoConsulta.addEventListener("change", () => {
-            if (tipoConsulta.value === "conservacion") {
-                if (grupoAmbiental) grupoAmbiental.style.display = "block";
-                if (grupoPolitico) grupoPolitico.style.display = "none";
-                deshabilitarUbigeo(true);
-            } else {
-                if (grupoAmbiental) grupoAmbiental.style.display = "none";
-                if (grupoPolitico) grupoPolitico.style.display = "block";
-                deshabilitarUbigeo(false);
-            }
-        });
-    }
-    if (capaAmbiental) {
-        capaAmbiental.addEventListener("change", actualizarAreasEspecificas);
-    }
-}
-
 function deshabilitarUbigeo(deshabilitar) {
     if (departamento) departamento.disabled = deshabilitar;
     if (provincia) provincia.disabled = deshabilitar;
