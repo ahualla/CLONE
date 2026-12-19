@@ -367,6 +367,7 @@ if (btnConsultar) {
         ultimaGeometriaConsultada = null;
         ultimaConsultaParametros = null;
         if (window.ultimaConsultaGeoespacial) window.ultimaConsultaGeoespacial = null;
+        window.resetDashboardGEE?.("Procesando nueva consulta…");
         btnConsultar.disabled = true;
         btnConsultar.dataset.originalText = btnConsultar.textContent;
         btnConsultar.textContent = 'Procesando análisis…';
@@ -696,6 +697,7 @@ if (btnLimpiar) {
         ultimaGeometriaConsultada = null;
         ultimaConsultaParametros = null;
         if (window.ultimaConsultaGeoespacial) window.ultimaConsultaGeoespacial = null;
+        window.resetDashboardGEE?.("Sin consulta activa");
         map.setView([-9.19, -75.0152], 6);
     });
 }
