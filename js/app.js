@@ -92,8 +92,12 @@ const indicesPorObjetivo = {
 
 const limitesSatelites = {
     "Landsat 5": { min: 1984, max: 2011, def: 2010 },
-    "Landsat 8": { min: 2013, max: 2014, def: 2013 },
-    "Sentinel 2": { min: 2015, max: 2026, def: 2025 }
+    "Landsat 7": { min: 1999, max: 2024, def: 2010 },
+    "Landsat 8": { min: 2013, max: 2026, def: 2020 },
+    "Landsat 9": { min: 2021, max: 2026, def: 2024 },
+    "Sentinel 1": { min: 2014, max: 2026, def: 2024 },
+    "Sentinel 2": { min: 2015, max: 2026, def: 2024 },
+    "Sentinel 3": { min: 2016, max: 2026, def: 2024 }
 };
 
 const BASE_URL_API_REAL = "https://geovisor-uwu.onrender.com";
@@ -186,12 +190,25 @@ async function actualizarAreasEspecificas() {
 function actualizarIndicesPorObjetivo() {
     if (!objetivo || !indice) return;
     indice.innerHTML = "";
-    (indicesPorObjetivo[objetivo.value] || []).forEach(ind => {
-        let opt = document.createElement("option");
+    const radar = satelite?.value === "Sentinel 1";
+    const lista = radar
+        ? ["VV", "VH", "VV_VH_RATIO", "RVI"]
+        : (indicesPorObjetivo[objetivo.value] || []);
+    const compatibles = lista.filter(ind => !(ind === "NDRE" && ["Landsat 5","Landsat 7","Landsat 8","Landsat 9"].includes(satelite?.value)));
+    compatibles.forEach(ind => {
+        const opt = document.createElement("option");
         opt.value = ind;
-        opt.textContent = ind;
+        opt.textContent = radar ? ({VV:"VV (dB)",VH:"VH (dB)",VV_VH_RATIO:"Relación VV/VH",RVI:"Radar Vegetation Index"}[ind]) : ind;
         indice.appendChild(opt);
     });
+    if (satelite?.value === "Sentinel 3") {
+        const note = document.getElementById("sensorScientificNote");
+        if (note) note.textContent = "Sentinel-3 OLCI: radiancia TOA a 300 m; índices espectrales orientativos, no comparables directamente con reflectancia de superficie.";
+    }
+    if (radar) {
+        const note = document.getElementById("sensorScientificNote");
+        if (note) note.textContent = "Sentinel-1 SAR: análisis radar VV/VH y RVI. No calcula NDVI ni índices ópticos.";
+    }
 }
 
 if (objetivo) objetivo.addEventListener("change", actualizarIndicesPorObjetivo);
@@ -217,7 +234,7 @@ function validarYFiltrarAniosPorSatelite() {
     anioFinal.value = (vFin >= rango.min && vFin <= rango.max) ? vFin : rango.def;
 }
 
-if (satelite) satelite.addEventListener("change", validarYFiltrarAniosPorSatelite);
+if (satelite) satelite.addEventListener("change", () => { validarYFiltrarAniosPorSatelite(); actualizarIndicesPorObjetivo(); });
 
 /*=========================================
     6. UBIGEO REAL PERUANO
@@ -464,6 +481,7 @@ if (btnConsultar) {
                             body: JSON.stringify({
                                 indice: ind,
                                 año: Number(year),
+                                satelite: sat,
                                 geometria: geometriaUnificada
                             })
                         });
@@ -486,7 +504,7 @@ if (btnConsultar) {
                     const postTemporal = async (endpoint) => {
                         const response = await fetch(`${BASE_URL_API_REAL}/${endpoint}`, {
                             method: "POST", headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ indice: ind, año: Number(anioIni), geometria: geoTemporal })
+                            body: JSON.stringify({ indice: ind, año: Number(anioIni), satelite: sat, geometria: geoTemporal })
                         });
                         const data = await response.json().catch(() => ({}));
                         if (!response.ok || data.status !== "success") throw new Error(data.detail || endpoint + " no disponible");
@@ -497,21 +515,18 @@ if (btnConsultar) {
                         ...(Number(anioFin) !== Number(anioIni) ? [{ anio: Number(anioFin), media: Number(resultFinal.val_prom) }] : [])
                     ];
                     let comparacion = null;
+                    const adicionales = await Promise.allSettled([
+                        postTemporal("resumen-indices-zona"),
+                        postTemporal("indicadores-ambientales-zona"),
+                        ...(Number(anioFin) !== Number(anioIni) ? [postTemporal("serie-temporal-zona"), postTemporal("comparar-indice-zona")] : [])
+                    ]);
+                    const resumenIndices = adicionales[0].status === "fulfilled" ? adicionales[0].value : null;
+                    const indicadoresAmbientales = adicionales[1].status === "fulfilled" ? adicionales[1].value : null;
                     if (Number(anioFin) !== Number(anioIni)) {
-                        const adicionales = await Promise.allSettled([
-                            postTemporal("serie-temporal-zona"),
-                            postTemporal("comparar-indice-zona")
-                        ]);
-                        if (adicionales[0].status === "fulfilled" && adicionales[0].value.serie?.length) {
-                            serie = adicionales[0].value.serie;
-                        } else {
-                            console.warn("Serie anual no disponible; se muestran los extremos:", adicionales[0].reason);
-                        }
-                        if (adicionales[1].status === "fulfilled") {
-                            comparacion = adicionales[1].value;
-                        } else {
-                            console.warn("Clasificación temporal no disponible:", adicionales[1].reason);
-                        }
+                        if (adicionales[2]?.status === "fulfilled" && adicionales[2].value.serie?.length) serie = adicionales[2].value.serie;
+                        else console.warn("Serie anual no disponible:", adicionales[2]?.reason);
+                        if (adicionales[3]?.status === "fulfilled") comparacion = adicionales[3].value;
+                        else console.warn("Clasificación temporal no disponible:", adicionales[3]?.reason);
                     }
 
                     if (capaSatelitalGEE && map.hasLayer(capaSatelitalGEE)) map.removeLayer(capaSatelitalGEE);
@@ -529,7 +544,7 @@ if (btnConsultar) {
                     window.ultimaConsultaGeoespacial = {
                         indice: ind, anio: Number(anioIni), anio_final: Number(anioFin),
                         geometria: geometriaUnificada, inicio: resultInicio, final: resultFinal,
-                        serie_temporal: serie, clasificacion: comparacion || {}
+                        serie_temporal: serie, clasificacion: comparacion || {}, indices: resumenIndices?.indices || {}, indicadores: indicadoresAmbientales || {}
                     };
                     if (window.actualizarMapaReferencia) {
                         window.actualizarMapaReferencia(comparacion || { tile_url: result.tile_url }, geometriaUnificada);
@@ -539,7 +554,7 @@ if (btnConsultar) {
                             indice: ind, anio: anioIni, anioFin, satelite: sat,
                             area: tituloPopup, departamento: dep, provincia: prov, distrito: dist,
                             categoria: isAmbiental ? capaAmb : "Límite político",
-                            serie, comparacion, geometria: geometriaUnificada
+                            serie, comparacion, indices: resumenIndices?.indices || {}, indicadores: indicadoresAmbientales || {}, geometria: geometriaUnificada
                         });
                     }
                     const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
@@ -757,7 +772,7 @@ if (btnPng) {
         try {
             const response = await fetch(`${BASE_URL_API_REAL}/descargar-png`, {
                 method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ indice: indice.value, año: Number(anioFinal?.value || anioInicio.value), geometria: ultimaGeometriaConsultada })
+                body: JSON.stringify({ indice: indice.value, año: Number(anioFinal?.value || anioInicio.value), satelite: satelite.value, geometria: ultimaGeometriaConsultada })
             });
             if (!response.ok) throw new Error(await response.text() || "No se pudo renderizar el mapa.");
             const blob = await response.blob();
