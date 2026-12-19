@@ -529,8 +529,8 @@ if (btnConsultar) {
                         geometria: geometriaUnificada, inicio: resultInicio, final: resultFinal,
                         serie_temporal: serie, clasificacion: comparacion || {}
                     };
-                    if (comparacion?.classification_tile_url && window.actualizarMapaReferencia) {
-                        window.actualizarMapaReferencia(comparacion, geometriaUnificada);
+                    if (window.actualizarMapaReferencia) {
+                        window.actualizarMapaReferencia(comparacion || { tile_url: result.tile_url }, geometriaUnificada);
                     }
                     if (window.actualizarDashboardGEE) {
                         window.actualizarDashboardGEE(result, {
