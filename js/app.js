@@ -334,6 +334,8 @@ if (btnConsultar) {
 
         const loader = document.getElementById("loader");
         if (loader) loader.style.display = "flex";
+        ultimaGeometriaConsultada = null;
+        if (window.ultimaConsultaGeoespacial) window.ultimaConsultaGeoespacial = null;
 
         // Limpieza de capas anteriores
         if (capaGeoJson && map.hasLayer(capaGeoJson)) map.removeLayer(capaGeoJson);
@@ -445,10 +447,9 @@ if (btnConsultar) {
             if (sensor) sensor.textContent = sat;
             if (anio) anio.textContent = anioIni === anioFin ? `${anioIni}` : `${anioIni} – ${anioFin}`;
 
-            ultimaGeometriaConsultada = geometriaUnificada;
-            if (loader) loader.style.display = "none";
-
-            if (areaTotal) areaTotal.textContent = "Calculando...";
+            if (areaTotal) areaTotal.textContent = "Procesando en Google Earth Engine...";
+            const geeStatus = document.getElementById("geeStatus");
+            if (geeStatus) geeStatus.textContent = "Procesando...";
             if (valorProm) valorProm.textContent = "⏳...";
             if (valorMax) valorMax.textContent = "⏳...";
             if (valorMin) valorMin.textContent = "⏳...";
@@ -480,6 +481,7 @@ if (btnConsultar) {
                     const resultInicio = await consultarAnio(anioIni);
                     const resultFinal = Number(anioFin) === Number(anioIni) ? resultInicio : await consultarAnio(anioFin);
                     const result = resultFinal;
+                    ultimaGeometriaConsultada = geometriaUnificada;
                     const geoTemporal = Object.assign({}, geometriaUnificada, { _anio_final: Number(anioFin) });
                     const postTemporal = async (endpoint) => {
                         const response = await fetch(`${BASE_URL_API_REAL}/${endpoint}`, {
