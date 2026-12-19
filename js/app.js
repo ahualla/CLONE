@@ -894,18 +894,19 @@ if (buscadorGlobal) {
         if (!query) return;
         try {
             if (!ubigeoOficial.length) await cargarDepartamentosReal();
-            const registro = ubigeoOficial.find(r => normalizarBusqueda(r.distrito) === query)
-                || ubigeoOficial.find(r => normalizarBusqueda(r.provincia) === query)
-                || ubigeoOficial.find(r => normalizarBusqueda(r.departamento) === query);
+            const registroDistrito = ubigeoOficial.find(r => normalizarBusqueda(r.distrito) === query);
+            const registroProvincia = ubigeoOficial.find(r => normalizarBusqueda(r.provincia) === query);
+            const registroDepartamento = ubigeoOficial.find(r => normalizarBusqueda(r.departamento) === query);
+            const registro = registroDistrito || registroProvincia || registroDepartamento;
             if (registro) {
                 if (tipoConsulta) { tipoConsulta.value = "politico"; aplicarModoConsulta(); }
                 departamento.value = registro.departamento;
                 departamento.dispatchEvent(new Event("change"));
-                if (registro.provincia) {
+                if (registroProvincia || registroDistrito) {
                     provincia.value = registro.provincia;
                     provincia.dispatchEvent(new Event("change"));
                 }
-                if (registro.distrito) distrito.value = registro.distrito;
+                if (registroDistrito) distrito.value = registro.distrito;
                 btnConsultar?.click();
                 return;
             }
