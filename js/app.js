@@ -814,6 +814,8 @@ if (btnPdf) {
                     resultados: { inicio: window.ultimaConsultaGeoespacial?.inicio || {}, final: window.ultimaConsultaGeoespacial?.final || {} },
                     serie_temporal: window.ultimaConsultaGeoespacial?.serie_temporal || [],
                     clasificacion: window.ultimaConsultaGeoespacial?.clasificacion || {},
+                    indicadores: window.ultimaConsultaGeoespacial?.indicadores || {},
+                    indices: window.ultimaConsultaGeoespacial?.indices || {},
                     graficos: window.obtenerGraficosReporte ? window.obtenerGraficosReporte() : {}
                 })
             });
