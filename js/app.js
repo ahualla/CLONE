@@ -462,7 +462,7 @@ if (btnConsultar) {
 
             if (indiceNombre) indiceNombre.textContent = ind;
             if (sensor) sensor.textContent = sat;
-            if (anio) anio.textContent = `${anioIni}` + " (año consultado)";
+            if (anio) anio.textContent = anioIni === anioFin ? `${anioIni}` : `${anioIni} – ${anioFin}`;
 
             ultimaGeometriaConsultada = geometriaUnificada;
             if (loader) loader.style.display = "none";
@@ -472,26 +472,42 @@ if (btnConsultar) {
             if (valorMax) valorMax.textContent = "⏳...";
             if (valorMin) valorMin.textContent = "⏳...";
 
-            // Consulta real a Google Earth Engine
+            // Comparación real de los años inicial y final en Google Earth Engine
             (async () => {
                 try {
-                    const response = await fetch(`${BASE_URL_API_REAL}/calcular-indice-zona`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            indice: ind,
-                            año: Number(anioIni),
-                            geometria: geometriaUnificada
-                        })
-                    });
-                    const result = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        const detail = typeof result.detail === "string" ? result.detail : JSON.stringify(result.detail || result);
-                        throw new Error(detail || "Error HTTP " + response.status);
-                    }
-                    if (result.status !== "success" || !result.tile_url) {
-                        throw new Error(result.detail || "El backend no devolvió una capa de Google Earth Engine.");
-                    }
+                    const consultarAnio = async (year) => {
+                        const response = await fetch(`${BASE_URL_API_REAL}/calcular-indice-zona`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                indice: ind,
+                                año: Number(year),
+                                geometria: geometriaUnificada
+                            })
+                        });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok) {
+                            const detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data);
+                            throw new Error(`Año ${year}: ${detail || "HTTP " + response.status}`);
+                        }
+                        if (data.status !== "success" || !data.tile_url) {
+                            throw new Error(data.detail || "El backend no devolvió una capa procesada para " + year);
+                        }
+                        return data;
+                    };
+
+                    const resultInicio = await consultarAnio(anioIni);
+                    const resultFinal = Number(anioFin) === Number(anioIni)
+                        ? resultInicio
+                        : await consultarAnio(anioFin);
+                    const result = resultFinal;
+                    const serie = [
+                        { anio: Number(anioIni), media: Number(resultInicio.val_prom) },
+                        ...(Number(anioFin) !== Number(anioIni)
+                            ? [{ anio: Number(anioFin), media: Number(resultFinal.val_prom) }]
+                            : [])
+                    ];
+
                     if (capaSatelitalGEE && map.hasLayer(capaSatelitalGEE)) map.removeLayer(capaSatelitalGEE);
                     capaSatelitalGEE = L.tileLayer(result.tile_url, {
                         maxZoom: 18,
@@ -506,15 +522,21 @@ if (btnConsultar) {
                     if (valorMax) valorMax.textContent = result.val_max ?? "--";
                     if (valorMin) valorMin.textContent = result.val_min ?? "--";
                     if (window.actualizarDashboardGEE) {
-                        window.actualizarDashboardGEE(result, { indice: ind, anio: anioIni, satelite: sat, area: tituloPopup });
+                        window.actualizarDashboardGEE(result, {
+                            indice: ind, anio: anioIni, anioFin, satelite: sat,
+                            area: tituloPopup, serie
+                        });
                     }
                     const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
                     const nombreFilaProv = isAmbiental ? capaAmb.toUpperCase() : prov;
                     const nombreFilaDist = isAmbiental ? nomArea : dist;
-                    agregarTabla(nombreFilaDep, nombreFilaProv, nombreFilaDist, ind, anioIni, sat, result.area_km2 || "0");
+                    agregarTabla(nombreFilaDep, nombreFilaProv, nombreFilaDist, ind, anioIni, sat, resultInicio.area_km2 || "0");
+                    if (Number(anioFin) !== Number(anioIni)) {
+                        agregarTabla(nombreFilaDep, nombreFilaProv, nombreFilaDist, ind, anioFin, sat, resultFinal.area_km2 || "0");
+                    }
                 } catch (err) {
                     console.error("Error en motor GEE:", err);
-                    alert("El polígono se cargó, pero el análisis satelital falló: " + err.message);
+                    alert("El polígono se cargó, pero falló el análisis satelital: " + err.message);
                     if (areaTotal) areaTotal.textContent = "Error GEE";
                     if (valorProm) valorProm.textContent = "--";
                     if (valorMax) valorMax.textContent = "--";
