@@ -371,14 +371,11 @@
                     <div id="main-map"></div>
                     
                     <div class="legend-box">
-                        <div style="font-weight: 800; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">VISUALIZACIÓN DEL ÍNDICE</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#64748b;"></div>Agua / Nubes</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#b45309;"></div>Suelo desnudo</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#fef08a;"></div>Vegetación muy baja</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#fcd34d;"></div>Vegetación baja</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#a3e635;"></div>Vegetación media</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#22c55e;"></div>Vegetación alta</div>
-                        <div class="legend-item"><div class="legend-color" style="background:#14532d;"></div>Vegetación muy alta</div>
+                        <div style="font-weight:800;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">ESCALA DEL ÍNDICE</div>
+                        <div class="legend-item"><div class="legend-color" style="background:#f1f5f9;"></div>Valores bajos</div>
+                        <div class="legend-item"><div class="legend-color" style="background:#94a3b8;"></div>Valores intermedios</div>
+                        <div class="legend-item"><div class="legend-color" style="background:#166534;"></div>Valores altos</div>
+                        <div style="font-size:8px;color:#64748b;margin-top:5px;">La paleta exacta depende del índice seleccionado.</div>
                     </div>
                 </div>
             </div>
@@ -699,7 +696,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap)
                 setText('statMin', fmt(min)); setText('statMax', fmt(max)); setText('statRange', fmt(max-min));
                 setText('statCV', Number.isFinite(std/mean) && mean !== 0 ? (Math.abs(std/mean)*100).toFixed(2)+'%' : '--');
                 setText('statP25', fmt(p25)); setText('statP75', fmt(p75));
-                setText('temporalSummary', meta.anio + ' | ' + fmt(mean) + ' | Sin serie temporal | --');
+                setText('temporalSummary', meta.anio + ' | ' + fmt(mean) + ' | Consulta anual | --');
+                setText('trendStatus', 'Año ' + meta.anio + ' · tendencia no calculada');
                 setText('formulaIndice', 'Índice: ' + meta.indice + ' (fórmula espectral aplicada en GEE)');
                 chartHist.data.labels = ['Mínimo','P25','Mediana','Media','P75','Máximo'];
                 chartHist.data.datasets[0].data = [min,p25,median,mean,p75,max].map(v => v == null ? null : Number(v));
