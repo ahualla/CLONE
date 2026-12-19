@@ -791,7 +791,7 @@ if (btnPdf) {
                     anio_final: Number(anioFinal?.value || anioInicio.value),
                     satelite: satelite.value,
                     geometria: ultimaGeometriaConsultada,
-                    resultados: window.ultimaConsultaGeoespacial?.final || {},
+                    resultados: { inicio: window.ultimaConsultaGeoespacial?.inicio || {}, final: window.ultimaConsultaGeoespacial?.final || {} },
                     serie_temporal: window.ultimaConsultaGeoespacial?.serie_temporal || [],
                     clasificacion: window.ultimaConsultaGeoespacial?.clasificacion || {},
                     graficos: window.obtenerGraficosReporte ? window.obtenerGraficosReporte() : {}
@@ -803,8 +803,10 @@ if (btnPdf) {
                 link.href = window.URL.createObjectURL(blob);
                 link.download = `REPORTE_${indice.value}_${anioInicio.value}.pdf`;
                 link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 1500);
             } else {
-                alert("❌ Error al generar el archivo PDF.");
+                const detail = await response.text().catch(() => "");
+                alert("No se pudo generar el informe PDF: " + (detail || "Error HTTP " + response.status));
             }
         } catch {
             alert("❌ Falló la descarga del PDF.");
