@@ -878,3 +878,59 @@ if (btnPdf) {
         }
     });
 }
+
+
+/*=========================================
+    13. BUSCADOR DE DEPARTAMENTOS, DISTRITOS Y ANP
+=========================================*/
+const buscadorGlobal = document.querySelector(".search-input");
+const normalizarBusqueda = value => (value || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+if (buscadorGlobal) {
+    buscadorGlobal.setAttribute("aria-label", "Buscar departamento, provincia, distrito o área de conservación");
+    buscadorGlobal.addEventListener("keydown", async event => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        const query = normalizarBusqueda(buscadorGlobal.value);
+        if (!query) return;
+        try {
+            if (!ubigeoOficial.length) await cargarDepartamentosReal();
+            const registro = ubigeoOficial.find(r => normalizarBusqueda(r.distrito) === query)
+                || ubigeoOficial.find(r => normalizarBusqueda(r.provincia) === query)
+                || ubigeoOficial.find(r => normalizarBusqueda(r.departamento) === query);
+            if (registro) {
+                if (tipoConsulta) { tipoConsulta.value = "politico"; aplicarModoConsulta(); }
+                departamento.value = registro.departamento;
+                departamento.dispatchEvent(new Event("change"));
+                if (registro.provincia) {
+                    provincia.value = registro.provincia;
+                    provincia.dispatchEvent(new Event("change"));
+                }
+                if (registro.distrito) distrito.value = registro.distrito;
+                btnConsultar?.click();
+                return;
+            }
+            if (!catalogoANP) {
+                const response = await fetch("data/catalogo_anp.json", { cache: "force-cache" });
+                if (!response.ok) throw new Error("No se pudo cargar el catálogo de áreas de conservación.");
+                catalogoANP = await response.json();
+            }
+            let match = null;
+            for (const [categoria, items] of Object.entries(catalogoANP)) {
+                const item = (items || []).find(x => normalizarBusqueda(x.name) === query);
+                if (item) { match = { categoria, item }; break; }
+            }
+            if (!match) {
+                alert("No encontré coincidencias. Prueba con el nombre oficial del distrito o del área protegida.");
+                return;
+            }
+            if (tipoConsulta) { tipoConsulta.value = "conservacion"; aplicarModoConsulta(); }
+            capaAmbiental.value = match.categoria;
+            await actualizarAreasEspecificas();
+            nombreArea.value = match.item.name;
+            btnConsultar?.click();
+        } catch (error) {
+            console.error("Error en búsqueda global:", error);
+            alert("No se pudo completar la búsqueda: " + error.message);
+        }
+    });
+}
