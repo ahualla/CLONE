@@ -410,12 +410,12 @@ if (btnConsultar) {
             const depBuscadoNormalizado = normalizarTexto(dep);
 
             for (const url of archivosAPescar) {
-                const response = await fetch(url);
-                if (!response.ok) continue;
+                const response = await fetch(url, { cache: "force-cache" });
+                if (!response.ok) throw new Error("No se pudo cargar " + url + " (" + response.status + ").");
                 const geojsonData = await response.json();
 
                 const filtrados = geojsonData.features.filter(f => {
-                    if (!f.properties) return false;
+                    if (!f.properties || !f.geometry) return false;
                     if (isAmbiental) {
                         const props = f.properties;
                         const llaves = Object.keys(props);
