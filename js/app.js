@@ -85,9 +85,9 @@ const indicesPorObjetivo = {
     "Vegetación": ["NDVI", "EVI", "SAVI", "MSAVI", "GCI", "ARVI", "NDRE"],
     "Agua": ["NDWI", "MNDWI", "NDMI", "LSWI"],
     "Área Glacial": ["NDSI"],
-    "Temperatura": [],
+    "Temperatura": ["LST"],
     "Suelo": ["BSI", "BAI"],
-    "Área Urbana": [],
+    "Área Urbana": ["NDBI"],
     "Incendios y Antropización": ["NBR", "BAI", "BSI"]
 };
 
@@ -196,7 +196,9 @@ function actualizarIndicesPorObjetivo() {
         ? ["VV", "VH", "VV_VH_RATIO", "RVI"]
         : (indicesPorObjetivo[objetivo.value] || []);
     const listaS3 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI"];
-    const compatibles = (satelite?.value === "Sentinel 3" ? lista.filter(ind => listaS3.includes(ind)) : lista).filter(ind => !(ind === "NDRE" && ["Landsat 5","Landsat 7","Landsat 8","Landsat 9"].includes(satelite?.value)));
+    const listaS2 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","BSI","NBR","BAI","NDBI"];
+    const listaLandsat = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDWI","MNDWI","NDMI","LSWI","NDSI","BAI","BSI","NBR","NDBI","LST"];
+    const compatibles = satelite?.value === "Sentinel 3" ? lista.filter(ind => listaS3.includes(ind)) : satelite?.value === "Sentinel 2" ? lista.filter(ind => listaS2.includes(ind)) : satelite?.value === "Sentinel 1" ? lista : lista.filter(ind => listaLandsat.includes(ind) && (ind !== "NDRE"));
     compatibles.forEach(ind => {
         const opt = document.createElement("option");
         opt.value = ind;
