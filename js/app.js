@@ -125,6 +125,22 @@ window.onload = () => {
     setTimeout(() => { map.invalidateSize(); }, 400); 
 };
 
+// Controles de navegación presentes en el panel del mapa.
+const btnBaseMap = document.getElementById("btnBaseMap");
+const btnSatellite = document.getElementById("btnSatellite");
+const btnZoomIn = document.getElementById("btnZoomIn");
+const btnZoomOut = document.getElementById("btnZoomOut");
+if (btnBaseMap) btnBaseMap.addEventListener("click", () => {
+    if (map.hasLayer(esriSat)) map.removeLayer(esriSat);
+    if (!map.hasLayer(osm)) osm.addTo(map);
+});
+if (btnSatellite) btnSatellite.addEventListener("click", () => {
+    if (map.hasLayer(osm)) map.removeLayer(osm);
+    if (!map.hasLayer(esriSat)) esriSat.addTo(map);
+});
+if (btnZoomIn) btnZoomIn.addEventListener("click", () => map.zoomIn());
+if (btnZoomOut) btnZoomOut.addEventListener("click", () => map.zoomOut());
+
 /*=========================================
     5. CONTROLADORES DE INTERFAZ DINÁMICA
 =========================================*/
