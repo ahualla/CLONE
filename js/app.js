@@ -93,7 +93,7 @@ const indicesPorObjetivo = {
 const limitesSatelites = {
     "Landsat 5": { min: 1984, max: 2011, def: 2010 },
     "Landsat 8": { min: 2013, max: 2014, def: 2013 },
-    "Sentinel 2": { min: 2015, max: 2024, def: 2022 }
+    "Sentinel 2": { min: 2015, max: 2026, def: 2025 }
 };
 
 const BASE_URL_API_REAL = "https://geovisor-uwu.onrender.com";
@@ -101,12 +101,13 @@ const BASE_URL_API_REAL = "https://geovisor-uwu.onrender.com";
 /*=========================================
     4. INICIALIZACIÓN
 =========================================*/
-window.onload = () => {
+window.onload = async () => {
     try {
-        cargarDepartamentosReal(); 
+        await cargarDepartamentosReal(); 
         actualizarIndicesPorObjetivo(); 
         validarYFiltrarAniosPorSatelite(); 
-        escucharCambiosTipoConsulta(); 
+        escucharCambiosTipoConsulta();
+        aplicarModoConsulta(); 
         
         // Despertar backend en segundo plano
         fetch(`${BASE_URL_API_REAL}/`).catch(() => console.log("Despertando servidor Render..."));
@@ -170,98 +171,34 @@ function deshabilitarUbigeo(deshabilitar) {
 async function actualizarAreasEspecificas() {
     if (!capaAmbiental || !nombreArea) return;
     const capa = capaAmbiental.value;
-    nombreArea.innerHTML = "";
-    
-    if (capa === "Seleccione...") {
-        nombreArea.disabled = true;
-        nombreArea.innerHTML = '<option value="Seleccione...">Seleccione una categoría primero...</option>';
+    nombreArea.disabled = true;
+    nombreArea.innerHTML = '<option value="">Cargando catálogo oficial...</option>';
+    if (!capa || capa === "Seleccione...") {
+        nombreArea.innerHTML = '<option value="">Seleccione una categoría primero...</option>';
         return;
     }
-    
-    nombreArea.disabled = true;
-    nombreArea.innerHTML = '<option value="Seleccione...">Procesando capas...</option>';
-    
-    let archivosAPescar = [];
-    if (capa === "acp") archivosAPescar = ["acp.geojson"];
-    else if (capa === "acr") archivosAPescar = ["acr.geojson"];
-    else if (capa === "zona_reservada") archivosAPescar = ["zona_reservada.geojson"];
-    else if (capa === "anpdefinitivas") archivosAPescar = ["anpdefinitivas.geojson"];
-    else if (capa === "zona_de_amortiguamiento") archivosAPescar = ["zona_de_amortiguamiento1.geojson", "zona_de_amortiguamiento2.geojson"];
-    
     try {
-        let mapaItems = new Map();
-
-        for (const url of archivosAPescar) {
-            const response = await fetch(url);
-            if (!response.ok) continue;
-            
-            const geojsonData = await response.json();
-            
-            geojsonData.features.forEach(f => {
-                if (!f.properties) return;
-                
-                const props = f.properties;
-                const llaves = Object.keys(props);
-                let nombrePuro = "";
-                
-                const llaveNombre = llaves.find(k => 
-                    ["anp_nomb", "za_nomb", "acr_nomb", "nombre", "name"].includes(k.toLowerCase())
-                );
-                
-                if (llaveNombre && props[llaveNombre]) {
-                    nombrePuro = props[llaveNombre].toString().trim();
-                } else {
-                    const fallbackLlave = llaves.find(k => k.toLowerCase().includes("nomb"));
-                    if (fallbackLlave && props[fallbackLlave]) {
-                        nombrePuro = props[fallbackLlave].toString().trim();
-                    }
-                }
-
-                if (!nombrePuro) return;
-
-                const categoria = props["c_nomb"] || props["anp_cate"] || props["anp_tipo"] || props["categoria"] || props["tipo"] || "";
-                const ubicacion = props["za_ubig"] || props["anp_ubig"] || props["acr_dep"] || props["ubica"] || props["departamen"] || "";
-
-                let textoVisual = "";
-                if (categoria) {
-                    textoVisual += `[${categoria.toString().trim().toUpperCase()}] `;
-                } else if (capa === "zona_de_amortiguamiento") {
-                    textoVisual += `[ZA] `;
-                }
-                
-                textoVisual += nombrePuro.toUpperCase();
-                if (ubicacion) textoVisual += ` - ${ubicacion.toString().trim().toUpperCase()}`;
-
-                if (mapaItems.has(nombrePuro)) {
-                    mapaItems.get(nombrePuro).partes += 1;
-                } else {
-                    mapaItems.set(nombrePuro, { etiqueta: textoVisual, partes: 1 });
-                }
-            });
+        if (!catalogoANP) {
+            const response = await fetch("data/catalogo_anp.json", { cache: "no-cache" });
+            if (!response.ok) throw new Error("No se pudo descargar el catálogo ANP (" + response.status + ").");
+            catalogoANP = await response.json();
         }
-
-        const itemsOrdenados = Array.from(mapaItems.entries()).sort((a, b) => 
-            a[1].etiqueta.localeCompare(b[1].etiqueta, 'es', { sensitivity: 'base' })
-        );
-
-        if (itemsOrdenados.length === 0) {
-            nombreArea.innerHTML = '<option value="Seleccione...">No se hallaron registros</option>';
+        const items = catalogoANP[capa] || [];
+        nombreArea.innerHTML = '<option value="">Seleccione un área...</option>';
+        items.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.name;
+            option.textContent = item.name + (item.location ? " — " + item.location : "");
+            nombreArea.appendChild(option);
+        });
+        if (!items.length) {
+            nombreArea.innerHTML = '<option value="">No hay registros para esta categoría.</option>';
             return;
         }
-
-        nombreArea.innerHTML = '<option value="Seleccione...">Seleccione un área...</option>';
-        itemsOrdenados.forEach(([nombreReal, info]) => {
-            let opt = document.createElement("option");
-            opt.value = nombreReal;
-            opt.textContent = info.partes > 1 ? `${info.etiqueta} (${info.partes} sectores unidos)` : info.etiqueta;
-            nombreArea.appendChild(opt);
-        });
-
         nombreArea.disabled = false;
-
     } catch (error) {
-        console.error("❌ Error cargando áreas:", error);
-        nombreArea.innerHTML = '<option value="Seleccione...">Error al mapear capas</option>';
+        console.error("Error cargando catálogo ANP:", error);
+        nombreArea.innerHTML = '<option value="">Error cargando catálogo ANP</option>';
     }
 }
 
@@ -304,56 +241,88 @@ if (satelite) satelite.addEventListener("change", validarYFiltrarAniosPorSatelit
 /*=========================================
     6. UBIGEO REAL PERUANO
 =========================================*/
-function cargarDepartamentosReal() {
-    if (!departamento || typeof dataUbigeo === 'undefined') return;
-    departamento.innerHTML = '<option value="Seleccione...">Seleccione...</option>';
-    Object.keys(dataUbigeo).forEach(dep => {
-        let opt = document.createElement("option");
-        opt.value = dep;
-        opt.textContent = dep;
-        departamento.appendChild(opt);
+let ubigeoOficial = [];
+let catalogoANP = null;
+
+async function cargarDepartamentosReal() {
+    if (!departamento || !provincia || !distrito) return;
+    departamento.disabled = true;
+    provincia.disabled = true;
+    distrito.disabled = true;
+    departamento.innerHTML = '<option value="">Cargando departamentos oficiales...</option>';
+    try {
+        const response = await fetch("data/ubigeo_oficial.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error("No se pudo cargar el ubigeo oficial (" + response.status + ").");
+        ubigeoOficial = await response.json();
+        const departamentos = [...new Set(ubigeoOficial.map(r => r.departamento))].sort((a,b)=>a.localeCompare(b,"es"));
+        departamento.innerHTML = '<option value="">Seleccione departamento...</option>';
+        departamentos.forEach(nombre => {
+            const option = document.createElement("option");
+            option.value = nombre;
+            option.textContent = nombre;
+            departamento.appendChild(option);
+        });
+        departamento.disabled = false;
+        provincia.innerHTML = '<option value="">Seleccione primero un departamento...</option>';
+        distrito.innerHTML = '<option value="">Seleccione primero una provincia...</option>';
+    } catch (error) {
+        console.error("Error cargando ubigeo oficial:", error);
+        departamento.innerHTML = '<option value="">Error cargando departamentos</option>';
+    }
+}
+
+function escucharCambiosTipoConsulta() {
+    if (tipoConsulta) tipoConsulta.addEventListener("change", aplicarModoConsulta);
+    if (capaAmbiental) capaAmbiental.addEventListener("change", actualizarAreasEspecificas);
+    if (departamento) departamento.addEventListener("change", () => {
+        const dep = departamento.value;
+        provincia.innerHTML = '<option value="">Seleccione provincia...</option>';
+        distrito.innerHTML = '<option value="">Seleccione primero una provincia...</option>';
+        distrito.disabled = true;
+        const provincias = [...new Set(ubigeoOficial.filter(r => r.departamento === dep).map(r => r.provincia))]
+            .sort((a,b)=>a.localeCompare(b,"es"));
+        provincias.forEach(nombre => {
+            const option = document.createElement("option");
+            option.value = nombre;
+            option.textContent = nombre;
+            provincia.appendChild(option);
+        });
+        provincia.disabled = !dep;
+    });
+    if (provincia) provincia.addEventListener("change", () => {
+        const dep = departamento.value, prov = provincia.value;
+        distrito.innerHTML = '<option value="">Seleccione distrito...</option>';
+        const distritos = [...new Set(ubigeoOficial.filter(r => r.departamento === dep && r.provincia === prov).map(r => r.distrito))]
+            .sort((a,b)=>a.localeCompare(b,"es"));
+        distritos.forEach(nombre => {
+            const option = document.createElement("option");
+            option.value = nombre;
+            option.textContent = nombre;
+            distrito.appendChild(option);
+        });
+        distrito.disabled = !prov;
     });
 }
 
-if (departamento) {
-    departamento.addEventListener('change', () => {
-        provincia.innerHTML = '<option value="Seleccione...">Seleccione...</option>';
-        distrito.innerHTML = '<option value="Seleccione...">Seleccione...</option>';
-        if (departamento.value !== "Seleccione..." && typeof dataUbigeo !== 'undefined') {
-            Object.keys(dataUbigeo[departamento.value] || {}).forEach(prov => {
-                let opt = document.createElement("option");
-                opt.value = prov;
-                opt.textContent = prov;
-                provincia.appendChild(opt);
-            });
-        }
-    });
+function aplicarModoConsulta() {
+    const ambiental = !tipoConsulta || tipoConsulta.value === "conservacion";
+    if (grupoAmbiental) grupoAmbiental.style.display = ambiental ? "block" : "none";
+    if (grupoPolitico) grupoPolitico.style.display = ambiental ? "none" : "block";
+    [departamento, provincia, distrito].forEach(el => { if (el) el.disabled = ambiental; });
+    if (capaAmbiental) capaAmbiental.disabled = !ambiental;
+    if (nombreArea && ambiental && (!nombreArea.options.length || capaAmbiental?.value === "Seleccione...")) nombreArea.disabled = true;
 }
 
-if (provincia) {
-    provincia.addEventListener('change', () => {
-        distrito.innerHTML = '<option value="Seleccione...">Seleccione...</option>';
-        if (provincia.value !== "Seleccione..." && typeof dataUbigeo !== 'undefined') {
-            (dataUbigeo[departamento.value]?.[provincia.value] || []).forEach(dist => {
-                let opt = document.createElement("option");
-                opt.value = dist;
-                opt.textContent = dist;
-                distrito.appendChild(opt);
-            });
-        }
-    });
-}
-
-/*=========================================
-    7. UNIFICADOR MULTIPOLYGON
-=========================================*/
 function fusionarGeometrias(features) {
     if (features.length === 1) return features[0].geometry;
     let coordinates = [];
     features.forEach(f => {
+        if (!f.geometry) return;
         if (f.geometry.type === "Polygon") coordinates.push(f.geometry.coordinates);
         else if (f.geometry.type === "MultiPolygon") coordinates = coordinates.concat(f.geometry.coordinates);
+        else if (f.geometry.type === "GeometryCollection") f.geometry.geometries.forEach(g => { if (g.type === "Polygon") coordinates.push(g.coordinates); else if (g.type === "MultiPolygon") coordinates = coordinates.concat(g.coordinates); });
     });
+    if (!coordinates.length) throw new Error("Las entidades seleccionadas no contienen geometrías poligonales válidas.");
     return { type: "MultiPolygon", coordinates: coordinates };
 }
 
@@ -363,9 +332,9 @@ function fusionarGeometrias(features) {
 if (btnConsultar) {
     btnConsultar.addEventListener("click", async () => {
         const isAmbiental = tipoConsulta && tipoConsulta.value === "conservacion";
-        const dep = departamento?.value || "Seleccione...";
-        const prov = provincia?.value || "Seleccione...";
-        const dist = distrito?.value || "Seleccione...";
+        const dep = departamento?.value || "";
+        const prov = provincia?.value || "";
+        const dist = distrito?.value || "";
         const ind = indice?.value || "";
         const sat = satelite?.value || "";
         const anioIni = anioInicio?.value || "";
@@ -373,6 +342,10 @@ if (btnConsultar) {
         const capaAmb = capaAmbiental?.value || "";
         const nomArea = nombreArea?.value || "";
 
+        if (!anioIni || !anioFin || !Number.isFinite(Number(anioIni)) || !Number.isFinite(Number(anioFin))) {
+            alert("Selecciona un año válido para el análisis.");
+            return;
+        }
         if (parseInt(anioIni) > parseInt(anioFin)) {
             alert("⚠️ Error: El Año Inicial no puede ser mayor que el Año Final.");
             return;
@@ -392,7 +365,7 @@ if (btnConsultar) {
         let tituloPopup = "";
 
         if (isAmbiental) {
-            if (capaAmb === "Seleccione..." || nomArea === "Seleccione...") {
+            if (!capaAmb || capaAmb === "Seleccione..." || !nomArea || nomArea === "Seleccione...") {
                 alert("⚠️ Selecciona una categoría y área de estudio ambiental.");
                 if (loader) loader.style.display = "none";
                 return;
@@ -406,7 +379,7 @@ if (btnConsultar) {
             valorFiltro = nomArea;
             tituloPopup = `Área: ${nomArea.toUpperCase()}`;
         } else {
-            if (dep === "Seleccione...") {
+            if (!dep || dep === "Seleccione...") {
                 alert("⚠️ Selecciona al menos un departamento para iniciar.");
                 if (loader) loader.style.display = "none";
                 return;
@@ -446,7 +419,7 @@ if (btnConsultar) {
                     if (isAmbiental) {
                         const props = f.properties;
                         const llaves = Object.keys(props);
-                        const llaveNombre = llaves.find(k => ["anp_nomb", "za_nomb", "acr_nomb", "nombre", "name"].includes(k.toLowerCase()));
+                        const llaveNombre = llaves.find(k => ["anp_nomb", "za_nomb", "acr_nomb", "acp_nomb", "zr_nomb", "nombre", "name"].includes(k.toLowerCase()));
                         let nombreProp = llaveNombre ? props[llaveNombre] : (llaves.find(k => k.toLowerCase().includes("nomb")) ? props[llaves.find(k => k.toLowerCase().includes("nomb"))] : "");
                         return normalizarTexto(nombreProp) === valorBuscadoNormalizado;
                     } else {
@@ -489,7 +462,7 @@ if (btnConsultar) {
 
             if (indiceNombre) indiceNombre.textContent = ind;
             if (sensor) sensor.textContent = sat;
-            if (anio) anio.textContent = anioIni === anioFin ? `${anioIni}` : `${anioIni} - ${anioFin}`;
+            if (anio) anio.textContent = `${anioIni}` + " (año consultado)";
 
             ultimaGeometriaConsultada = geometriaUnificada;
             if (loader) loader.style.display = "none";
@@ -499,51 +472,57 @@ if (btnConsultar) {
             if (valorMax) valorMax.textContent = "⏳...";
             if (valorMin) valorMin.textContent = "⏳...";
 
-            // Consulta asíncrona a Earth Engine
+            // Consulta real a Google Earth Engine
             (async () => {
                 try {
-                    const respuestaBackend = await fetch(`${BASE_URL_API_REAL}/calcular-indice-zona`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                    const response = await fetch(`${BASE_URL_API_REAL}/calcular-indice-zona`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             indice: ind,
-                            año: parseInt(anioIni),
+                            año: Number(anioIni),
                             geometria: geometriaUnificada
                         })
                     });
-
-                    if (respuestaBackend.status === 413 || respuestaBackend.status === 502) {
-                        throw new Error("Geometría demasiado pesada.");
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const detail = typeof result.detail === "string" ? result.detail : JSON.stringify(result.detail || result);
+                        throw new Error(detail || "Error HTTP " + response.status);
                     }
-
-                    const resultadoBackend = await respuestaBackend.json();
-
-                    if (resultadoBackend.status === "success" && resultadoBackend.tile_url) {
-                        capaSatelitalGEE = L.tileLayer(resultadoBackend.tile_url, {
-                            maxZoom: 18,
-                            attribution: 'Google Earth Engine | Geospatial Perú'
-                        }).addTo(map);
-                        
+                    if (result.status !== "success" || !result.tile_url) {
+                        throw new Error(result.detail || "El backend no devolvió una capa de Google Earth Engine.");
+                    }
+                    if (capaSatelitalGEE && map.hasLayer(capaSatelitalGEE)) map.removeLayer(capaSatelitalGEE);
+                    capaSatelitalGEE = L.tileLayer(result.tile_url, {
+                        maxZoom: 18,
+                        attribution: "Google Earth Engine | GEOSPATIAL_PERU"
+                    }).addTo(map);
+                    if (capaGeoJson) {
                         capaGeoJson.setStyle({ fillColor: "transparent", fillOpacity: 0 });
                         capaGeoJson.bringToFront();
-
-                        if (areaTotal) areaTotal.textContent = (resultadoBackend.area_km2 || 0) + " km²";
-                        if (valorProm) valorProm.textContent = resultadoBackend.val_prom || "0.000";
-                        if (valorMax) valorMax.textContent = resultadoBackend.val_max || "0.000";
-                        if (valorMin) valorMin.textContent = resultadoBackend.val_min || "0.000";
-
-                        const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
-                        const nombreFilaProv = isAmbiental ? capaAmb.toUpperCase() : prov;
-                        const nombreFilaDist = isAmbiental ? nomArea : dist;
-
-                        agregarTabla(nombreFilaDep, nombreFilaProv, nombreFilaDist, ind, anioIni, sat, resultadoBackend.area_km2 || "0");
-                    } else {
-                        generarResultadosManejoFallas();
                     }
+                    if (areaTotal) areaTotal.textContent = Number(result.area_km2 || 0).toLocaleString("es-PE") + " km²";
+                    if (valorProm) valorProm.textContent = result.val_prom ?? "--";
+                    if (valorMax) valorMax.textContent = result.val_max ?? "--";
+                    if (valorMin) valorMin.textContent = result.val_min ?? "--";
+                    if (window.actualizarDashboardGEE) {
+                        window.actualizarDashboardGEE(result, { indice: ind, anio: anioIni, satelite: sat, area: tituloPopup });
+                    }
+                    const nombreFilaDep = isAmbiental ? "Área Ambiental" : dep;
+                    const nombreFilaProv = isAmbiental ? capaAmb.toUpperCase() : prov;
+                    const nombreFilaDist = isAmbiental ? nomArea : dist;
+                    agregarTabla(nombreFilaDep, nombreFilaProv, nombreFilaDist, ind, anioIni, sat, result.area_km2 || "0");
                 } catch (err) {
                     console.error("Error en motor GEE:", err);
-                    alert("⚠️ Error: La geometría seleccionada es muy compleja o hubo un fallo de procesamiento en backend.");
-                    generarResultadosManejoFallas();
+                    alert("El polígono se cargó, pero el análisis satelital falló: " + err.message);
+                    if (areaTotal) areaTotal.textContent = "Error GEE";
+                    if (valorProm) valorProm.textContent = "--";
+                    if (valorMax) valorMax.textContent = "--";
+                    if (valorMin) valorMin.textContent = "--";
+                    const status = document.getElementById("geeStatus");
+                    if (status) status.textContent = "Error";
+                } finally {
+                    if (loader) loader.style.display = "none";
                 }
             })();
 
@@ -577,10 +556,10 @@ function agregarTabla(dep, prov, dist, ind, anioIni, sat, areaKm2) {
 }
 
 function generarResultadosManejoFallas() {
-    if (areaTotal) areaTotal.textContent = "Sin datos / Nubes";
-    if (valorProm) valorProm.textContent = "0.000";
-    if (valorMax) valorMax.textContent = "0.000";
-    if (valorMin) valorMin.textContent = "0.000";
+    if (areaTotal) areaTotal.textContent = "--";
+    if (valorProm) valorProm.textContent = "--";
+    if (valorMax) valorMax.textContent = "--";
+    if (valorMin) valorMin.textContent = "--";
 }
 
 /*=========================================
@@ -588,7 +567,7 @@ function generarResultadosManejoFallas() {
 =========================================*/
 if (btnLimpiar) {
     btnLimpiar.addEventListener("click", () => {
-        if (tipoConsulta) tipoConsulta.value = "politico";
+        if (tipoConsulta) { tipoConsulta.value = "politico"; aplicarModoConsulta(); }
         if (grupoAmbiental) grupoAmbiental.style.display = "none";
         if (grupoPolitico) grupoPolitico.style.display = "block";
         if (capaAmbiental) capaAmbiental.value = "Seleccione...";

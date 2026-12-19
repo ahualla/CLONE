@@ -341,14 +341,14 @@
                 <div class="map-info-side">
                     <div class="map-info-header">🟢 CAPA ACTIVA - GOOGLE EARTH ENGINE</div>
                     <div class="map-info-body">
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Índice Espectral:</span> <strong><span id="indiceNombre">NDVI</span> <span style="display:block; font-size:8px; font-weight:normal; color:#94a3b8">(Índice de Vegetación de Diferencia Normalizada)</span></strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Sensor:</span> <strong id="sensor">Landsat 5 TM</strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Resolución espacial:</span> <strong>30 metros</strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Periodo analizado:</span> <strong id="anio">1984 - 2011</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Índice Espectral:</span> <strong><span id="indiceNombre">--</span> <span style="display:block; font-size:8px; font-weight:normal; color:#94a3b8">(Índice de Vegetación de Diferencia Normalizada)</span></strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Sensor:</span> <strong id="sensor">--</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Resolución espacial:</span> <strong id="resolutionInfo">--</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Periodo analizado:</span> <strong id="anio">--</strong></div>
                         <div class="map-info-row"><span style="color:var(--text-muted)">Composición:</span> <strong>Mediana (anual)</strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Imágenes utilizadas:</span> <strong>127 escenas</strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Cobertura nubosa máx:</span> <strong>20%</strong></div>
-                        <div class="map-info-row"><span style="color:var(--text-muted)">Cobertura no nublado:</span> <strong>Aplicada (Máscara QA)</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Imágenes utilizadas:</span> <strong id="sceneCount">--</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Cobertura nubosa máx:</span> <strong>QA/SCL</strong></div>
+                        <div class="map-info-row"><span style="color:var(--text-muted)">Enmascaramiento:</span> <strong>QA / SCL</strong></div>
                         <div class="map-info-row" style="border-top:1px solid #e2e8f0; padding-top:6px; margin-top:4px;"><span style="color:var(--text-muted)">Sistema de referencia:</span> <strong>WGS84 - EPSG:4326</strong></div>
                         <button class="btn btn-outline" style="margin-top:auto; font-weight:700; color:var(--primary);">Ver Ficha Técnica ↗</button>
                     </div>
@@ -370,7 +370,7 @@
                     <div id="main-map"></div>
                     
                     <div class="legend-box">
-                        <div style="font-weight: 800; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">LEYENDA NDVI</div>
+                        <div style="font-weight: 800; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">VISUALIZACIÓN DEL ÍNDICE</div>
                         <div class="legend-item"><div class="legend-color" style="background:#64748b;"></div>Agua / Nubes</div>
                         <div class="legend-item"><div class="legend-color" style="background:#b45309;"></div>Suelo desnudo</div>
                         <div class="legend-item"><div class="legend-color" style="background:#fef08a;"></div>Vegetación muy baja</div>
@@ -385,19 +385,19 @@
             <!-- Fila 8 Métricas -->
             <div class="metrics-row">
                 <div class="metric-box"><span class="m-title">ÁREA DE ESTUDIO</span><span class="m-val" id="resArea">-- km²</span><span class="m-sub">100% delimitada</span></div>
-                <div class="metric-box"><span class="m-title">VALOR PROMEDIO</span><span class="m-val" id="resProm">--</span><span class="m-sub">Índice NDVI promedio</span></div>
-                <div class="metric-box"><span class="m-title">VALOR MEDIANA</span><span class="m-val">0.671</span><span class="m-sub">Mediana del NDVI</span></div>
-                <div class="metric-box"><span class="m-title">DESV. ESTÁNDAR</span><span class="m-val">0.033</span><span class="m-sub">Variabilidad de datos</span></div>
+                <div class="metric-box"><span class="m-title">VALOR PROMEDIO</span><span class="m-val" id="resProm">--</span><span class="m-sub">Media del índice seleccionado</span></div>
+                <div class="metric-box"><span class="m-title">VALOR MEDIANA</span><span class="m-val" id="resMedian">--</span><span class="m-sub">Mediana del índice</span></div>
+                <div class="metric-box"><span class="m-title">DESV. ESTÁNDAR</span><span class="m-val" id="resStd">--</span><span class="m-sub">Desviación estándar</span></div>
                 <div class="metric-box"><span class="m-title">VALOR MÍNIMO</span><span class="m-val" id="resMin">--</span><span class="m-sub">Valor mínimo registrado</span></div>
                 <div class="metric-box"><span class="m-title">VALOR MÁXIMO</span><span class="m-val" id="resMax">--</span><span class="m-sub">Valor máximo registrado</span></div>
-                <div class="metric-box"><span class="m-title">PÍXELES TOTALES</span><span class="m-val">16,678</span><span class="m-sub">Píxeles en el área</span></div>
-                <div class="metric-box"><span class="m-title">FECHA DE ANÁLISIS</span><span class="m-val">16/07/2026</span><span class="m-sub">Última actualización</span></div>
+                <div class="metric-box"><span class="m-title">PÍXELES TOTALES</span><span class="m-val" id="resPixelsMetric">--</span><span class="m-sub">Píxeles válidos</span></div>
+                <div class="metric-box"><span class="m-title">FECHA DE ANÁLISIS</span><span class="m-val" id="resDate">--</span><span class="m-sub">Fecha de consulta</span></div>
             </div>
 
             <!-- Gráficos Fila 1 -->
             <div class="chart-grid-4">
                 <div class="chart-box">
-                    <div class="c-header">DISTRIBUCIÓN DE CLASES NDVI</div>
+                    <div class="c-header">CLASIFICACIÓN DE COBERTURA</div>
                     <div class="c-body" style="flex-direction:row; padding:0;">
                         <div style="width:40%; height:100%; position:relative;"><canvas id="chartPie"></canvas></div>
                         <div style="width:60%; padding:4px; font-size:8px; display:flex; flex-direction:column; justify-content:center;">
@@ -411,26 +411,26 @@
                     </div>
                 </div>
                 <div class="chart-box">
-                    <div class="c-header">HISTOGRAMA NDVI</div>
+                    <div class="c-header">RESUMEN ESTADÍSTICO REAL</div>
                     <div class="c-body"><canvas id="chartHist"></canvas></div>
                 </div>
                 <div class="chart-box">
-                    <div class="c-header">BOXPLOT NDVI</div>
+                    <div class="c-header">DISTRIBUCIÓN (5 NÚMEROS)</div>
                     <div class="c-body"><canvas id="chartBox"></canvas></div>
                 </div>
                 <div class="chart-box">
                     <div class="c-header">ESTADÍSTICAS DESCRIPTIVAS</div>
                     <div class="c-body" style="align-items:flex-start; padding:4px; overflow-y:auto;">
                         <table class="table" style="font-size:8px; width:100%;">
-                            <tr><td>Media</td><td style="text-align:right; font-weight:bold;">0.064</td></tr>
-                            <tr><td>Mediana</td><td style="text-align:right; font-weight:bold;">0.671</td></tr>
-                            <tr><td>Desviación Estándar</td><td style="text-align:right; font-weight:bold;">0.033</td></tr>
-                            <tr><td>Mínimo</td><td style="text-align:right; font-weight:bold;">-0.028</td></tr>
-                            <tr><td>Máximo</td><td style="text-align:right; font-weight:bold;">0.294</td></tr>
-                            <tr><td>Rango</td><td style="text-align:right; font-weight:bold;">0.322</td></tr>
-                            <tr><td>Coef. de Variación</td><td style="text-align:right; font-weight:bold;">0.515</td></tr>
-                            <tr><td>Q1 (25%)</td><td style="text-align:right; font-weight:bold;">0.047</td></tr>
-                            <tr><td>Q3 (75%)</td><td style="text-align:right; font-weight:bold;">0.079</td></tr>
+                            <tr><td>Media</td><td id="statMean" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Mediana</td><td id="statMedian" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Desviación Estándar</td><td id="statStd" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Mínimo</td><td id="statMin" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Máximo</td><td id="statMax" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Rango</td><td id="statRange" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Coef. de Variación</td><td id="statCV" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Q1 (25%)</td><td id="statP25" style="text-align:right; font-weight:bold;">--</td></tr>
+                            <tr><td>Q3 (75%)</td><td id="statP75" style="text-align:right; font-weight:bold;">--</td></tr>
                         </table>
                     </div>
                 </div>
@@ -439,17 +439,17 @@
             <!-- Gráficos Fila 2 -->
             <div class="chart-grid-complex">
                 <div class="chart-box">
-                    <div class="c-header">GRÁFICO TEMPORAL DE TENDENCIAS (NDVI)</div>
+                    <div class="c-header">VALOR DE LA CONSULTA</div>
                     <div class="c-body" style="position:relative;">
                         <canvas id="chartLine"></canvas>
                         <div style="position:absolute; bottom:20px; right:20px; font-size:9px; background:rgba(255,255,255,0.8); padding:4px; border-radius:2px;">
-                            <strong>Tendencia positiva</strong><br><span style="color:#64748b">Pendiente: 0.0062 / año</span><br><span style="color:#64748b">R²: 0.68</span>
+                            <strong id="trendStatus">Esperando consulta</strong>
                         </div>
                     </div>
                 </div>
                 
                 <div class="chart-box">
-                    <div class="c-header">MAPA DE CAMBIO (1984 - 2011)</div>
+                    <div class="c-header">MAPA DE REFERENCIA</div>
                     <div class="c-body" style="padding:0; flex-direction:row;">
                         <div style="width:55%; height:100%; position:relative; padding:4px;"><div id="mini-map"></div></div>
                         <div style="width:45%; display:flex; flex-direction:column; justify-content:center; gap:4px; font-size:8px; padding:4px;">
@@ -467,15 +467,8 @@
                     <div class="c-header">RESUMEN TEMPORAL</div>
                     <div class="c-body" style="padding:0; align-items:flex-start;">
                         <table class="table" style="text-align:center; font-size:8px; width:100%;">
-                            <thead style="background:#f8fafc;"><tr><th>Año</th><th>NDVI Promedio</th><th>Cambio %</th><th>Cob. Nublada %</th></tr></thead>
-                            <tbody>
-                                <tr><td>1984</td><td>0.542</td><td>-</td><td>9.2</td></tr>
-                                <tr><td>1990</td><td>0.561</td><td style="color:var(--success)">↗ +3.5%</td><td>10.1</td></tr>
-                                <tr><td>1995</td><td>0.569</td><td style="color:var(--success)">↗ +1.3%</td><td>9.7</td></tr>
-                                <tr><td>2000</td><td>0.613</td><td style="color:var(--success)">↗ +4.0%</td><td>8.5</td></tr>
-                                <tr><td>2005</td><td>0.641</td><td style="color:var(--success)">↗ +4.6%</td><td>7.6</td></tr>
-                                <tr><td>2011</td><td>0.671</td><td style="color:var(--success)">↗ +4.7%</td><td>8.7</td></tr>
-                            </tbody>
+                            <thead style="background:#f8fafc;"><tr><th>Año</th><th>Índice promedio</th><th>Cambio %</th><th>Cob. Nublada %</th></tr></thead>
+                            <tbody><tr><td colspan="4" id="temporalSummary">Sin resultados. Ejecuta una consulta para actualizar esta tabla.</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -484,14 +477,14 @@
             <!-- Fila Inferior: Indicadores Clave -->
             <div class="key-indicators-header">INDICADORES CLAVE</div>
             <div class="key-ind-row">
-                <div class="k-box"><div class="k-top">📈 Cambio NDVI</div><div class="k-val" style="color:var(--success)">+23.8%</div><div class="k-sub">Incremento total</div></div>
-                <div class="k-box"><div class="k-top">⚡ Tasa Cambio</div><div class="k-val" style="color:var(--success)">+0.62% / año</div><div class="k-sub">Tendencia positiva</div></div>
-                <div class="k-box"><div class="k-top">⚖️ Estabilidad</div><div class="k-val">0.68</div><div class="k-sub">Índice de estabilidad</div></div>
-                <div class="k-box"><div class="k-top">🛡️ Resiliencia</div><div class="k-val">Alta</div><div class="k-sub">Recuperación eficiente</div></div>
-                <div class="k-box"><div class="k-top">🌡️ Estrés</div><div class="k-val" style="color:var(--success)">Bajo</div><div class="k-sub">Condición favorable</div></div>
-                <div class="k-box"><div class="k-top">🌳 Carbono</div><div class="k-val">142.6 t/ha</div><div class="k-sub">Biomasa aprox.</div></div>
-                <div class="k-box"><div class="k-top">☀️ Temp. Prom.</div><div class="k-val">17.3 °C</div><div class="k-sub">Temperatura superficie</div></div>
-                <div class="k-box"><div class="k-top">🌧️ Precipitación</div><div class="k-val">612 mm</div><div class="k-sub">Promedio estimado</div></div>
+                <div class="k-box"><div class="k-top">📈 Cambio temporal</div><div class="k-val">--</div><div class="k-sub">Requiere serie temporal</div></div>
+                <div class="k-box"><div class="k-top">⚡ Tasa de cambio</div><div class="k-val">--</div><div class="k-sub">Requiere serie temporal</div></div>
+                <div class="k-box"><div class="k-top">⚖️ Estabilidad</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
+                <div class="k-box"><div class="k-top">🛡️ Resiliencia</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
+                <div class="k-box"><div class="k-top">🌡️ Estrés</div><div class="k-val">--</div><div class="k-sub">No calculado</div></div>
+                <div class="k-box"><div class="k-top">🌳 Carbono</div><div class="k-val">--</div><div class="k-sub">No estimado</div></div>
+                <div class="k-box"><div class="k-top">☀️ Temp. Prom.</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
+                <div class="k-box"><div class="k-top">🌧️ Precipitación</div><div class="k-val">--</div><div class="k-sub">No calculada</div></div>
             </div>
 
         </div>
@@ -501,14 +494,14 @@
             <div class="card">
                 <div class="card-header">📊 CALIDAD DEL ANÁLISIS</div>
                 <div class="card-body">
-                    <div style="display:flex; justify-content:space-between; font-size:10px;"><span>Cobertura nubosa Promedio:</span><strong>8.7%</strong></div>
-                    <div style="display:flex; justify-content:space-between; font-size:10px;"><span>Escenas válidas:</span><strong>127</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px;"><span>Cobertura nubosa Promedio:</span><strong id="qualityCloud">--</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px;"><span>Escenas válidas:</span><strong id="qualityScenes">--</strong></div>
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px;">
                         <span>Calidad General:</span>
-                        <span style="color:#f59e0b; font-size:12px;">★★★★★ <span style="color:var(--success); font-size:9px; font-weight:800;">Excelente</span></span>
+                        <span style="color:#f59e0b; font-size:12px;"><span id="analysisStatus" style="font-size:9px;">Sin consulta</span></span>
                     </div>
                     <div style="background: var(--success-light); color: var(--success); text-align: center; padding: 6px; font-weight: 800; border-radius: 3px; font-size: 10px;">
-                        ANÁLISIS EXCELENTE
+                        ESPERANDO CONSULTA REAL
                     </div>
                     <button class="btn btn-outline" style="width: 100%;">Ver detalle de calidad</button>
                 </div>
@@ -632,7 +625,7 @@
 
     <footer>
     <div><strong>GEOVISOR PERÚ v3.0</strong> | Plataforma de análisis espacial para investigación y conservación ambiental</div>
-    <div>Datos: Google Earth Engine | Landsat 5 TM | 1984 - 2011 | WGS84 - EPSG:4326</div>
+    <div>Datos: Google Earth Engine | Composición anual | WGS84 - EPSG:4326</div>
     <div>Desarrollado por: <strong>Alessandro Ahualla Molina</strong> 
         <a href="https://www.linkedin.com/in/alessandro-alonso-ahualla-molina-b95265221/" target="_blank" style="text-decoration: none;">
             <span style="background:#0a66c2; color:white; padding: 2px 6px; border-radius:3px; margin-left:4px; font-weight:bold;">in</span>
@@ -661,58 +654,70 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap)
 
             setTimeout(() => { miniMap.invalidateSize(); }, 500);
 
-            /* ================= CHART.JS CONFIG ================= */
+            /* ================= DASHBOARD CON DATOS REALES ================= */
             Chart.defaults.maintainAspectRatio = false;
             Chart.defaults.responsive = true;
             Chart.defaults.font.size = 8;
             Chart.defaults.font.family = "'Inter', sans-serif";
             Chart.defaults.color = '#64748b';
 
-            // 1. Pastel
-            new Chart(document.getElementById('chartPie').getContext('2d'), {
+            const chartPie = new Chart(document.getElementById('chartPie').getContext('2d'), {
                 type: 'doughnut',
-                data: {
-                    labels: ['Veg. muy alta', 'Veg. alta', 'Veg. media', 'Veg. baja', 'Suelo desnudo', 'Agua/Nubes'],
-                    datasets: [{ data: [26.4, 25.6, 17.5, 17.6, 6.8, 6.1], backgroundColor: ['#14532d', '#22c55e', '#a3e635', '#fcd34d', '#b45309', '#64748b'], borderWidth: 0 }]
-                },
-                options: { plugins: { legend: { display: false } }, cutout: '70%', layout: { padding: 0 } }
+                data: { labels: ['Sin clasificación'], datasets: [{ data: [1], backgroundColor: ['#e2e8f0'], borderWidth: 0 }] },
+                options: { plugins: { legend: { display: false }, tooltip: { enabled: false } }, cutout: '70%' }
             });
-
-            // 2. Histograma
-            const histData = [50, 100, 200, 400, 700, 1200, 1800, 2400, 2600, 2100, 1500, 900, 400, 150, 50, 10];
-            const histLabels = histData.map((_, i) => (-0.8 + (i * 0.1)).toFixed(1));
-            new Chart(document.getElementById('chartHist').getContext('2d'), {
+            const chartHist = new Chart(document.getElementById('chartHist').getContext('2d'), {
                 type: 'bar',
-                data: { labels: histLabels, datasets: [{ data: histData, backgroundColor: '#1e3a8a', barPercentage: 1.0, categoryPercentage: 1.0 }] },
-                options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, border: { display: false } } } }
+                data: { labels: [], datasets: [{ label: 'Valor del índice', data: [], backgroundColor: '#1e3a8a' }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false } } }
             });
-
-            // 3. Boxplot
-            new Chart(document.getElementById('chartBox').getContext('2d'), {
+            const chartBox = new Chart(document.getElementById('chartBox').getContext('2d'), {
                 type: 'boxplot',
-                data: { labels: [''], datasets: [{ label: 'NDVI', backgroundColor: 'rgba(59, 130, 246, 0.5)', borderColor: '#1e3a8a', borderWidth: 1, data: [[-0.028, 0.047, 0.22, 0.45, 0.671]] }] },
-                options: { plugins: { legend: { display: false } }, scales: { y: { min: -1.0, max: 1.0 }, x: { grid: { display: false } } } }
+                data: { labels: ['Consulta actual'], datasets: [{ label: 'Índice', data: [], backgroundColor: 'rgba(59,130,246,.35)', borderColor: '#1e3a8a' }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { min: -1, max: 1 } } }
             });
-
-            // 4. Línea Tendencia (Verde con línea punteada)
-            const yearsLine = Array.from({length: 28}, (_, i) => 1984 + i);
-            const dataLine = yearsLine.map((y, i) => 0.1 + (i * 0.02) + (Math.random() * 0.1 - 0.05));
-            const trendLine = yearsLine.map((y, i) => 0.1 + (i * 0.02)); // Línea recta matemática
-
-            new Chart(document.getElementById('chartLine').getContext('2d'), {
+            const chartLine = new Chart(document.getElementById('chartLine').getContext('2d'), {
                 type: 'line',
-                data: {
-                    labels: yearsLine,
-                    datasets: [
-                        { label: 'NDVI', data: dataLine, borderColor: '#22c55e', backgroundColor: 'rgba(34, 197, 94, 0.1)', borderWidth: 1.5, pointBackgroundColor: '#15803d', pointRadius: 2, tension: 0.3, fill: true },
-                        { label: 'Tendencia', data: trendLine, borderColor: '#14532d', borderWidth: 1.5, borderDash: [5, 5], pointRadius: 0, fill: false }
-                    ]
-                },
-                options: {
-                    plugins: { legend: { display: false } },
-                    scales: { y: { min: -0.2, max: 0.8, ticks: { stepSize: 0.2 } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } } }
-                }
+                data: { labels: [], datasets: [{ label: 'Media anual', data: [], borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,.1)', pointRadius: 4, tension: 0 }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false } } }
             });
+
+            const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+            window.actualizarDashboardGEE = (r, meta) => {
+                const fmt = v => v === null || v === undefined || !Number.isFinite(Number(v)) ? '--' : Number(v).toFixed(3);
+                const mean = Number(r.val_prom), min = Number(r.val_min), max = Number(r.val_max);
+                const median = r.val_median, p25 = r.val_p25, p75 = r.val_p75, std = r.val_std;
+                setText('resMedian', fmt(median)); setText('resStd', fmt(std));
+                setText('resPixelsMetric', Number(r.pixel_count || 0).toLocaleString('es-PE'));
+                setText('resDate', new Date().toLocaleDateString('es-PE'));
+                setText('sceneCount', Number(r.scene_count || 0).toLocaleString('es-PE') + ' escenas');
+                setText('qualityScenes', Number(r.scene_count || 0).toLocaleString('es-PE'));
+                setText('analysisStatus', 'Procesado'); setText('geeStatus', 'Conectado');
+                setText('resolutionInfo', meta.satelite === 'Sentinel 2' ? '10–20 m (bandas)' : '30 m');
+                setText('statMean', fmt(mean)); setText('statMedian', fmt(median)); setText('statStd', fmt(std));
+                setText('statMin', fmt(min)); setText('statMax', fmt(max)); setText('statRange', fmt(max-min));
+                setText('statCV', Number.isFinite(std/mean) && mean !== 0 ? (Math.abs(std/mean)*100).toFixed(2)+'%' : '--');
+                setText('statP25', fmt(p25)); setText('statP75', fmt(p75));
+                setText('temporalSummary', meta.anio + ' | ' + fmt(mean) + ' | Sin serie temporal | --');
+                setText('formulaIndice', 'Índice: ' + meta.indice + ' (fórmula espectral aplicada en GEE)');
+                chartHist.data.labels = ['Mínimo','P25','Mediana','Media','P75','Máximo'];
+                chartHist.data.datasets[0].data = [min,p25,median,mean,p75,max].map(v => v == null ? null : Number(v));
+                chartHist.update();
+                if ([min,p25,median,p75,max].every(v => v !== null && v !== undefined && Number.isFinite(Number(v)))) {
+                    chartBox.data.datasets[0].data = [[min,p25,median,p75,max].map(Number)]; chartBox.update();
+                }
+                chartLine.data.labels = [String(meta.anio)]; chartLine.data.datasets[0].data = [mean]; chartLine.update();
+                chartPie.data.labels = ['Índice calculado']; chartPie.data.datasets[0].data = [1];
+                chartPie.data.datasets[0].backgroundColor = ['#22c55e']; chartPie.update();
+                const legend = document.getElementById('pieLegend');
+                if (legend) legend.textContent = 'La clasificación de cobertura no se calcula en esta versión. Resultado real: ' + meta.indice + '.';
+                document.querySelectorAll('.progress-row').forEach(row => {
+                    const key = row.querySelector('.prog-label')?.textContent?.trim();
+                    const valueEl = document.getElementById('val-' + key), bar = document.getElementById('bar-' + key);
+                    if (valueEl) valueEl.textContent = key === meta.indice ? fmt(mean) : '--';
+                    if (bar) bar.style.width = key === meta.indice ? '65%' : '0%';
+                });
+            };
         });
     </script>
 </body>
