@@ -88,7 +88,7 @@ const indicesPorObjetivo = {
     "Temperatura": [],
     "Suelo": ["BSI", "BAI"],
     "Área Urbana": [],
-    "Incendios y Antropización": ["NBR", "CRI"]
+    "Incendios y Antropización": ["NBR", "BAI", "BSI"]
 };
 
 const limitesSatelites = {
