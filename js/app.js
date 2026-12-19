@@ -194,7 +194,8 @@ function actualizarIndicesPorObjetivo() {
     const lista = radar
         ? ["VV", "VH", "VV_VH_RATIO", "RVI"]
         : (indicesPorObjetivo[objetivo.value] || []);
-    const compatibles = lista.filter(ind => !(ind === "NDRE" && ["Landsat 5","Landsat 7","Landsat 8","Landsat 9"].includes(satelite?.value)));
+    const listaS3 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI"];
+    const compatibles = (satelite?.value === "Sentinel 3" ? lista.filter(ind => listaS3.includes(ind)) : lista).filter(ind => !(ind === "NDRE" && ["Landsat 5","Landsat 7","Landsat 8","Landsat 9"].includes(satelite?.value)));
     compatibles.forEach(ind => {
         const opt = document.createElement("option");
         opt.value = ind;
