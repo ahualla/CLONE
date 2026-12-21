@@ -213,6 +213,7 @@
             </ul>
         </div>
         <div class="user-area">
+            <button type="button" id="gp-premium-trigger" aria-haspopup="dialog" aria-controls="gp-premium-modal">✦ Análisis Premium</button>
             <input type="text" class="search-input" placeholder="🔍 Buscar...">
             <div class="user-profile"><strong>Alessandro Ahualla</strong><span>Investigador v3.0</span></div>
             <div class="avatar">AA</div>
@@ -705,6 +706,54 @@
         </a>
     </div>
 </footer>
+
+
+    <!-- ================= MÓDULO PREMIUM (ADICIÓN AISLADA) ================= -->
+    <link rel="stylesheet" href="premium/premium.css">
+    <section id="gp-premium-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="GEOVISOR PERÚ Premium">
+      <div class="gp-premium-shell">
+        <div class="gp-premium-top">
+          <div class="gp-premium-brand"><div class="gp-premium-mark">✦</div><div><strong>GEOVISOR PERÚ · PREMIUM</strong><small>Laboratorio avanzado de análisis geoespacial</small></div></div>
+          <button type="button" id="gp-premium-close" aria-label="Cerrar">×</button>
+        </div>
+        <div class="gp-premium-content">
+          <div class="gp-premium-hero"><span class="gp-premium-tag">ACCESO PREMIUM</span><h2>Más profundidad para tus análisis territoriales</h2><p>Herramientas avanzadas para clasificación, monitoreo multitemporal, análisis espectral, radar y reportes técnicos. Todos los planes contemplan el catálogo científico Premium; cambian la vigencia y la prioridad de atención de las solicitudes.</p></div>
+          <h3 class="gp-premium-section-title">Planes y vigencia</h3>
+          <div class="gp-premium-plans">
+            <article class="gp-premium-plan"><h4>Básico</h4><div class="gp-premium-price">S/ 30</div><div class="gp-premium-duration">1 mes de acceso</div><div class="gp-premium-priority">Prioridad 5 · Estándar</div><button type="button" data-gp-plan="Básico">Solicitar plan</button></article>
+            <article class="gp-premium-plan"><h4>Profesional</h4><div class="gp-premium-price">S/ 90</div><div class="gp-premium-duration">3 meses de acceso</div><div class="gp-premium-priority">Prioridad 4 · Preferente</div><button type="button" data-gp-plan="Profesional">Solicitar plan</button></article>
+            <article class="gp-premium-plan"><h4>Investigador</h4><div class="gp-premium-price">S/ 120</div><div class="gp-premium-duration">6 meses de acceso</div><div class="gp-premium-priority">Prioridad 3 · Alta</div><button type="button" data-gp-plan="Investigador">Solicitar plan</button></article>
+            <article class="gp-premium-plan"><h4>Avanzado</h4><div class="gp-premium-price">S/ 180</div><div class="gp-premium-duration">9 meses de acceso</div><div class="gp-premium-priority">Prioridad 2 · Muy alta</div><button type="button" data-gp-plan="Avanzado">Solicitar plan</button></article>
+            <article class="gp-premium-plan gp-featured"><h4>Anual</h4><div class="gp-premium-price">S/ 240</div><div class="gp-premium-duration">12 meses de acceso</div><div class="gp-premium-priority">Prioridad 1 · Máxima</div><button type="button" data-gp-plan="Anual">Solicitar plan</button></article>
+          </div>
+          <h3 class="gp-premium-section-title">Herramientas incluidas</h3>
+          <div class="gp-premium-grid">
+            <div class="gp-premium-panel"><h4>Laboratorio científico</h4><div class="gp-premium-list">
+              <div class="gp-premium-feature"><b>Clasificación de coberturas</b>Random Forest, SVM, CART y K-Means con muestras de entrenamiento.</div>
+              <div class="gp-premium-feature"><b>Análisis multitemporal</b>Series anuales, tendencias, persistencia y pérdidas/ganancias.</div>
+              <div class="gp-premium-feature"><b>Laboratorio espectral</b>Bandas, composiciones RGB y cálculo de índices compatibles.</div>
+              <div class="gp-premium-feature"><b>Radar y óptico</b>Integración de Sentinel-1 SAR, Sentinel-2 y Landsat.</div>
+              <div class="gp-premium-feature"><b>Matrices de transición</b>Cambios entre clases, superficies y estadísticas zonales.</div>
+              <div class="gp-premium-feature"><b>Reportes científicos</b>Mapas, tablas, gráficos y métricas de validación.</div>
+            </div></div>
+            <div class="gp-premium-panel"><h4>Sensores y productos</h4>
+              <div class="gp-premium-feature"><b>Landsat</b>5 TM · 7 ETM+ · 8 OLI/TIRS · 9 OLI-2/TIRS-2</div>
+              <div class="gp-premium-feature" style="margin-top:7px"><b>Sentinel</b>Sentinel-1 SAR · Sentinel-2 MSI · Sentinel-3 OLCI/SLSTR</div>
+              <div class="gp-premium-feature" style="margin-top:7px"><b>Índices</b>NDVI, EVI, SAVI, MSAVI, NDWI, MNDWI, NDMI, LSWI, BSI, NDBI, NBR, dNBR, NDSI, GCI y otros según sensor.</div>
+              <div class="gp-premium-feature" style="margin-top:7px"><b>Exportaciones previstas</b>GeoTIFF, GeoJSON, CSV, Excel, PDF y mapas.</div>
+              <p class="gp-premium-note">La disponibilidad de bandas, índices y resolución depende del sensor y del periodo de adquisición. La prioridad ordena la cola de solicitudes; no representa un tiempo de finalización garantizado.</p>
+            </div>
+          </div>
+          <h3 class="gp-premium-section-title">Pago y activación</h3>
+          <div class="gp-premium-grid">
+            <div class="gp-premium-panel"><h4>Medios de pago aceptados</h4><div class="gp-premium-methods"><span>PayPal</span><span>Transferencia bancaria</span><span>Yape</span><span>Plin</span><span>Otras billeteras</span></div><p class="gp-premium-note">Selecciona tu plan y solicita por WhatsApp los datos de pago. La activación se realiza después de verificar el pago; recibirás un código individual de acceso.</p><button type="button" class="gp-premium-action" id="gp-premium-contact">Consultar / solicitar pago por WhatsApp</button></div>
+            <div class="gp-premium-panel"><h4>¿Ya tienes un código individual?</h4><p class="gp-premium-note">Envíalo para que el administrador compruebe su validez y vigencia. No compartas tu código con otras personas.</p><div class="gp-premium-form"><input id="gp-premium-code" type="text" autocomplete="off" placeholder="Ingresa tu código Premium"><button type="button" class="gp-premium-action" id="gp-premium-code-send">Solicitar validación</button></div><p class="gp-premium-note">La validación y activación se realizan manualmente con el administrador. Este formulario no activa por sí solo una licencia.</p></div>
+          </div>
+        </div>
+        <div class="gp-premium-bottom"><span>GEOSPATIAL_PERU · GEOVISOR PERÚ</span><span>Soporte: WhatsApp +51 942 827 023</span></div>
+      </div>
+    </section>
+    <script src="premium/premium.js"></script>
 
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
     <script src="js/ubigeo.js"></script>
