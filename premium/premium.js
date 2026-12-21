@@ -26,16 +26,16 @@
       const original=button.textContent;
       button.textContent='Comprobando…';
       try{
-        const response=await fetch(API_BASE+'/premium/admin-auth',{
+        const response=await fetch(API_BASE+'/premium/lab-auth',{
           method:'POST',
           headers:{'Content-Type':'application/json'},
           body:JSON.stringify({code})
         });
         if(response.ok){
           const result=await response.json();
-          if(result.role==='admin' && result.access_token){
-            sessionStorage.setItem('gp_premium_admin_token',result.access_token);
-            window.location.href=new URL('premium/admin.html',window.location.href).href;
+          if(result.role==='premium' && result.tier==='anual' && result.access_token){
+            sessionStorage.setItem('gp_premium_lab_token',result.access_token);
+            window.location.href=new URL('premium/laboratorio.html',window.location.href).href;
             return;
           }
         }
