@@ -27,9 +27,9 @@ footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:#71
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="logo">✦</span><span>GEOVISOR PERÚ <small style="display:block;color:#8fa1bd;font-size:9px;font-weight:600">GEOSPATIAL_PERU · SCIENCE LAB</small></span></div><span class="pill">✦ MEMBRESÍA ANUAL · ACCESO CREADOR</span></header>
+<header><div class="brand"><span class="logo">✦</span><span>GEOVISOR PERÚ <small style="display:block;color:#8fa1bd;font-size:9px;font-weight:600">GEOSPATIAL_PERU · SCIENCE LAB</small></span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn secondary" href="admin.html">Panel administrativo</a><span class="pill">✦ MEMBRESÍA ANUAL · ACCESO CREADOR</span></div></header>
 <main>
-<section id="locked" class="card"><h1>Sesión no válida</h1><p>Vuelve al geovisor e ingresa tu llave maestra para acceder al laboratorio.</p><a class="btn primary" href="../index.html">Volver al geovisor</a></section>
+<section id="locked" class="card"><h1 id="lockTitle">No se pudo validar la sesión</h1><p id="lockMessage">Vuelve al geovisor e ingresa tu llave maestra para acceder al laboratorio.</p><a class="btn primary" href="../index.html">Volver al geovisor</a><button class="btn secondary" onclick="location.reload()">Reintentar</button></section>
 <div id="lab" class="hidden">
 <section class="hero">
 <div class="eyebrow">Premium workspace · Nivel máximo</div>
@@ -53,17 +53,21 @@ footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:#71
 </div>
 <div class="hero-actions"><button class="btn primary" id="applyConfig">Aplicar configuración y abrir geovisor ↗</button><span id="configMessage" style="align-self:center;color:#9fb2d0;font-size:11px">Selecciona tus parámetros de análisis.</span></div>
 </section>
+<div class="section-head"><div><h2>Centro de operaciones</h2><p>Selecciona el flujo científico que deseas preparar.</p></div></div>
+<section class="config"><div class="sensor-list">
+<a class="chip" href="#module-classification">Clasificación</a><a class="chip" href="#module-temporal">Multitemporal</a><a class="chip" href="#module-spectral">Espectral</a><a class="chip" href="#module-radar">Radar + óptico</a><a class="chip" href="#module-transition">Transiciones</a><a class="chip" href="#module-reports">Reportes</a><a class="chip" href="#data-catalog">Catálogo de datos</a>
+</div></section>
 <div class="section-head"><div><h2>Módulos científicos</h2><p>Herramientas disponibles en el espacio de trabajo Premium.</p></div></div>
 <section class="modules">
-<article class="card"><div class="icon">▦</div><h3>Clasificación de coberturas</h3><p>Flujos supervisados y no supervisados, entrenamiento de muestras, clasificación temática y evaluación de exactitud.</p><a href="../index.html#analysis-section">Preparar clasificación en geovisor →</a></article>
-<article class="card"><div class="icon">◷</div><h3>Análisis multitemporal</h3><p>Comparación entre años, tendencias, persistencia, pérdidas y ganancias, tasas de cambio y evolución de indicadores.</p><a href="../index.html#analysis-section">Preparar serie temporal →</a></article>
-<article class="card"><div class="icon">◈</div><h3>Laboratorio espectral</h3><p>Exploración de bandas, composiciones, índices de vegetación, agua, humedad, suelo, nieve y áreas quemadas.</p><a href="../index.html#analysis-section">Abrir análisis espectral →</a></article>
-<article class="card"><div class="icon">⌁</div><h3>Radar y óptico</h3><p>Integración conceptual de observaciones Sentinel-1 SAR y sensores ópticos Sentinel-2 y Landsat, respetando sus diferencias.</p><a href="../index.html#analysis-section">Configurar sensor →</a></article>
-<article class="card"><div class="icon">▤</div><h3>Matrices de transición</h3><p>Comparación de clases entre fechas, superficies de transición, persistencia y estadísticas por categoría.</p><a href="../index.html#analysis-section">Preparar comparación →</a></article>
-<article class="card"><div class="icon">▧</div><h3>Reportes científicos</h3><p>Organización de resultados, mapas, estadísticas, gráficos, metodología, fuentes y limitaciones para documentación técnica.</p><a href="../index.html#downloads-section">Ir a exportaciones →</a></article>
+<article class="card" id="module-classification"><div class="icon">▦</div><h3>Clasificación de coberturas</h3><p>Flujos supervisados y no supervisados, entrenamiento de muestras, clasificación temática y evaluación de exactitud.</p><a href="../index.html#analysis-section">Preparar clasificación en geovisor →</a></article>
+<article class="card" id="module-temporal"><div class="icon">◷</div><h3>Análisis multitemporal</h3><p>Comparación entre años, tendencias, persistencia, pérdidas y ganancias, tasas de cambio y evolución de indicadores.</p><a href="../index.html#analysis-section">Preparar serie temporal →</a></article>
+<article class="card" id="module-spectral"><div class="icon">◈</div><h3>Laboratorio espectral</h3><p>Exploración de bandas, composiciones, índices de vegetación, agua, humedad, suelo, nieve y áreas quemadas.</p><a href="../index.html#analysis-section">Abrir análisis espectral →</a></article>
+<article class="card" id="module-radar"><div class="icon">⌁</div><h3>Radar y óptico</h3><p>Integración conceptual de observaciones Sentinel-1 SAR y sensores ópticos Sentinel-2 y Landsat, respetando sus diferencias.</p><a href="../index.html#analysis-section">Configurar sensor →</a></article>
+<article class="card" id="module-transition"><div class="icon">▤</div><h3>Matrices de transición</h3><p>Comparación de clases entre fechas, superficies de transición, persistencia y estadísticas por categoría.</p><a href="../index.html#analysis-section">Preparar comparación →</a></article>
+<article class="card" id="module-reports"><div class="icon">▧</div><h3>Reportes científicos</h3><p>Organización de resultados, mapas, estadísticas, gráficos, metodología, fuentes y limitaciones para documentación técnica.</p><a href="../index.html#downloads-section">Ir a exportaciones →</a></article>
 </section>
 <div class="section-head"><div><h2>Catálogo de sensores</h2><p>Selecciona el sensor adecuado para el periodo, variable y escala del estudio.</p></div></div>
-<section class="config"><div class="sensor-list"><span class="chip">Landsat 5 · TM</span><span class="chip">Landsat 7 · ETM+</span><span class="chip">Landsat 8 · OLI/TIRS</span><span class="chip">Landsat 9 · OLI-2/TIRS-2</span><span class="chip">Sentinel-1 · SAR</span><span class="chip">Sentinel-2 · MSI</span><span class="chip">Sentinel-3 · OLCI/SLSTR</span></div></section>
+<section class="config" id="data-catalog"><div class="sensor-list"><span class="chip">Landsat 5 · TM</span><span class="chip">Landsat 7 · ETM+</span><span class="chip">Landsat 8 · OLI/TIRS</span><span class="chip">Landsat 9 · OLI-2/TIRS-2</span><span class="chip">Sentinel-1 · SAR</span><span class="chip">Sentinel-2 · MSI</span><span class="chip">Sentinel-3 · OLCI/SLSTR</span></div></section>
 <div class="section-head"><div><h2>Índices y variables</h2><p>La disponibilidad depende de las bandas y características de cada sensor.</p></div></div>
 <section class="config"><div class="index-list"><span class="chip">NDVI</span><span class="chip">EVI</span><span class="chip">SAVI</span><span class="chip">MSAVI</span><span class="chip">GCI</span><span class="chip">ARVI</span><span class="chip">NDWI</span><span class="chip">MNDWI</span><span class="chip">NDMI</span><span class="chip">LSWI</span><span class="chip">BSI</span><span class="chip">NDBI</span><span class="chip">NBR</span><span class="chip">dNBR</span><span class="chip">NDSI</span><span class="chip">VV</span><span class="chip">VH</span><span class="chip">LST</span></div></section>
 <div class="section-head"><div><h2>Flujo de trabajo recomendado</h2><p>Secuencia para mantener trazabilidad y reproducibilidad.</p></div></div>
@@ -74,16 +78,35 @@ footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:#71
 <footer>GEOSPATIAL_PERU · GEOVISOR PERÚ · LABORATORIO PREMIUM</footer>
 <script>
 (async()=>{
- const token=sessionStorage.getItem('gp_premium_lab_token');
  const lab=document.getElementById('lab'), locked=document.getElementById('locked');
- if(!token){locked.style.display='block';return;}
+ const lockTitle=document.getElementById('lockTitle'), lockMessage=document.getElementById('lockMessage');
+ const labToken=sessionStorage.getItem('gp_premium_lab_token');
+ const adminToken=sessionStorage.getItem('gp_premium_admin_token');
+ let authorized=false;
  try{
-  const r=await fetch('https://geovisor-uwu.onrender.com/premium/lab-session',{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok) throw new Error('unauthorized');
-  const d=await r.json(); if(d.role!=='premium'||d.tier!=='anual') throw new Error('unauthorized');
+  if(labToken){
+   const r=await fetch('https://geovisor-uwu.onrender.com/premium/lab-session',{headers:{Authorization:'Bearer '+labToken},cache:'no-store'});
+   if(r.ok){const d=await r.json();authorized=d.role==='premium'&&d.tier==='anual';}
+  }
+  // Compatibilidad: si el creador inició sesión antes de habilitar el laboratorio,
+  // su token administrativo también le permite entrar al espacio de trabajo.
+  if(!authorized && adminToken){
+   const r=await fetch('https://geovisor-uwu.onrender.com/premium/admin-session',{headers:{Authorization:'Bearer '+adminToken},cache:'no-store'});
+   if(r.ok){const d=await r.json();authorized=d.role==='admin';}
+  }
+  if(!authorized) throw new Error('La sesión no está autorizada o ha vencido. Regresa al geovisor e ingresa la llave maestra.');
   lab.classList.remove('hidden');
- }catch(e){sessionStorage.removeItem('gp_premium_lab_token');locked.style.display='block';return;}
- document.getElementById('logout').addEventListener('click',()=>{sessionStorage.removeItem('gp_premium_lab_token');location.href='../index.html';});
+ }catch(e){
+  locked.style.display='block';
+  lockTitle.textContent='No se pudo validar la sesión';
+  lockMessage.textContent=e.message||'El servidor no confirmó tu sesión. Comprueba que Render esté activo y vuelve a intentarlo.';
+  return;
+ }
+ document.getElementById('logout').addEventListener('click',()=>{
+  sessionStorage.removeItem('gp_premium_lab_token');
+  sessionStorage.removeItem('gp_premium_admin_token');
+  location.href='../index.html';
+ });
  document.getElementById('applyConfig').addEventListener('click',()=>{
   const cfg={sensor:document.getElementById('sensor').value,method:document.getElementById('method').value,yearStart:document.getElementById('yearStart').value,yearEnd:document.getElementById('yearEnd').value,index:document.getElementById('index').value,cloud:document.getElementById('cloud').value,scale:document.getElementById('scale').value,output:document.getElementById('output').value};
   sessionStorage.setItem('gp_premium_lab_config',JSON.stringify(cfg));
