@@ -72,7 +72,7 @@
     const above=rows.filter(x=>Number(x.media)>=mean).length;
     const methodCards=method==="Persistencia y frecuencia"
       ? [["Años ≥ media",above+" / "+rows.length],["Frecuencia",((above/rows.length)*100).toFixed(1)+" %"],["Media",mean.toFixed(4)],["Rango",min.toFixed(4)+" a "+max.toFixed(4)]]
-      : method==="Pérdidas y ganancias"
+      : method==="Variación entre extremos"
       ? [["Valor inicial",Number(rows[0].media).toFixed(4)],["Valor final",Number(rows[rows.length-1].media).toFixed(4)],["Variación",delta.toFixed(4)],["Dirección",delta>0?"Aumento":delta<0?"Disminución":"Estable"]]
       : [["Pendiente anual",slope.toFixed(5)],["Media",mean.toFixed(4)],["Valor mínimo",min.toFixed(4)],["Valor máximo",max.toFixed(4)]];
     const bars=rows.map(x=>{
