@@ -9,22 +9,15 @@
   const result = (html) => { const el=$("premiumResults"); if(el) el.innerHTML=html; };
   const escape = (v) => String(v ?? "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const sensorWindows = {
-    "Landsat 5":[1984,2011],"Landsat 7":[1999,2024],"Landsat 8":[2013,2026],
-    "Landsat 9":[2021,2026],"Sentinel 1":[2014,2026],"Sentinel 2":[2015,2026],"Sentinel 3":[2016,2026]
+    "Landsat":[1985,2026],"Sentinel":[2015,2026],"Sentinel 1":[2014,2026]
   };
   const indexSensors = {
-    NDVI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2","Sentinel 3"],
-    EVI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2","Sentinel 3"],
-    SAVI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2","Sentinel 3"],
-    GCI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2","Sentinel 3"],
-    MSAVI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2","Sentinel 3"],
-    ARVI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2","Sentinel 3"],
-    NDRE:["Sentinel 2","Sentinel 3"], NDWI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2","Sentinel 3"],
-    MNDWI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"], NDMI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"],
-    LSWI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"], NDSI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"],
-    BSI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"], BAI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"],
-    NBR:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"], NDBI:["Landsat 5","Landsat 7","Landsat 8","Landsat 9","Sentinel 2"],
-    LST:["Landsat 5","Landsat 7","Landsat 8","Landsat 9"],
+    NDVI:["Landsat","Sentinel"], EVI:["Landsat","Sentinel"], SAVI:["Landsat","Sentinel"],
+    GCI:["Landsat","Sentinel"], MSAVI:["Landsat","Sentinel"], ARVI:["Landsat","Sentinel"],
+    NDRE:["Sentinel"], NDWI:["Landsat","Sentinel"], MNDWI:["Landsat","Sentinel"],
+    NDMI:["Landsat","Sentinel"], LSWI:["Landsat","Sentinel"], NDSI:["Landsat","Sentinel"],
+    BSI:["Landsat","Sentinel"], BAI:["Landsat","Sentinel"], NBR:["Landsat","Sentinel"],
+    NDBI:["Landsat","Sentinel"], LST:["Landsat"],
     VV:["Sentinel 1"], VH:["Sentinel 1"], VV_VH_RATIO:["Sentinel 1"], RVI:["Sentinel 1"]
   };
   function params(){
@@ -159,6 +152,7 @@
   const initializeLabEngine=()=>{
     const index=$("pIndex"),sensor=$("pSensor");
     const syncYears=(source="sensor")=>{
+      const previousSensor=sensor.value;
       if(source==="index" && !(indexSensors[index.value]||[]).includes(sensor.value)){
         sensor.value=(indexSensors[index.value]||[])[0]||sensor.value;
       }
@@ -166,13 +160,21 @@
         const first=Object.keys(indexSensors).find(k=>indexSensors[k].includes(sensor.value));
         if(first) index.value=first;
       }
-      const range=sensorWindows[sensor.value]||[1984,2026];
-      $("pCloud").disabled=["Sentinel 1","Sentinel 3"].includes(sensor.value);
-      $("pCloud").title=$("pCloud").disabled?"Este sensor no utiliza el filtro de nubosidad óptica.":"Filtro de nubosidad aplicado a Landsat y Sentinel-2.";
+      const range=sensorWindows[sensor.value]||[1985,2026];
+      $("pCloud").disabled=sensor.value==="Sentinel 1";
+      $("pCloud").title=$("pCloud").disabled?"Sentinel-1 es radar y no utiliza filtro de nubosidad óptica.":"Filtro de nubosidad aplicado a las colecciones ópticas.";
       $("pStart").min=range[0];$("pStart").max=range[1];
       $("pEnd").min=range[0];$("pEnd").max=range[1];
-      if(Number($("pStart").value)<range[0]) $("pStart").value=range[0];
-      if(Number($("pEnd").value)>range[1]) $("pEnd").value=range[1];
+      if(source==="sensor" || previousSensor!==sensor.value){
+        $("pStart").value=range[0];
+        $("pEnd").value=range[1];
+      }else{
+        if(Number($("pStart").value)<range[0]) $("pStart").value=range[0];
+        if(Number($("pStart").value)>range[1]) $("pStart").value=range[1];
+        if(Number($("pEnd").value)<range[0]) $("pEnd").value=range[0];
+        if(Number($("pEnd").value)>range[1]) $("pEnd").value=range[1];
+        if(Number($("pStart").value)>Number($("pEnd").value)) $("pStart").value=range[0];
+      }
     };
     sensor?.addEventListener("change",()=>syncYears("sensor"));index?.addEventListener("change",()=>syncYears("index"));syncYears();
     const runButton=$("runMap");
