@@ -14,3 +14,15 @@ jobs:
           node-version: 22
       - name: Check Premium laboratory JavaScript
         run: node --check premium/lab-engine.js && node --check js/app.js
+      - name: Check inline laboratory controller
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("premium/laboratorio.html").read_text(encoding="utf-8")
+          blocks = re.findall(r"<script>(.*?)</script>", source, flags=re.S)
+          if not blocks:
+              raise SystemExit("No se encontró el controlador inline del laboratorio.")
+          Path("/tmp/laboratorio-inline.js").write_text("\\n".join(blocks), encoding="utf-8")
+          PY
+          node --check /tmp/laboratorio-inline.js
