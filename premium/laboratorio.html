@@ -141,7 +141,7 @@ body{display:flex;flex-direction:column;min-height:0}
   const cloud=doc.getElementById('cloudCover')||doc.getElementById('maxCloud')||doc.getElementById('cloud');
   if(cloud)cloud.value=document.getElementById('pCloud').value;
   const map=doc.getElementById('main-map');if(map)map.scrollIntoView({behavior:'smooth',block:'center'});
-  document.getElementById('status').textContent='Geovisor actualizado al año final (${mapYear}). El análisis Premium conserva el intervalo completo ${start}–${end}.';
+  document.getElementById('status').textContent='Geovisor actualizado al año final ('+mapYear+'). El análisis Premium conserva el intervalo completo '+start+'–'+end+'.';
   return [a,b,c,d,e].every(Boolean);
  }
  document.getElementById('applyToMap').addEventListener('click',apply);
