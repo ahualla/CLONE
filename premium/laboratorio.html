@@ -5,13 +5,13 @@
 <title>GEOVISOR PERÚ · Laboratorio Premium</title>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#2a405d;--text:#e8f0ff;--muted:#9aacc7;--purple:#8054e8;--cyan:#22b8cf;--green:#2bc48a}
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px Inter,Segoe UI,Arial,sans-serif;overflow:hidden}
-.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0b1423;border-bottom:1px solid var(--line);gap:12px}
+*{box-sizing:border-box}html,body{width:100%;height:100%;height:100dvh;margin:0;background:var(--bg);color:var(--text);font:13px Inter,Segoe UI,Arial,sans-serif;overflow:hidden}
+.topbar{height:54px;min-height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0b1423;border-bottom:1px solid var(--line);gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:850}.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#7043dc,#159fbd);font-size:18px}
 .top-actions{display:flex;align-items:center;gap:8px}.pill{border:1px solid #17634f;background:#073b31;color:#bbf7d0;border-radius:30px;padding:7px 10px;font-size:10px;font-weight:800}
 .btn{border:1px solid var(--line);border-radius:8px;background:#172943;color:var(--text);padding:8px 11px;font-weight:750;font-size:11px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.primary{background:linear-gradient(135deg,#8054e8,#5b35b6);border-color:#8b6ae7}.btn:hover{filter:brightness(1.15)}
-.workspace{height:calc(100% - 54px);display:grid;grid-template-columns:310px minmax(0,1fr);min-height:0}
-.sidebar{background:#0c1728;border-right:1px solid var(--line);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.workspace{height:calc(100dvh - 54px);display:grid;grid-template-columns:310px minmax(0,1fr);min-height:0;overflow:hidden}
+.sidebar{background:#0c1728;border-right:1px solid var(--line);height:100%;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:stretch}.sidebar>*{flex:0 0 auto}.sidebar::-webkit-scrollbar{width:10px}.sidebar::-webkit-scrollbar-track{background:#08111f}.sidebar::-webkit-scrollbar-thumb{background:#405675;border:2px solid #08111f;border-radius:12px}.sidebar{scrollbar-color:#405675 #08111f;scrollbar-width:thin}
 .hero{padding:15px;border:1px solid #4a3c7a;border-radius:12px;background:linear-gradient(125deg,#25164d,#1a3550)}.eyebrow{font-size:9px;color:#c4b5fd;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.hero h1{font-size:19px;line-height:1.15;margin:8px 0}.hero p{font-size:11px;line-height:1.5;color:#d1d9ef;margin:0}
 .access{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:10px;color:#b6c6dd;padding:9px;background:#10243a;border:1px solid var(--line);border-radius:9px}
 .navtitle{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#8298b8;font-weight:850;margin:4px 0}
@@ -19,7 +19,7 @@
 .panel{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px}.panel h2{font-size:13px;margin:0 0 6px}.panel p{font-size:10px;line-height:1.5;color:var(--muted);margin:0 0 10px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font-size:9px;color:#aebed5;margin-bottom:5px;font-weight:750}.field input,.field select{width:100%;min-width:0;background:#091525;color:#edf4ff;border:1px solid #354b69;border-radius:6px;padding:8px;font-size:10px}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.hint{font-size:9px;line-height:1.5;color:#9aacc7;margin-top:8px}
-.stage{position:relative;min-width:0;min-height:0;background:#e5e7eb}.stagebar{height:38px;position:absolute;z-index:20;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:4px;background:#0b1423eF;border:1px solid #344765;border-radius:9px;box-shadow:0 5px 18px #0004}.stagebar span{font-size:10px;color:#dce8fa;padding:7px 9px;white-space:nowrap}
+.stage{position:relative;min-width:0;min-height:0;height:100%;overflow:hidden;background:#e5e7eb}.stagebar{height:38px;position:absolute;z-index:20;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:4px;background:#0b1423eF;border:1px solid #344765;border-radius:9px;box-shadow:0 5px 18px #0004}.stagebar span{font-size:10px;color:#dce8fa;padding:7px 9px;white-space:nowrap}.stagebar .restore-panel{display:none;border:1px solid #526987;background:#172943;color:#fff;border-radius:6px;padding:6px 8px;font-size:10px;cursor:pointer}.map-focus .stagebar .restore-panel{display:inline-flex}
 #geovisor{width:100%;height:100%;border:0;display:block;background:#e5e7eb}
 .hidden{display:none!important}#locked{display:none;margin:10vh auto;max-width:620px;padding:36px 20px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px}#locked h1{font-size:22px}#locked p{color:var(--muted);line-height:1.5}
 .status{font-size:10px;color:#9ce7c5;margin-top:8px;min-height:14px}
@@ -42,7 +42,7 @@
 @keyframes spin{to{transform:rotate(360deg)}}.error{border:1px solid #8b3c4a;border-radius:8px;background:#351925}
 @media(max-width:680px){.index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.workspace{grid-template-columns:270px minmax(0,1fr)}.topbar{padding:0 9px}.pill{display:none}}
-@media(max-width:680px){html,body{overflow:auto}.topbar{height:auto;min-height:54px;flex-wrap:wrap;padding:8px}.workspace{height:auto;min-height:calc(100% - 54px);display:flex;flex-direction:column}.sidebar{max-height:none;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.stage{height:72vh;min-height:520px}.stagebar{left:auto;right:8px;transform:none}.module-list{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}.topbar{height:auto;min-height:54px;flex-wrap:wrap;padding:8px}.workspace{height:auto;min-height:calc(100dvh - 54px);display:flex;flex-direction:column;overflow:visible}.sidebar{height:auto;min-height:0;max-height:none;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.stage{height:72vh;min-height:520px;flex:0 0 72vh}.stagebar{left:auto;right:8px;transform:none}.module-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -70,15 +70,15 @@
 <div class="field"><label for="pCloud">Nubosidad máx. (Landsat / S2, %)</label><input id="pCloud" type="number" min="0" max="100" value="30"></div>
 <div class="field full"><label for="pMethod">Método / procesamiento</label><select id="pMethod"><option>Serie anual y tendencia</option><option>Persistencia y frecuencia</option><option>Variación entre extremos</option><option>Clasificación de cambio (5 clases)</option><option>Comparación espectral</option><option>Indicadores ambientales y reporte PDF</option></select></div>
 </div>
-<div class="actions"><button class="btn primary" id="applyToMap">Aplicar al geovisor</button><button class="btn" id="runMap">Ejecutar análisis base</button></div>
+<div class="actions"><button class="btn" id="applyToMap">Aplicar parámetros</button><button class="btn primary" id="runMap">Ejecutar análisis Premium</button></div>
 <div class="status" id="status" aria-live="polite">Selecciona un área en el geovisor y luego ejecuta un módulo Premium.</div>
-<div class="hint" id="moduleHint">Nota: la serie anual completa, persistencia y tendencias requieren el motor Premium multitemporal; no se mostrarán resultados hasta que el procesamiento real esté conectado.</div>
+<div class="hint" id="moduleHint">Delimita y consulta primero un área en el mapa. Después ejecuta el módulo; los resultados se mostrarán en este panel.</div>
 </section>
 <section class="results-panel"><h2>Resultados del procesamiento</h2><div id="premiumResults" aria-live="polite"><div class="result-empty">Selecciona un área en el geovisor, configura el módulo y ejecuta el análisis para visualizar resultados reales.</div></div></section>
 <div class="actions"><button class="btn" id="focusMap">Maximizar mapa</button><button class="btn" id="reloadMap">Recargar geovisor</button></div>
 <div class="hint">El geovisor original se carga dentro de este laboratorio. Sus capas, buscador, selectores, análisis disponibles, métricas y exportaciones se mantienen en su propia interfaz.</div>
 </aside>
-<main class="stage"><div class="stagebar"><span>🗺️ GEOVISOR ACTIVO</span><span id="mapState">Mapa integrado</span></div><iframe id="geovisor" title="GEOVISOR PERÚ integrado en Laboratorio Premium" src="../index.html?premium_workspace=1"></iframe></main>
+<main class="stage"><div class="stagebar"><span>🗺️ GEOVISOR ACTIVO</span><span id="mapState">Mapa integrado</span><button class="restore-panel" id="restorePanel" type="button">Mostrar panel</button></div><iframe id="geovisor" title="GEOVISOR PERÚ integrado en Laboratorio Premium" src="../index.html?premium_workspace=1"></iframe></main>
 </div>
 </div>
 <script>
@@ -95,7 +95,7 @@
  }catch(e){locked.style.display='block';title.textContent='Sesión no válida';message.textContent=e.message;return;}
  const frame=document.getElementById('geovisor');
  const modules={
-  temporal:{title:'Análisis multitemporal',desc:'Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.',method:'Serie anual y tendencia',hint:'La serie anual completa, persistencia, tendencias y tasas de cambio requieren el motor Premium multitemporal. El botón de ejecución base ejecuta únicamente el análisis disponible en el geovisor.'},
+  temporal:{title:'Análisis multitemporal',desc:'Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.',method:'Serie anual y tendencia',hint:'Calcula una serie temporal real de medias anuales, tendencia lineal, persistencia y variación entre extremos.'},
   classification:{title:'Clasificación de cambio',desc:'Prepara el sensor, periodo e índice para trabajar con clasificación temática.',method:'Clasificación de cambio (5 clases)',hint:'Clasificación temática del cambio del índice entre el año inicial y final. No es un clasificador supervisado RF/SVM: esos modelos necesitan muestras de entrenamiento.'},
   spectral:{title:'Laboratorio espectral',desc:'Configura el sensor y la variable espectral para consultar el mapa y los resultados disponibles.',method:'Comparación espectral',hint:'La disponibilidad de bandas e índices depende del sensor seleccionado. No se fuerza una banda que el sensor no tenga.'},
   radar:{title:'Integración radar y óptico',desc:'Selecciona Sentinel-1 para radar o Landsat/Sentinel-2 para óptico.',method:'Comparación espectral',hint:'Sentinel-1 entrega retrodispersión SAR VV/VH; no es intercambiable con índices ópticos. La fusión multisensor necesita procesamiento específico.'},
@@ -124,7 +124,8 @@
  }
  document.getElementById('applyToMap').addEventListener('click',apply);
  document.getElementById('runMap').addEventListener('click',()=>{if(!apply())return;});
- document.getElementById('focusMap').addEventListener('click',()=>document.querySelector('.workspace').classList.toggle('map-focus'));
+ document.getElementById('focusMap').addEventListener('click',()=>{document.querySelector('.workspace').classList.add('map-focus');document.getElementById('mapState').textContent='Vista de mapa ampliada';});
+  document.getElementById('restorePanel').addEventListener('click',()=>{document.querySelector('.workspace').classList.remove('map-focus');document.getElementById('mapState').textContent='Mapa integrado';});
  document.getElementById('reloadMap').addEventListener('click',()=>{frame.src='../index.html?premium_workspace=1&refresh='+Date.now();document.getElementById('status').textContent='Recargando geovisor…';});
  document.getElementById('logout').addEventListener('click',()=>{sessionStorage.removeItem('gp_premium_lab_token');sessionStorage.removeItem('gp_premium_admin_token');location.href='../index.html';});
  frame.addEventListener('load',()=>{document.getElementById('mapState').textContent='Geovisor listo';document.getElementById('status').textContent='Geovisor cargado. Configura un módulo Premium o trabaja directamente en el mapa.';});
