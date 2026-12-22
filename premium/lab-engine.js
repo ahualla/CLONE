@@ -139,7 +139,8 @@
       status(e.message,true);
     }finally{if(button){button.disabled=false;button.textContent=old||"Ejecutar análisis";}}
   }
-  window.GPLab={run};
+  let activeModule="temporal";
+  window.GPLab={run,setActive:(key)=>{activeModule=key;}};
   document.addEventListener("DOMContentLoaded",()=>{
     const index=$("pIndex"),sensor=$("pSensor");
     const syncYears=()=>{
@@ -154,7 +155,7 @@
       }
     };
     sensor?.addEventListener("change",syncYears);index?.addEventListener("change",syncYears);syncYears();
-    const run=$("runMap");
-    if(run) run.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();run("temporal");},true);
+    const runButton=$("runMap");
+    if(runButton) runButton.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();run(activeModule);},true);
   });
 })();
