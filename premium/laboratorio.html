@@ -65,9 +65,9 @@ body{display:flex;flex-direction:column;min-height:0}
 </div></div>
 <section class="panel"><h2 id="moduleTitle">Análisis multitemporal</h2><p id="moduleDescription">Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.</p>
 <div class="formgrid">
-<div class="field full"><label for="pSensor">Sensor / misión</label><select id="pSensor"><option value="Landsat 5">Landsat 5 TM</option><option value="Landsat 7">Landsat 7 ETM+</option><option value="Landsat 8">Landsat 8 OLI/TIRS</option><option value="Landsat 9" selected>Landsat 9 OLI-2/TIRS-2</option><option value="Sentinel 1">Sentinel-1 SAR</option><option value="Sentinel 2">Sentinel-2 MSI</option><option value="Sentinel 3">Sentinel-3</option></select></div>
-<div class="field"><label for="pStart">Año inicial</label><input id="pStart" type="number" min="1984" max="2026" value="2000"></div>
-<div class="field"><label for="pEnd">Año final</label><input id="pEnd" type="number" min="1984" max="2026" value="2025"></div>
+<div class="field full"><label for="pSensor">Serie satelital</label><select id="pSensor"><option value="Landsat" selected>Landsat · serie completa (1985–2026)</option><option value="Sentinel">Sentinel-2 · serie óptica (2015–2026)</option><option value="Sentinel 1">Sentinel-1 · serie radar (2014–2026)</option></select></div>
+<div class="field"><label for="pStart">Año inicial</label><input id="pStart" type="number" min="1985" max="2026" value="1985"></div>
+<div class="field"><label for="pEnd">Año final</label><input id="pEnd" type="number" min="1985" max="2026" value="2026"></div>
 <div class="field"><label for="pIndex">Índice / variable</label><select id="pIndex"><option>NDVI</option><option>EVI</option><option>SAVI</option><option>GCI</option><option>MSAVI</option><option>ARVI</option><option>NDRE</option><option>NDWI</option><option>MNDWI</option><option>NDMI</option><option>LSWI</option><option>BSI</option><option>BAI</option><option>NDBI</option><option>NBR</option><option>NDSI</option><option>LST</option><option>VV</option><option>VH</option><option>VV_VH_RATIO</option><option>RVI</option></select></div>
 <div class="field"><label for="pCloud">Nubosidad máx. (Landsat / S2, %)</label><input id="pCloud" type="number" min="0" max="100" step="1" value="30"></div>
 <div class="field full"><label for="pMethod">Método / procesamiento</label><select id="pMethod"><option>Serie anual y tendencia</option><option>Persistencia y frecuencia</option><option>Variación entre extremos</option><option>Clasificación de cambio (5 clases)</option><option>Comparación espectral</option><option>Indicadores ambientales y reporte PDF</option></select></div>
@@ -128,7 +128,8 @@ body{display:flex;flex-direction:column;min-height:0}
  function apply(){const doc=getFrameDoc();if(!doc){document.getElementById('status').textContent='El geovisor todavía está cargando.';return false;}
   const sensor=document.getElementById('pSensor').value,index=document.getElementById('pIndex').value,start=+document.getElementById('pStart').value,end=+document.getElementById('pEnd').value;
   if(start>end||start<1984||end>2026){document.getElementById('status').textContent='Revisa el rango de años (1984–2026).';return false;}
-  const a=setValue(doc,'satelite',sensor);
+  const sensorForMap=sensor==='Landsat'?(start<=2011?'Landsat 5':start===2012?'Landsat 7':start<=2020?'Landsat 8':'Landsat 9'):sensor==='Sentinel'?'Sentinel 2':sensor;
+  const a=setValue(doc,'satelite',sensorForMap);
   const objetivoPorIndice={NDVI:'Vegetación',EVI:'Vegetación',SAVI:'Vegetación',GCI:'Vegetación',MSAVI:'Vegetación',ARVI:'Vegetación',NDRE:'Vegetación',NDWI:'Agua',MNDWI:'Agua',NDMI:'Agua',LSWI:'Agua',NDSI:'Área Glacial',LST:'Temperatura',BSI:'Suelo',BAI:'Suelo',NDBI:'Área Urbana',NBR:'Incendios y Antropización',VV:'Vegetación',VH:'Vegetación',VV_VH_RATIO:'Vegetación',RVI:'Vegetación'};
   const b=setValue(doc,'objetivo',objetivoPorIndice[index]||'Vegetación');
   const c=setValue(doc,'indice',index);
@@ -149,6 +150,6 @@ body{display:flex;flex-direction:column;min-height:0}
  frame.addEventListener('load',()=>{document.getElementById('mapState').textContent='Geovisor listo';document.getElementById('status').textContent='Geovisor cargado. Configura un módulo Premium o trabaja directamente en el mapa.';});
 })();
 </script>
-<script src="lab-engine.js?v=20261222-2"></script>
+<script src="lab-engine.js?v=20261222-3"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}</style>
 </body></html>
