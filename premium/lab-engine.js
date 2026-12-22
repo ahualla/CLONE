@@ -163,6 +163,8 @@
         if(first) index.value=first;
       }
       const range=sensorWindows[sensor.value]||[1984,2026];
+      $("pCloud").disabled=["Sentinel 1","Sentinel 3"].includes(sensor.value);
+      $("pCloud").title=$("pCloud").disabled?"Este sensor no utiliza el filtro de nubosidad óptica.":"Filtro de nubosidad aplicado a Landsat y Sentinel-2.";
       $("pStart").min=range[0];$("pStart").max=range[1];
       $("pEnd").min=range[0];$("pEnd").max=range[1];
       if(Number($("pStart").value)<range[0]) $("pStart").value=range[0];
