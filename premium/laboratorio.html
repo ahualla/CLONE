@@ -128,17 +128,20 @@ body{display:flex;flex-direction:column;min-height:0}
  function apply(){const doc=getFrameDoc();if(!doc){document.getElementById('status').textContent='El geovisor todavía está cargando.';return false;}
   const sensor=document.getElementById('pSensor').value,index=document.getElementById('pIndex').value,start=+document.getElementById('pStart').value,end=+document.getElementById('pEnd').value;
   if(start>end||start<1984||end>2026){document.getElementById('status').textContent='Revisa el rango de años (1984–2026).';return false;}
-  const sensorForMap=sensor==='Landsat'?(start<=2011?'Landsat 5':start===2012?'Landsat 7':start<=2020?'Landsat 8':'Landsat 9'):sensor==='Sentinel'?'Sentinel 2':sensor;
+  // El mapa principal muestra una sola fecha (el año final); el motor Premium
+  // conserva y procesa todo el intervalo Landsat/Sentinel seleccionado.
+  const mapYear=end;
+  const sensorForMap=sensor==='Landsat'?(mapYear<=2011?'Landsat 5':mapYear===2012?'Landsat 7':mapYear<=2020?'Landsat 8':'Landsat 9'):sensor==='Sentinel'?'Sentinel 2':sensor;
   const a=setValue(doc,'satelite',sensorForMap);
   const objetivoPorIndice={NDVI:'Vegetación',EVI:'Vegetación',SAVI:'Vegetación',GCI:'Vegetación',MSAVI:'Vegetación',ARVI:'Vegetación',NDRE:'Vegetación',NDWI:'Agua',MNDWI:'Agua',NDMI:'Agua',LSWI:'Agua',NDSI:'Área Glacial',LST:'Temperatura',BSI:'Suelo',BAI:'Suelo',NDBI:'Área Urbana',NBR:'Incendios y Antropización',VV:'Vegetación',VH:'Vegetación',VV_VH_RATIO:'Vegetación',RVI:'Vegetación'};
   const b=setValue(doc,'objetivo',objetivoPorIndice[index]||'Vegetación');
   const c=setValue(doc,'indice',index);
-  const d=setValue(doc,'anioInicio',String(start));
-  const e=setValue(doc,'anioFinal',String(end));
+  const d=setValue(doc,'anioInicio',String(mapYear));
+  const e=setValue(doc,'anioFinal',String(mapYear));
   const cloud=doc.getElementById('cloudCover')||doc.getElementById('maxCloud')||doc.getElementById('cloud');
   if(cloud)cloud.value=document.getElementById('pCloud').value;
   const map=doc.getElementById('main-map');if(map)map.scrollIntoView({behavior:'smooth',block:'center'});
-  document.getElementById('status').textContent='Parámetros transferidos al geovisor. Revisa la configuración antes de ejecutar.';
+  document.getElementById('status').textContent='Geovisor actualizado al año final (${mapYear}). El análisis Premium conserva el intervalo completo ${start}–${end}.';
   return [a,b,c,d,e].every(Boolean);
  }
  document.getElementById('applyToMap').addEventListener('click',apply);
