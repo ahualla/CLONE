@@ -157,16 +157,32 @@
     const slope=rows.reduce((s,x)=>s+(Number(x.anio)-xMean)*(Number(x.media)-mean),0)/denominator;
     const delta=Number(rows[rows.length-1].media)-Number(rows[0].media);
     const above=rows.filter(x=>Number(x.media)>=mean).length;
-    const methodCards=method==="Persistencia y frecuencia"
-      ? [["Años ≥ media",above+" / "+rows.length],["Frecuencia",((above/rows.length)*100).toFixed(1)+" %"],["Media",mean.toFixed(4)],["Rango",min.toFixed(4)+" a "+max.toFixed(4)]]
-      : method==="Variación entre extremos"
-      ? [["Valor inicial",Number(rows[0].media).toFixed(4)],["Valor final",Number(rows[rows.length-1].media).toFixed(4)],["Variación",delta.toFixed(4)],["Dirección",delta>0?"Aumento":delta<0?"Disminución":"Estable"]]
-      : [["Pendiente anual",slope.toFixed(5)],["Media",mean.toFixed(4)],["Valor mínimo",min.toFixed(4)],["Valor máximo",max.toFixed(4)]];
+    const variance=rows.reduce((sum,x)=>sum+Math.pow(Number(x.media)-mean,2),0)/rows.length;
+    const std=Math.sqrt(variance),cv=Math.abs(mean)>1e-12?std/Math.abs(mean)*100:null;
+    const intercept=mean-slope*xMean;
+    const sst=rows.reduce((sum,x)=>sum+Math.pow(Number(x.media)-mean,2),0);
+    const sse=rows.reduce((sum,x)=>sum+Math.pow(Number(x.media)-(intercept+slope*Number(x.anio)),2),0);
+    const r2=sst>1e-12?Math.max(0,Math.min(1,1-sse/sst)):null;
+    const methodCards=[
+      ["Pendiente anual",slope.toFixed(5)],
+      ["R² ajuste lineal",r2===null?"N/D":r2.toFixed(3)],
+      ["Media",mean.toFixed(4)],
+      ["Desv. estándar",std.toFixed(4)],
+      ["Coef. variación",cv===null?"N/D":cv.toFixed(1)+" %"],
+      ["Mínimo / máximo",min.toFixed(4)+" / "+max.toFixed(4)],
+      ["Cambio extremos",delta.toFixed(4)],
+      ["Años ≥ media",above+" / "+rows.length]
+    ];
+    const chartW=720,chartH=220,pad=28;
+    const points=rows.map((x,i)=>({x:pad+(rows.length===1?0:i/(rows.length-1))*(chartW-2*pad),y:chartH-pad-((Number(x.media)-min)/span)*(chartH-2*pad)}));
+    const linePath=points.map((pt,i)=>(i?"L":"M")+pt.x.toFixed(1)+" "+pt.y.toFixed(1)).join(" ");
+    const trendPath=rows.length>1?"M"+pad+" "+(chartH-pad-(((intercept+slope*Number(rows[0].anio))-min)/span)*(chartH-2*pad)).toFixed(1)+" L"+(chartW-pad)+" "+(chartH-pad-(((intercept+slope*Number(rows[rows.length-1].anio))-min)/span)*(chartH-2*pad)).toFixed(1):"";
+    const lineChart='<div class="result-note"><strong>Serie observada y tendencia lineal</strong><svg viewBox="0 0 '+chartW+' '+chartH+'" role="img" aria-label="Gráfico de serie temporal y tendencia" style="width:100%;height:auto;display:block"><path d="M'+pad+' '+pad+' V'+(chartH-pad)+' H'+(chartW-pad)+'" fill="none" stroke="#60738f" stroke-width="1"/><path d="'+linePath+'" fill="none" stroke="#22b8cf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="'+trendPath+'" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7 5"/>'+points.map(pt=>'<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="3.5" fill="#a78bfa"/>').join("")+'</svg><small>R² describe el ajuste lineal de la serie; no demuestra causalidad.</small></div>';
     const bars=rows.map(x=>{
       const height=Math.max(4,((Number(x.media)-min)/span)*100);
       return '<div class="series-col"><div class="series-value">'+escape(Number(x.media).toFixed(4))+'</div><div class="series-bar" style="height:'+height+'%"></div><small>'+escape(x.anio)+'</small></div>';
     }).join("");
-    result('<h3>'+escape(method)+' · '+escape(p.index)+'</h3><p>Composición anual · '+escape(p.sensor)+' · '+rows.length+' observaciones válidas de '+escape(data.observaciones_solicitadas??rows.length)+' solicitadas · intervalo de muestreo '+escape(data.intervalo_muestreo)+' año(s).</p>'+(data.anos_omitidos?.length?'<p class="result-note">Años omitidos por ausencia de píxeles o escenas válidas: '+escape(data.anos_omitidos.map(x=>x.anio).join(", "))+ '. No se imputaron valores.</p>':"") +cards(methodCards)+'<div class="series-chart">'+bars+'</div><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Año</th><th>Media de '+escape(p.index)+'</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escape(x.anio)+'</td><td>'+escape(Number(x.media).toFixed(5))+'</td></tr>').join("")+'</tbody></table></div>');
+    result('<h3>'+escape(method)+' · '+escape(p.index)+'</h3><p>Composición anual · '+escape(p.sensor)+' · '+rows.length+' observaciones válidas de '+escape(data.observaciones_solicitadas??rows.length)+' solicitadas · intervalo de muestreo '+escape(data.intervalo_muestreo)+' año(s).</p>'+(data.anos_omitidos?.length?'<p class="result-note">Años omitidos por ausencia de píxeles o escenas válidas: '+escape(data.anos_omitidos.map(x=>x.anio).join(", "))+ '. No se imputaron valores.</p>':"") +cards(methodCards)+lineChart+'<div class="series-chart">'+bars+'</div><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Año</th><th>Media de '+escape(p.index)+'</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escape(x.anio)+'</td><td>'+escape(Number(x.media).toFixed(5))+'</td></tr>').join("")+'</tbody></table></div>');
   }
   function drawChange(data,p){
     const labels=data.class_labels||[],colors=data.class_colors||[],areas=data.class_area_km2||{},pct=data.class_percentages||{};
