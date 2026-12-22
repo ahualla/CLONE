@@ -54,6 +54,70 @@
   function cards(items){
     return '<div class="result-grid">'+items.map(x=>'<article class="result-card"><small>'+escape(x[0])+'</small><strong>'+escape(x[1])+'</strong></article>').join("")+'</div>';
   }
+  async function downloadBlob(path,p,filename){
+    const geometry={...p.geometry};
+    if(path.includes("clc-")) geometry._anio_final=p.end;
+    const response=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({indice:p.index,"año":path.includes("clc-")?p.start:p.end,satelite:p.sensor,
+        nubosidad_max:p.cloud,geometria:geometry}),cache:"no-store"});
+    if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.detail||"No se pudo generar el archivo solicitado.");}
+    const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  async function downloadGeneralPDF(p,data,series){
+    const payload={indice:p.index,"año":p.start,anio_final:p.end,satelite:p.sensor,
+      departamento:"Área delimitada en el geovisor",provincia:"—",distrito:"—",
+      geometria:p.geometry,nubosidad_max:p.cloud,resultados:{final:data||{}},
+      serie_temporal:series?.serie||data?.serie||[],indicadores:{},indices:data?.indices||{}};
+    const response=await fetch(API+"/descargar-pdf",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload),cache:"no-store"});
+    if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.detail||"No se pudo generar el informe PDF.");}
+    const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="INFORME_PREMIUM_"+p.index+"_"+p.start+"_"+p.end+".pdf";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  function addExportBar(p,kind,data,series){
+    const host=$("premiumResults");
+    if(!host)return;
+    const id="premium-export-"+Math.random().toString(36).slice(2,9);
+    host.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="'+id+'"><strong>Productos cartográficos Premium</strong>'+
+      (kind==="clc"?'<button type="button" class="btn primary" data-export="tiff">Descargar GeoTIFF multibanda</button><button type="button" class="btn" data-export="pdf">Informe cartográfico PDF</button>':
+      '<button type="button" class="btn primary" data-export="tiff">Descargar mapa GeoTIFF</button><button type="button" class="btn" data-export="pdf">Informe técnico PDF</button>')+
+      '<small>El TIFF conserva los valores raster y la proyección espacial; el PDF incluye mapas, tablas y metodología.</small></div>');
+    const bar=$(id);
+    bar?.querySelector('[data-export="tiff"]')?.addEventListener("click",async()=>{
+      try{status("Generando GeoTIFF…");await downloadBlob(kind==="clc"?"/clc-descargar-geotiff":"/descargar-geotiff",p,
+        kind==="clc"?"GEOVISOR_CLC_"+p.start+"_"+p.end+".tif":"GEOVISOR_"+p.index+"_"+p.end+".tif");
+        status("GeoTIFF descargado correctamente.");
+      }catch(e){status(e.message,true);}
+    });
+    bar?.querySelector('[data-export="pdf"]')?.addEventListener("click",async()=>{
+      try{status("Construyendo informe cartográfico PDF…");
+        if(kind==="clc") await downloadBlob("/clc-descargar-pdf",p,"INFORME_CLC_MAPBIOMAS_"+p.start+"_"+p.end+".pdf");
+        else await downloadGeneralPDF(p,data,series);
+        status("Informe PDF descargado correctamente.");
+      }catch(e){status(e.message,true);}
+    });
+  }
+  async function addSpectralMapLayers(p){
+    const geometry={...p.geometry};geometry._anio_final=p.end;
+    const response=await fetch(API+"/premium-map-tiles",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({indice:p.index,"año":p.start,satelite:p.sensor,nubosidad_max:p.cloud,geometria:geometry}),cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||data.status!=="success")throw new Error(data.detail||"No se pudieron construir las capas cartográficas del análisis.");
+    const layers={start:data.start_tile_url,end:data.end_tile_url,delta:data.delta_tile_url};
+    p.bridge?.showTile?.(layers.end);
+    const host=$("premiumResults");
+    host?.insertAdjacentHTML("beforeend",'<div class="premium-map-layers"><strong>Capas del análisis · '+escape(p.index)+'</strong>'+
+      '<button type="button" class="btn" data-map-layer="start">Mapa inicial '+p.start+'</button>'+
+      '<button type="button" class="btn" data-map-layer="end">Mapa final '+p.end+'</button>'+
+      (layers.delta?'<button type="button" class="btn" data-map-layer="delta">Diferencia final − inicial</button>':"")+
+      '</div>');
+    host?.querySelectorAll("[data-map-layer]").forEach(button=>button.addEventListener("click",()=>{
+      const tile=layers[button.dataset.mapLayer];if(tile)p.bridge?.showTile?.(tile);
+    }));
+  }
   function drawSeries(data,p,method){
     const rows=data.serie||[];
     if(!rows.length) throw new Error("El servidor no devolvió valores temporales válidos.");
@@ -101,6 +165,7 @@
         if(tile) p.bridge?.showTile?.(tile);
       });
     });
+    addExportBar(p,"clc",data);
   }
   function drawIndices(data,p){
     const values=data.indices||{};
@@ -143,11 +208,13 @@
     try{
       if(module==="temporal"){
         const data=await post("/serie-temporal-zona",p,p.start);drawSeries(data,p,p.method);
+        await addSpectralMapLayers(p);addExportBar(p,"index",data,data);
       }else if(module==="classification"||module==="transition"){
         if(p.start<1985||p.end>2025||p.start>=p.end) throw new Error("El análisis CLC MapBiomas Colección 4 requiere un intervalo entre 1985 y 2025, con año inicial menor al final.");
         const data=await post("/clc-multitemporal-zona",p,p.start);drawCLC(data,p);
       }else if(module==="spectral"||module==="radar"){
         const data=await post("/resumen-indices-zona",p,p.end);drawIndices(data,p);
+        await addSpectralMapLayers(p);addExportBar(p,"index",data);
       }else if(module==="reports"){
         const [indicators,summary,series]=await Promise.all([
           post("/indicadores-ambientales-zona",p,p.end),
