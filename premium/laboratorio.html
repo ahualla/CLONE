@@ -159,7 +159,7 @@ body{display:flex;flex-direction:column;min-height:0}
   return [a,b,c,d,e].every(Boolean);
  }
  document.getElementById('applyToMap').addEventListener('click',apply);
- document.getElementById('runMap').addEventListener('click',()=>{if(!apply())return;});
+ // El motor Premium controla el clic en fase capture y valida el AOI antes de ejecutar.
  document.getElementById('focusMap').addEventListener('click',()=>{document.querySelector('.workspace').classList.add('map-focus');document.getElementById('mapState').textContent='Vista de mapa ampliada';});
   document.getElementById('restorePanel').addEventListener('click',()=>{document.querySelector('.workspace').classList.remove('map-focus');document.getElementById('mapState').textContent='Mapa integrado';});
  document.getElementById('reloadMap').addEventListener('click',()=>{frame.src='../index.html?premium_workspace=1&refresh='+Date.now();document.getElementById('status').textContent='Recargando geovisor…';});
@@ -167,6 +167,6 @@ body{display:flex;flex-direction:column;min-height:0}
  frame.addEventListener('load',()=>{document.getElementById('mapState').textContent='Geovisor listo';document.getElementById('status').textContent='Geovisor cargado. Configura un módulo Premium o trabaja directamente en el mapa.';});
 })();
 </script>
-<script src="lab-engine.js?v=20261222-premium9"></script>
+<script src="lab-engine.js?v=20261222-premium10"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}</style>
 </body></html>
