@@ -74,9 +74,9 @@ body{display:flex;flex-direction:column;min-height:0}
 </div>
 <div class="actions"><button class="btn" id="applyToMap">Aplicar parámetros</button><button class="btn primary" id="runMap">Ejecutar análisis Premium</button></div>
 <div class="status" id="status" aria-live="polite">Selecciona un área en el geovisor y luego ejecuta un módulo Premium.</div>
-<div class="hint" id="moduleHint">Delimita y consulta primero un área en el mapa. Después ejecuta el módulo; los resultados se mostrarán en este panel.</div>
+<div class="hint" id="moduleHint">Delimita y consulta primero un área en el mapa. Después ejecuta el módulo; se generarán mapas temáticos y productos descargables según el análisis.</div>
 </section>
-<section class="results-panel"><h2>Resultados del procesamiento</h2><div id="premiumResults" aria-live="polite"><div class="result-empty">Selecciona un área en el geovisor, configura el módulo y ejecuta el análisis para visualizar resultados reales.</div></div></section>
+<section class="results-panel"><h2>Resultados, mapas y productos descargables</h2><div id="premiumResults" aria-live="polite"><div class="result-empty">Selecciona un área en el geovisor, configura el módulo y ejecuta el análisis para visualizar resultados reales.</div></div></section>
 <div class="actions"><button class="btn" id="focusMap">Maximizar mapa</button><button class="btn" id="reloadMap">Recargar geovisor</button></div>
 <div class="hint">El geovisor original se carga dentro de este laboratorio. Sus capas, buscador, selectores, análisis disponibles, métricas y exportaciones se mantienen en su propia interfaz.</div>
 </aside>
@@ -97,11 +97,11 @@ body{display:flex;flex-direction:column;min-height:0}
  }catch(e){locked.style.display='block';title.textContent='Sesión no válida';message.textContent=e.message;return;}
  const frame=document.getElementById('geovisor');
  const modules={
-  temporal:{title:'Análisis multitemporal',desc:'Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.',method:'Serie anual y tendencia',hint:'Calcula una serie temporal real de medias anuales, tendencia lineal, persistencia y variación entre extremos.'},
-  classification:{title:'CLC multitemporal · MapBiomas',desc:'Analiza cobertura y uso del suelo con los mapas anuales de MapBiomas Perú Colección 4.',method:'CLC MapBiomas · clasificación anual',hint:'Compara mapas anuales oficiales de 1985–2025 a 30 m: distribución de clases, áreas estables, píxeles con cambios y transiciones entre coberturas.'},
-  spectral:{title:'Laboratorio espectral',desc:'Configura el sensor y la variable espectral para consultar el mapa y los resultados disponibles.',method:'Comparación espectral',hint:'La disponibilidad de bandas e índices depende del sensor seleccionado. No se fuerza una banda que el sensor no tenga.'},
-  radar:{title:'Integración radar y óptico',desc:'Selecciona Sentinel-1 para radar o Landsat/Sentinel-2 para óptico.',method:'Comparación espectral',hint:'Sentinel-1 entrega retrodispersión SAR VV/VH; no es intercambiable con índices ópticos. La fusión multisensor necesita procesamiento específico.'},
-  transition:{title:'Transiciones de cobertura · CLC',desc:'Calcula la matriz de transición de clases entre los años seleccionados usando MapBiomas Perú Colección 4.',method:'Matriz de transición CLC',hint:'Obtiene superficies por clase inicial y final, transiciones entre clases, número de cambios por píxel y porcentaje de superficie estable.'},
+  temporal:{title:'Análisis multitemporal',desc:'Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.',method:'Serie anual y tendencia',hint:'Calcula la evolución temporal, tendencia lineal, persistencia y variación entre extremos. Incluye mapa final, diferencia espacial, GeoTIFF y PDF técnico.'},
+  classification:{title:'CLC multitemporal · MapBiomas',desc:'Analiza cobertura y uso del suelo con los mapas anuales de MapBiomas Perú Colección 4.',method:'CLC MapBiomas · clasificación anual',hint:'Compara mapas anuales oficiales de 1985–2025 a 30 m. Genera mapas inicial/final, número de cambios, áreas estables, transiciones, GeoTIFF multibanda, PDF cartográfico y tablas CSV.'},
+  spectral:{title:'Laboratorio espectral',desc:'Configura el sensor y la variable espectral para consultar el mapa y los resultados disponibles.',method:'Comparación espectral',hint:'Calcula índices compatibles, genera mapas inicial/final y diferencia, exporta el raster GeoTIFF y prepara un informe PDF con mapas y estadísticas.'},
+  radar:{title:'Integración radar y óptico',desc:'Selecciona Sentinel-1 para radar o Landsat/Sentinel-2 para óptico.',method:'Comparación espectral',hint:'Sentinel-1 entrega retrodispersión SAR VV/VH; no se confunde con índices ópticos. Visualiza mapas, descarga GeoTIFF y genera el informe técnico.'},
+  transition:{title:'Transiciones de cobertura · CLC',desc:'Calcula la matriz de transición de clases entre los años seleccionados usando MapBiomas Perú Colección 4.',method:'Matriz de transición CLC',hint:'Obtiene superficies por clase inicial/final, variación en km², transiciones, diversidad de clases y estabilidad. Exporta mapas GeoTIFF, informe PDF y tablas CSV.'},
   reports:{title:'Reportes científicos',desc:'Selecciona variable y periodo de referencia antes de preparar la salida.',method:'Indicadores ambientales y reporte PDF',hint:'El informe se genera con indicadores disponibles, serie temporal y resumen espectral del área seleccionada.'}
  };
  let active='temporal';
@@ -167,6 +167,6 @@ body{display:flex;flex-direction:column;min-height:0}
  frame.addEventListener('load',()=>{document.getElementById('mapState').textContent='Geovisor listo';document.getElementById('status').textContent='Geovisor cargado. Configura un módulo Premium o trabaja directamente en el mapa.';});
 })();
 </script>
-<script src="lab-engine.js?v=20261222-premium6"></script>
+<script src="lab-engine.js?v=20261222-premium7"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}</style>
 </body></html>
