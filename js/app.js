@@ -33,6 +33,45 @@ let marker = null;      // Marcador informativo flotante
 let capaSatelitalGEE = null;
 let ultimaGeometriaConsultada = null;
 let ultimaConsultaParametros = null;
+let capaPremiumLaboratorio = null;
+
+// Puente público y de mismo origen para el Laboratorio Premium.
+// La geometría solo se expone después de una consulta geoespacial válida.
+window.GP_LAB_BRIDGE = {
+    getGeometry() {
+        const geometry = ultimaGeometriaConsultada ||
+            ultimaConsultaParametros?.geometria ||
+            window.ultimaConsultaGeoespacial?.geometria ||
+            null;
+        if (!geometry) return null;
+        return JSON.parse(JSON.stringify(geometry));
+    },
+    showTile(tileUrl) {
+        if (typeof tileUrl !== "string" || !tileUrl.startsWith("https://")) {
+            throw new Error("El servicio no devolvió una URL cartográfica válida.");
+        }
+        if (capaPremiumLaboratorio && map.hasLayer(capaPremiumLaboratorio)) {
+            map.removeLayer(capaPremiumLaboratorio);
+        }
+        capaPremiumLaboratorio = L.tileLayer(tileUrl, {
+            maxZoom: 20,
+            opacity: 0.88,
+            attribution: "Google Earth Engine · GEOSPATIAL_PERU"
+        }).addTo(map);
+        capaPremiumLaboratorio.bringToFront();
+        return true;
+    },
+    clearTile() {
+        if (capaPremiumLaboratorio && map.hasLayer(capaPremiumLaboratorio)) {
+            map.removeLayer(capaPremiumLaboratorio);
+        }
+        capaPremiumLaboratorio = null;
+        return true;
+    },
+    getReady() {
+        return Boolean(ultimaGeometriaConsultada || ultimaConsultaParametros?.geometria || window.ultimaConsultaGeoespacial?.geometria);
+    }
+};
 
 /*=========================================
     2. CAPTURA DE ELEMENTOS DEL DOM
