@@ -40,7 +40,7 @@
   }
   async function post(path,p,year=p.end){
     const geometry={...p.geometry};
-    if(path==="/serie-temporal-zona"||path==="/comparar-indice-zona") geometry._anio_final=p.end;
+    if(path==="/serie-temporal-zona"||path==="/comparar-indice-zona"||path==="/clc-multitemporal-zona") geometry._anio_final=p.end;
     const response=await fetch(API+path,{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({indice:p.index,"año":year,satelite:p.sensor,nubosidad_max:p.cloud,geometria:geometry}),
@@ -81,6 +81,18 @@
     const rows=labels.map((label,i)=>'<tr><td><span class="swatch" style="background:'+escape(colors[i]||"#888")+'"></span>'+escape(label)+'</td><td>'+escape(pct[String(i+1)]??0)+' %</td><td>'+escape(areas[String(i+1)]??0)+' km²</td></tr>').join("");
     p.bridge?.showTile?.(data.classification_tile_url||data.change_tile_url);
     result('<h3>Comparación de cambios · '+escape(p.index)+'</h3><p>'+escape(data.anio_inicial)+' → '+escape(data.anio_final)+'. Se muestra una clasificación de cinco niveles de variación del índice; no equivale por sí sola a una clasificación de cobertura.</p>'+cards([["Año base",data.anio_inicial],["Año comparado",data.anio_final],["Umbrales","Cuantiles / rangos"],["Sensor",p.sensor]])+'<div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase de cambio</th><th>Superficie (%)</th><th>Superficie</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="result-note">El mapa de clases se ha añadido al geovisor integrado. Usa la leyenda para interpretar disminución, estabilidad y aumento del índice seleccionado.</p>');
+  }
+  function drawCLC(data,p){
+    if(!data.transitions || !data.classes_end) throw new Error("El servicio CLC no devolvió estadísticas de cobertura.");
+    p.bridge?.showTile?.(data.end_tile_url);
+    const classRows=Object.entries(data.classes_end).sort((a,b)=>b[1].area_km2-a[1].area_km2)
+      .map(([code,x])=>'<tr><td><span class="swatch" style="background:'+escape(x.color)+'"></span>'+escape(x.label)+'</td><td>'+escape(x.area_km2.toFixed(3))+' km²</td><td>'+escape((data.classes_start[code]?.area_km2??0).toFixed(3))+' km²</td></tr>').join("");
+    const transitionRows=data.transitions.slice(0,20).map(x=>'<tr><td>'+escape(x.from_class)+'</td><td>'+escape(x.to_class)+'</td><td>'+escape(x.area_km2.toFixed(3))+' km²</td><td>'+ (x.changed?'<span class="tag-change">Cambio</span>':'<span class="tag-stable">Estable</span>')+'</td></tr>').join("");
+    result('<h3>CLC multitemporal · MapBiomas Perú C4</h3><p>Clasificación anual oficial de cobertura y uso del suelo a 30 m. Intervalo '+escape(data.year_start)+'–'+escape(data.year_end)+' · '+escape(data.years_analyzed)+' mapas anuales · el mapa final se ha enviado al geovisor.</p>'+
+      cards([["Área evaluada",data.total_area_km2.toFixed(2)+" km²"],["Área estable",data.stable_area_km2.toFixed(2)+" km²"],["Área con cambios",data.changed_area_km2.toFixed(2)+" km²"],["Estabilidad",data.stable_percent+" %"]])+
+      '<h4>Transiciones principales de cobertura</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase inicial</th><th>Clase final</th><th>Área</th><th>Estado</th></tr></thead><tbody>'+transitionRows+'</tbody></table></div>'+
+      '<h4>Superficie por clase en el año final</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase</th><th>Final</th><th>Inicial</th></tr></thead><tbody>'+classRows+'</tbody></table></div>'+
+      '<p class="result-note">Fuente: '+escape(data.source)+' · '+escape(data.resolution_m)+' m. El conteo de cambios considera cada transición anual consecutiva dentro del intervalo. Los resultados corresponden al producto publicado por MapBiomas, no a una clasificación independiente entrenada por GEOVISOR.</p>');
   }
   function drawIndices(data,p){
     const values=data.indices||{};
@@ -124,7 +136,8 @@
       if(module==="temporal"){
         const data=await post("/serie-temporal-zona",p,p.start);drawSeries(data,p,p.method);
       }else if(module==="classification"||module==="transition"){
-        const data=await post("/comparar-indice-zona",p,p.start);drawChange(data,p);
+        if(p.start<1985||p.end>2025||p.start>=p.end) throw new Error("El análisis CLC MapBiomas Colección 4 requiere un intervalo entre 1985 y 2025, con año inicial menor al final.");
+        const data=await post("/clc-multitemporal-zona",p,p.start);drawCLC(data,p);
       }else if(module==="spectral"||module==="radar"){
         const data=await post("/resumen-indices-zona",p,p.end);drawIndices(data,p);
       }else if(module==="reports"){
