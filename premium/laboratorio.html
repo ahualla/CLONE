@@ -57,10 +57,10 @@ body{display:flex;flex-direction:column;min-height:0}
 <div class="access"><span>Sesión de creador verificada</span><strong style="color:#7ce2b1">ACTIVA</strong></div>
 <div><div class="navtitle">Módulos Premium</div><div class="module-list">
 <button class="module active" data-module="temporal">◷ Multitemporal<small>Series y cambios</small></button>
-<button class="module" data-module="classification">▦ Clasificación de cambio<small>5 niveles temáticos</small></button>
+<button class="module" data-module="classification">▦ CLC multitemporal<small>Cobertura y uso del suelo</small></button>
 <button class="module" data-module="spectral">◈ Laboratorio espectral<small>Bandas e índices</small></button>
 <button class="module" data-module="radar">⌁ Radar + óptico<small>SAR y multisensor</small></button>
-<button class="module" data-module="transition">▤ Variación territorial<small>Áreas y porcentajes</small></button>
+<button class="module" data-module="transition">▤ Transiciones CLC<small>Matriz y áreas por clase</small></button>
 <button class="module" data-module="reports">▧ Reportes científicos<small>Exportación</small></button>
 </div></div>
 <section class="panel"><h2 id="moduleTitle">Análisis multitemporal</h2><p id="moduleDescription">Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.</p>
@@ -98,10 +98,10 @@ body{display:flex;flex-direction:column;min-height:0}
  const frame=document.getElementById('geovisor');
  const modules={
   temporal:{title:'Análisis multitemporal',desc:'Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.',method:'Serie anual y tendencia',hint:'Calcula una serie temporal real de medias anuales, tendencia lineal, persistencia y variación entre extremos.'},
-  classification:{title:'Clasificación de cambio',desc:'Prepara el sensor, periodo e índice para trabajar con clasificación temática.',method:'Clasificación de cambio (5 clases)',hint:'Clasificación temática del cambio del índice entre el año inicial y final. No es un clasificador supervisado RF/SVM: esos modelos necesitan muestras de entrenamiento.'},
+  classification:{title:'CLC multitemporal · MapBiomas',desc:'Analiza cobertura y uso del suelo con los mapas anuales de MapBiomas Perú Colección 4.',method:'CLC MapBiomas · clasificación anual',hint:'Compara mapas anuales oficiales de 1985–2025 a 30 m: distribución de clases, áreas estables, píxeles con cambios y transiciones entre coberturas.'},
   spectral:{title:'Laboratorio espectral',desc:'Configura el sensor y la variable espectral para consultar el mapa y los resultados disponibles.',method:'Comparación espectral',hint:'La disponibilidad de bandas e índices depende del sensor seleccionado. No se fuerza una banda que el sensor no tenga.'},
   radar:{title:'Integración radar y óptico',desc:'Selecciona Sentinel-1 para radar o Landsat/Sentinel-2 para óptico.',method:'Comparación espectral',hint:'Sentinel-1 entrega retrodispersión SAR VV/VH; no es intercambiable con índices ópticos. La fusión multisensor necesita procesamiento específico.'},
-  transition:{title:'Variación territorial',desc:'Compara las fechas seleccionadas y resume las superficies de disminución, estabilidad y aumento del índice.',method:'Variación entre extremos',hint:'Se comparan los valores y superficies de cambio del índice entre los dos años seleccionados. La matriz de transición de coberturas requiere mapas clasificados de ambas fechas.'},
+  transition:{title:'Transiciones de cobertura · CLC',desc:'Calcula la matriz de transición de clases entre los años seleccionados usando MapBiomas Perú Colección 4.',method:'Matriz de transición CLC',hint:'Obtiene superficies por clase inicial y final, transiciones entre clases, número de cambios por píxel y porcentaje de superficie estable.'},
   reports:{title:'Reportes científicos',desc:'Selecciona variable y periodo de referencia antes de preparar la salida.',method:'Indicadores ambientales y reporte PDF',hint:'El informe se genera con indicadores disponibles, serie temporal y resumen espectral del área seleccionada.'}
  };
  let active='temporal';
@@ -113,6 +113,20 @@ body{display:flex;flex-direction:column;min-height:0}
    document.getElementById('moduleDescription').textContent=m.desc;
    document.getElementById('pMethod').value=m.method;
    document.getElementById('pMethod').disabled=key!=='temporal';
+   if(key==='classification'||key==='transition'){
+     const sat=document.getElementById('pSensor');
+     sat.value='Landsat';
+     sat.dispatchEvent(new Event('change',{bubbles:true}));
+     document.getElementById('pStart').min=1985;
+     document.getElementById('pStart').max=2025;
+     document.getElementById('pEnd').min=1985;
+     document.getElementById('pEnd').max=2025;
+     if(+document.getElementById('pEnd').value>2025)document.getElementById('pEnd').value=2025;
+     if(+document.getElementById('pStart').value>=+document.getElementById('pEnd').value)document.getElementById('pStart').value=1985;
+   }else{
+     document.getElementById('pStart').max=2026;
+     document.getElementById('pEnd').max=2026;
+   }
    if(key==='radar'){
      document.getElementById('pSensor').value='Sentinel 1';
      document.getElementById('pIndex').value='VV';
@@ -153,6 +167,6 @@ body{display:flex;flex-direction:column;min-height:0}
  frame.addEventListener('load',()=>{document.getElementById('mapState').textContent='Geovisor listo';document.getElementById('status').textContent='Geovisor cargado. Configura un módulo Premium o trabaja directamente en el mapa.';});
 })();
 </script>
-<script src="lab-engine.js?v=20261222-4"></script>
+<script src="lab-engine.js?v=20261222-clc1"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}</style>
 </body></html>
