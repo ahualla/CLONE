@@ -104,16 +104,13 @@
       try{status("Renderizando mapa PNG…");await downloadBlob("/descargar-png",p,"MAPA_"+p.index+"_"+p.end+".png");status("Mapa PNG descargado.");}
       catch(e){status(e.message,true);}
     });
-    bar?.querySelector('[data-export="csv"]')?.addEventListener("click",async()=>{
+    if(kind!=="clc") bar?.querySelector('[data-export="csv"]')?.addEventListener("click",async()=>{
       try{
-        if(kind==="clc"){status("Preparando tablas CLC…");await downloadBlob("/clc-descargar-csv",p,"TABLAS_COBERTURA_"+p.start+"_"+p.end+".csv");}
-        else{
-          const rows=series?.serie||data?.serie||[];
-          if(!rows.length) throw new Error("Este módulo no devolvió una serie tabular exportable.");
-          const csv=["anio,media_indice",...rows.map(x=>[x.anio,x.media].join(","))].join("\n");
-          const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
-          const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="SERIE_"+p.index+"_"+p.start+"_"+p.end+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-        }
+        const rows=series?.serie||data?.serie||[];
+        if(!rows.length) throw new Error("Este módulo no devolvió una serie tabular exportable.");
+        const csv=["anio,media_indice",...rows.map(x=>[x.anio,x.media].join(","))].join("\n");
+        const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+        const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="SERIE_"+p.index+"_"+p.start+"_"+p.end+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
         status("CSV descargado correctamente.");
       }catch(e){status(e.message,true);}
     });
