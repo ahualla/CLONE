@@ -21,8 +21,26 @@
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.hint{font-size:9px;line-height:1.5;color:#9aacc7;margin-top:8px}
 .stage{position:relative;min-width:0;min-height:0;background:#e5e7eb}.stagebar{height:38px;position:absolute;z-index:20;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:4px;background:#0b1423eF;border:1px solid #344765;border-radius:9px;box-shadow:0 5px 18px #0004}.stagebar span{font-size:10px;color:#dce8fa;padding:7px 9px;white-space:nowrap}
 #geovisor{width:100%;height:100%;border:0;display:block;background:#e5e7eb}
-#locked{display:none;margin:10vh auto;max-width:620px;padding:36px 20px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px}#locked h1{font-size:22px}#locked p{color:var(--muted);line-height:1.5}
+.hidden{display:none!important}#locked{display:none;margin:10vh auto;max-width:620px;padding:36px 20px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px}#locked h1{font-size:22px}#locked p{color:var(--muted);line-height:1.5}
 .status{font-size:10px;color:#9ce7c5;margin-top:8px;min-height:14px}
+.results-panel{border:1px solid var(--line);background:#0d1a2b;border-radius:10px;padding:12px;min-height:130px}
+.results-panel h3{font-size:13px;margin:0 0 7px}.results-panel h4{font-size:11px;margin:14px 0 7px}
+.results-panel p{font-size:10px;line-height:1.5;color:var(--muted)}
+.result-empty{padding:18px 8px;text-align:center;color:var(--muted)}.result-empty strong{display:block;color:var(--text);margin:7px}
+.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.result-card,.index-card{min-width:0;padding:9px;background:#13243a;border:1px solid #2a405d;border-radius:8px}
+.result-card small,.index-card small{display:block;font-size:9px;color:#9aacc7}.result-card strong,.index-card strong{display:block;font-size:15px;margin-top:5px;overflow-wrap:anywhere}
+.index-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.series-chart{height:170px;display:flex;align-items:flex-end;gap:5px;padding:12px 4px 0;border-bottom:1px solid #40516c;overflow-x:auto}
+.series-col{height:100%;min-width:34px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.series-value{font-size:8px;color:#b9c8dd;white-space:nowrap}.series-bar{width:70%;min-height:3px;background:linear-gradient(180deg,#22b8cf,#8054e8);border-radius:5px 5px 0 0}
+.series-col small{font-size:8px;color:#9aacc7}
+.result-table-wrap{overflow:auto;margin-top:10px}.result-table{width:100%;border-collapse:collapse;font-size:10px}.result-table th,.result-table td{padding:7px;text-align:left;border-bottom:1px solid #2a405d}.result-table th{color:#b9c8dd}
+.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.result-note{margin-top:10px;padding:9px;background:#10243a;border-radius:7px}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #43516a;border-top-color:#22b8cf;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.error{border:1px solid #8b3c4a;border-radius:8px;background:#351925}
+@media(max-width:680px){.index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.workspace{grid-template-columns:270px minmax(0,1fr)}.topbar{padding:0 9px}.pill{display:none}}
 @media(max-width:680px){html,body{overflow:auto}.topbar{height:auto;min-height:54px;flex-wrap:wrap;padding:8px}.workspace{height:auto;min-height:calc(100% - 54px);display:flex;flex-direction:column}.sidebar{max-height:none;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.stage{height:72vh;min-height:520px}.stagebar{left:auto;right:8px;transform:none}.module-list{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -37,10 +55,10 @@
 <div class="access"><span>Sesión de creador verificada</span><strong style="color:#7ce2b1">ACTIVA</strong></div>
 <div><div class="navtitle">Módulos Premium</div><div class="module-list">
 <button class="module active" data-module="temporal">◷ Multitemporal<small>Series y cambios</small></button>
-<button class="module" data-module="classification">▦ Clasificación<small>RF · SVM · CART</small></button>
+<button class="module" data-module="classification">▦ Clasificación de cambio<small>5 niveles temáticos</small></button>
 <button class="module" data-module="spectral">◈ Laboratorio espectral<small>Bandas e índices</small></button>
 <button class="module" data-module="radar">⌁ Radar + óptico<small>SAR y multisensor</small></button>
-<button class="module" data-module="transition">▤ Transiciones<small>Matrices de cambio</small></button>
+<button class="module" data-module="transition">▤ Variación territorial<small>Áreas y porcentajes</small></button>
 <button class="module" data-module="reports">▧ Reportes científicos<small>Exportación</small></button>
 </div></div>
 <section class="panel"><h2 id="moduleTitle">Análisis multitemporal</h2><p id="moduleDescription">Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.</p>
@@ -48,14 +66,15 @@
 <div class="field full"><label for="pSensor">Sensor / misión</label><select id="pSensor"><option value="Landsat 5">Landsat 5 TM</option><option value="Landsat 7">Landsat 7 ETM+</option><option value="Landsat 8">Landsat 8 OLI/TIRS</option><option value="Landsat 9" selected>Landsat 9 OLI-2/TIRS-2</option><option value="Sentinel 1">Sentinel-1 SAR</option><option value="Sentinel 2">Sentinel-2 MSI</option><option value="Sentinel 3">Sentinel-3</option></select></div>
 <div class="field"><label for="pStart">Año inicial</label><input id="pStart" type="number" min="1984" max="2026" value="2000"></div>
 <div class="field"><label for="pEnd">Año final</label><input id="pEnd" type="number" min="1984" max="2026" value="2025"></div>
-<div class="field"><label for="pIndex">Índice / variable</label><select id="pIndex"><option>NDVI</option><option>EVI</option><option>SAVI</option><option>MSAVI</option><option>NDWI</option><option>MNDWI</option><option>NDMI</option><option>BSI</option><option>NDBI</option><option>NBR</option><option>dNBR</option><option>NDSI</option><option>LST</option><option>VV</option><option>VH</option></select></div>
-<div class="field"><label for="pCloud">Nubosidad máx. (%)</label><input id="pCloud" type="number" min="0" max="100" value="30"></div>
-<div class="field full"><label for="pMethod">Método / procesamiento</label><select id="pMethod"><option>Serie anual y tendencia</option><option>Persistencia y frecuencia</option><option>Pérdidas y ganancias</option><option>Random Forest</option><option>Support Vector Machine</option><option>CART</option><option>K-Means</option><option>Comparación espectral</option><option>Matriz de transición</option></select></div>
+<div class="field"><label for="pIndex">Índice / variable</label><select id="pIndex"><option>NDVI</option><option>EVI</option><option>SAVI</option><option>GCI</option><option>MSAVI</option><option>ARVI</option><option>NDRE</option><option>NDWI</option><option>MNDWI</option><option>NDMI</option><option>LSWI</option><option>BSI</option><option>BAI</option><option>NDBI</option><option>NBR</option><option>NDSI</option><option>LST</option><option>VV</option><option>VH</option><option>VV_VH_RATIO</option><option>RVI</option></select></div>
+<div class="field"><label for="pCloud">Nubosidad máx. (Landsat / S2, %)</label><input id="pCloud" type="number" min="0" max="100" value="30"></div>
+<div class="field full"><label for="pMethod">Método / procesamiento</label><select id="pMethod"><option>Serie anual y tendencia</option><option>Persistencia y frecuencia</option><option>Pérdidas y ganancias</option><option>Clasificación de cambio (5 clases)</option><option>Comparación espectral</option><option>Indicadores ambientales y reporte PDF</option></select></div>
 </div>
 <div class="actions"><button class="btn primary" id="applyToMap">Aplicar al geovisor</button><button class="btn" id="runMap">Ejecutar análisis base</button></div>
-<div class="status" id="status" aria-live="polite">El mapa y las herramientas originales están cargando.</div>
+<div class="status" id="status" aria-live="polite">Selecciona un área en el geovisor y luego ejecuta un módulo Premium.</div>
 <div class="hint" id="moduleHint">Nota: la serie anual completa, persistencia y tendencias requieren el motor Premium multitemporal; no se mostrarán resultados hasta que el procesamiento real esté conectado.</div>
 </section>
+<section class="results-panel"><h2>Resultados del procesamiento</h2><div id="premiumResults" aria-live="polite"><div class="result-empty">Selecciona un área en el geovisor, configura el módulo y ejecuta el análisis para visualizar resultados reales.</div></div></section>
 <div class="actions"><button class="btn" id="focusMap">Maximizar mapa</button><button class="btn" id="reloadMap">Recargar geovisor</button></div>
 <div class="hint">El geovisor original se carga dentro de este laboratorio. Sus capas, buscador, selectores, análisis disponibles, métricas y exportaciones se mantienen en su propia interfaz.</div>
 </aside>
@@ -77,34 +96,40 @@
  const frame=document.getElementById('geovisor');
  const modules={
   temporal:{title:'Análisis multitemporal',desc:'Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.',method:'Serie anual y tendencia',hint:'La serie anual completa, persistencia, tendencias y tasas de cambio requieren el motor Premium multitemporal. El botón de ejecución base ejecuta únicamente el análisis disponible en el geovisor.'},
-  classification:{title:'Clasificación de coberturas',desc:'Prepara el sensor, periodo e índice para trabajar con clasificación temática.',method:'Random Forest',hint:'Los clasificadores RF/SVM/CART y la validación por matriz de confusión requieren integrar el motor de clasificación y muestras de entrenamiento.'},
+  classification:{title:'Clasificación de cambio',desc:'Prepara el sensor, periodo e índice para trabajar con clasificación temática.',method:'Clasificación de cambio (5 clases)',hint:'Clasificación temática del cambio del índice entre el año inicial y final. No es un clasificador supervisado RF/SVM: esos modelos necesitan muestras de entrenamiento.'},
   spectral:{title:'Laboratorio espectral',desc:'Configura el sensor y la variable espectral para consultar el mapa y los resultados disponibles.',method:'Comparación espectral',hint:'La disponibilidad de bandas e índices depende del sensor seleccionado. No se fuerza una banda que el sensor no tenga.'},
   radar:{title:'Integración radar y óptico',desc:'Selecciona Sentinel-1 para radar o Landsat/Sentinel-2 para óptico.',method:'Comparación espectral',hint:'Sentinel-1 entrega retrodispersión SAR VV/VH; no es intercambiable con índices ópticos. La fusión multisensor necesita procesamiento específico.'},
-  transition:{title:'Matrices de transición',desc:'Define fechas y variable para preparar la comparación de clases.',method:'Matriz de transición',hint:'La matriz cuantitativa requiere dos mapas clasificados comparables y el motor de transición Premium.'},
-  reports:{title:'Reportes científicos',desc:'Selecciona variable y periodo de referencia antes de preparar la salida.',method:'Serie anual y tendencia',hint:'Los reportes Premium deben generarse a partir de resultados procesados y validados; no se fabrican métricas ni mapas.'}
+  transition:{title:'Variación territorial',desc:'Compara las fechas seleccionadas y resume las superficies de disminución, estabilidad y aumento del índice.',method:'Pérdidas y ganancias',hint:'Se comparan los valores y superficies de cambio del índice entre los dos años seleccionados. La matriz de transición de coberturas requiere mapas clasificados de ambas fechas.'},
+  reports:{title:'Reportes científicos',desc:'Selecciona variable y periodo de referencia antes de preparar la salida.',method:'Indicadores ambientales y reporte PDF',hint:'El informe se genera con indicadores disponibles, serie temporal y resumen espectral del área seleccionada.'}
  };
  let active='temporal';
- function selectModule(key){active=key;document.querySelectorAll('[data-module]').forEach(b=>b.classList.toggle('active',b.dataset.module===key));const m=modules[key];document.getElementById('moduleTitle').textContent=m.title;document.getElementById('moduleDescription').textContent=m.desc;document.getElementById('pMethod').value=m.method;document.getElementById('moduleHint').textContent=m.hint;document.getElementById('status').textContent='Módulo seleccionado: '+m.title;}
+ function selectModule(key){active=key;window.GPLab?.setActive(key);document.querySelectorAll('[data-module]').forEach(b=>b.classList.toggle('active',b.dataset.module===key));const m=modules[key];document.getElementById('moduleTitle').textContent=m.title;document.getElementById('moduleDescription').textContent=m.desc;document.getElementById('pMethod').value=m.method;document.getElementById('pMethod').disabled=key!=='temporal';document.getElementById('moduleHint').textContent=m.hint;document.getElementById('status').textContent='Módulo seleccionado: '+m.title;}
  document.querySelectorAll('[data-module]').forEach(b=>b.addEventListener('click',()=>selectModule(b.dataset.module)));
  function getFrameDoc(){try{return frame.contentDocument||frame.contentWindow.document;}catch(e){return null;}}
  function setValue(doc,id,value){const el=doc&&doc.getElementById(id);if(!el)return false;const opt=[...el.options].find(o=>o.value===value||o.text.includes(value));if(opt){el.value=opt.value;el.dispatchEvent(new Event('change',{bubbles:true}));return true;}return false;}
  function apply(){const doc=getFrameDoc();if(!doc){document.getElementById('status').textContent='El geovisor todavía está cargando.';return false;}
   const sensor=document.getElementById('pSensor').value,index=document.getElementById('pIndex').value,start=+document.getElementById('pStart').value,end=+document.getElementById('pEnd').value;
   if(start>end||start<1984||end>2026){document.getElementById('status').textContent='Revisa el rango de años (1984–2026).';return false;}
-  const a=setValue(doc,'satelite',sensor),b=setValue(doc,'indice',index),c=setValue(doc,'anioInicio',String(start)),d=setValue(doc,'anioFinal',String(end));
+  const a=setValue(doc,'satelite',sensor);
+  const objetivoPorIndice={NDVI:'Vegetación',EVI:'Vegetación',SAVI:'Vegetación',GCI:'Vegetación',MSAVI:'Vegetación',ARVI:'Vegetación',NDRE:'Vegetación',NDWI:'Agua',MNDWI:'Agua',NDMI:'Agua',LSWI:'Agua',NDSI:'Área Glacial',LST:'Temperatura',BSI:'Suelo',BAI:'Suelo',NDBI:'Área Urbana',NBR:'Incendios y Antropización',VV:'Vegetación',VH:'Vegetación',VV_VH_RATIO:'Vegetación',RVI:'Vegetación'};
+  const b=setValue(doc,'objetivo',objetivoPorIndice[index]||'Vegetación');
+  const c=setValue(doc,'indice',index);
+  const d=setValue(doc,'anioInicio',String(start));
+  const e=setValue(doc,'anioFinal',String(end));
   const cloud=doc.getElementById('cloudCover')||doc.getElementById('maxCloud')||doc.getElementById('cloud');
   if(cloud)cloud.value=document.getElementById('pCloud').value;
   const map=doc.getElementById('main-map');if(map)map.scrollIntoView({behavior:'smooth',block:'center'});
   document.getElementById('status').textContent='Parámetros transferidos al geovisor. Revisa la configuración antes de ejecutar.';
-  return a||b||c||d;
+  return [a,b,c,d,e].every(Boolean);
  }
  document.getElementById('applyToMap').addEventListener('click',apply);
- document.getElementById('runMap').addEventListener('click',()=>{if(!apply())return;const doc=getFrameDoc();const button=doc&&doc.getElementById('consultar');if(button){button.click();document.getElementById('status').textContent='Se solicitó el análisis disponible en el geovisor. El flujo Premium multianual dedicado aún requiere integración de backend.';}else document.getElementById('status').textContent='No se encontró el control de ejecución del geovisor.';});
+ document.getElementById('runMap').addEventListener('click',()=>{if(!apply())return;});
  document.getElementById('focusMap').addEventListener('click',()=>document.querySelector('.workspace').classList.toggle('map-focus'));
  document.getElementById('reloadMap').addEventListener('click',()=>{frame.src='../index.html?premium_workspace=1&refresh='+Date.now();document.getElementById('status').textContent='Recargando geovisor…';});
  document.getElementById('logout').addEventListener('click',()=>{sessionStorage.removeItem('gp_premium_lab_token');sessionStorage.removeItem('gp_premium_admin_token');location.href='../index.html';});
  frame.addEventListener('load',()=>{document.getElementById('mapState').textContent='Geovisor listo';document.getElementById('status').textContent='Geovisor cargado. Configura un módulo Premium o trabaja directamente en el mapa.';});
 })();
 </script>
+<script src="lab-engine.js?v=20261221-4"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}</style>
 </body></html>
