@@ -89,9 +89,10 @@
     const host=$("premiumResults");
     if(!host)return;
     const id="premium-export-"+Math.random().toString(36).slice(2,9);
+    const hasSeries=(series?.serie||data?.serie||[]).length>0;
     host.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="'+id+'"><strong>Productos cartográficos y datos</strong>'+
       (kind==="clc"?'<button type="button" class="btn primary" data-export="tiff">GeoTIFF multibanda</button><button type="button" class="btn" data-export="pdf">Informe cartográfico PDF</button><button type="button" class="btn" data-export="csv">Tablas CSV</button>':
-      '<button type="button" class="btn primary" data-export="tiff">Descargar GeoTIFF</button><button type="button" class="btn" data-export="png">Mapa PNG</button><button type="button" class="btn" data-export="pdf">Informe técnico PDF</button><button type="button" class="btn" data-export="csv">Serie CSV</button>')+
+      '<button type="button" class="btn primary" data-export="tiff">Descargar GeoTIFF</button><button type="button" class="btn" data-export="png">Mapa PNG</button><button type="button" class="btn" data-export="pdf">Informe técnico PDF</button>'+(hasSeries?'<button type="button" class="btn" data-export="csv">Serie CSV</button>':""))+
       '<small>Exportaciones generadas desde el resultado del análisis. La disponibilidad depende del módulo ejecutado.</small></div>');
     const bar=$(id);
     bar?.querySelector('[data-export="tiff"]')?.addEventListener("click",async()=>{
