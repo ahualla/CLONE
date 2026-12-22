@@ -67,7 +67,7 @@
 <div class="field"><label for="pStart">Año inicial</label><input id="pStart" type="number" min="1984" max="2026" value="2000"></div>
 <div class="field"><label for="pEnd">Año final</label><input id="pEnd" type="number" min="1984" max="2026" value="2025"></div>
 <div class="field"><label for="pIndex">Índice / variable</label><select id="pIndex"><option>NDVI</option><option>EVI</option><option>SAVI</option><option>GCI</option><option>MSAVI</option><option>ARVI</option><option>NDRE</option><option>NDWI</option><option>MNDWI</option><option>NDMI</option><option>LSWI</option><option>BSI</option><option>BAI</option><option>NDBI</option><option>NBR</option><option>NDSI</option><option>LST</option><option>VV</option><option>VH</option><option>VV_VH_RATIO</option><option>RVI</option></select></div>
-<div class="field"><label for="pCloud">Nubosidad máx. (Landsat / S2, %)</label><input id="pCloud" type="number" min="0" max="100" value="30"></div>
+<div class="field"><label for="pCloud">Nubosidad máx. (Landsat / S2, %)</label><input id="pCloud" type="number" min="0" max="100" step="1" value="30"></div>
 <div class="field full"><label for="pMethod">Método / procesamiento</label><select id="pMethod"><option>Serie anual y tendencia</option><option>Persistencia y frecuencia</option><option>Variación entre extremos</option><option>Clasificación de cambio (5 clases)</option><option>Comparación espectral</option><option>Indicadores ambientales y reporte PDF</option></select></div>
 </div>
 <div class="actions"><button class="btn" id="applyToMap">Aplicar parámetros</button><button class="btn primary" id="runMap">Ejecutar análisis Premium</button></div>
@@ -103,7 +103,23 @@
   reports:{title:'Reportes científicos',desc:'Selecciona variable y periodo de referencia antes de preparar la salida.',method:'Indicadores ambientales y reporte PDF',hint:'El informe se genera con indicadores disponibles, serie temporal y resumen espectral del área seleccionada.'}
  };
  let active='temporal';
- function selectModule(key){active=key;window.GPLab?.setActive(key);document.querySelectorAll('[data-module]').forEach(b=>b.classList.toggle('active',b.dataset.module===key));const m=modules[key];document.getElementById('moduleTitle').textContent=m.title;document.getElementById('moduleDescription').textContent=m.desc;document.getElementById('pMethod').value=m.method;document.getElementById('pMethod').disabled=key!=='temporal';document.getElementById('moduleHint').textContent=m.hint;document.getElementById('status').textContent='Módulo seleccionado: '+m.title;}
+ function selectModule(key){
+   active=key;window.GPLab?.setActive(key);
+   document.querySelectorAll('[data-module]').forEach(b=>b.classList.toggle('active',b.dataset.module===key));
+   const m=modules[key];
+   document.getElementById('moduleTitle').textContent=m.title;
+   document.getElementById('moduleDescription').textContent=m.desc;
+   document.getElementById('pMethod').value=m.method;
+   document.getElementById('pMethod').disabled=key!=='temporal';
+   if(key==='radar'){
+     document.getElementById('pSensor').value='Sentinel 1';
+     document.getElementById('pIndex').value='VV';
+     document.getElementById('pSensor').dispatchEvent(new Event('change',{bubbles:true}));
+     document.getElementById('pIndex').dispatchEvent(new Event('change',{bubbles:true}));
+   }
+   document.getElementById('moduleHint').textContent=m.hint;
+   document.getElementById('status').textContent='Módulo seleccionado: '+m.title;
+ }
  document.querySelectorAll('[data-module]').forEach(b=>b.addEventListener('click',()=>selectModule(b.dataset.module)));
  function getFrameDoc(){try{return frame.contentDocument||frame.contentWindow.document;}catch(e){return null;}}
  function setValue(doc,id,value){const el=doc&&doc.getElementById(id);if(!el)return false;const opt=[...el.options].find(o=>o.value===value||o.text.includes(value));if(opt){el.value=opt.value;el.dispatchEvent(new Event('change',{bubbles:true}));return true;}return false;}
