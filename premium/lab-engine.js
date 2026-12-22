@@ -229,7 +229,9 @@
         ]);
         drawIndicators(indicators,p,summary);
         await downloadReport(p,indicators,summary,series);
-        status("Indicadores calculados y reporte PDF descargado correctamente.");
+        await addSpectralMapLayers(p);
+        addExportBar(p,"index",indicators,series);
+        status("Indicadores calculados. Informe PDF descargado; también puedes exportar el mapa GeoTIFF.");
         return;
       }else{
         throw new Error("Selecciona un módulo Premium disponible.");
