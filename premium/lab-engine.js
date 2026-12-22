@@ -30,7 +30,7 @@
   function params(){
     const sensor=$("pSensor").value, index=$("pIndex").value;
     const start=Number($("pStart").value), end=Number($("pEnd").value);
-    const cloud=Number($("pCloud").value);
+    const cloud=Math.round(Number($("pCloud").value));
     const win=sensorWindows[sensor];
     if(!win) throw new Error("Selecciona un sensor válido.");
     if(!Number.isInteger(start)||!Number.isInteger(end)||start>end) throw new Error("El rango temporal no es válido.");
@@ -39,7 +39,9 @@
     if(!(indexSensors[index]||[]).includes(sensor)) throw new Error(index+" no es compatible con "+sensor+". Selecciona una combinación válida.");
     const frame=$("geovisor");
     const bridge=frame?.contentWindow?.GP_LAB_BRIDGE;
-    const geometry=bridge?.getGeometry?.();
+    const geometry=bridge?.getGeometry?.() ||
+      frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria ||
+      null;
     if(!geometry) throw new Error("Primero delimita y consulta un área en el geovisor integrado. Después vuelve a ejecutar el módulo Premium.");
     return {sensor,index,start,end,cloud,geometry,bridge,method:$("pMethod").value};
   }
@@ -107,14 +109,16 @@
     const payload={
       indice:p.index,"año":p.start,anio_final:p.end,satelite:p.sensor,
       departamento:"Área delimitada en el geovisor",provincia:"—",distrito:"—",
-      geometria:p.geometry,resultados:{},serie_temporal:series?.serie||[],
+      geometria:p.geometry,nubosidad_max:p.cloud,resultados:{},serie_temporal:series?.serie||[],
       indicadores:indicators||{},indices:summary?.indices||{}
     };
-    const response=await fetch(API+"/descargar-pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    status("Preparando el informe PDF con mapas, métricas y serie temporal…");
+    const response=await fetch(API+"/descargar-pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
     if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.detail||"No se pudo generar el PDF.");}
     const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="GEOVISOR_PERU_REPORTE_"+p.index+"_"+p.start+"_"+p.end+".pdf";
-    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
   async function run(module){
     let p;
@@ -152,7 +156,7 @@
   }
   let activeModule="temporal";
   window.GPLab={run,setActive:(key)=>{activeModule=key;}};
-  document.addEventListener("DOMContentLoaded",()=>{
+  const initializeLabEngine=()=>{
     const index=$("pIndex"),sensor=$("pSensor");
     const syncYears=(source="sensor")=>{
       if(source==="index" && !(indexSensors[index.value]||[]).includes(sensor.value)){
@@ -173,5 +177,7 @@
     sensor?.addEventListener("change",()=>syncYears("sensor"));index?.addEventListener("change",()=>syncYears("index"));syncYears();
     const runButton=$("runMap");
     if(runButton) runButton.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();run(activeModule);},true);
-  });
+  };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initializeLabEngine,{once:true});
+  else initializeLabEngine();
 })();
