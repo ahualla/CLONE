@@ -41,11 +41,19 @@
   async function post(path,p,year=p.end){
     const geometry={...p.geometry};
     if(path==="/serie-temporal-zona"||path==="/comparar-indice-zona"||path==="/clc-multitemporal-zona") geometry._anio_final=p.end;
-    const response=await fetch(API+path,{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({indice:p.index,"año":year,satelite:p.sensor,nubosidad_max:p.cloud,geometria:geometry}),
-      cache:"no-store"
-    });
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),180000);
+    let response;
+    try{
+      response=await fetch(API+path,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({indice:p.index,"año":year,satelite:p.sensor,nubosidad_max:p.cloud,geometria:geometry}),
+        cache:"no-store",signal:controller.signal
+      });
+    }catch(error){
+      if(error.name==="AbortError") throw new Error("El análisis superó los 3 minutos. Reduce el área o el periodo e inténtalo de nuevo.");
+      throw new Error("No se pudo conectar con el servicio de análisis. Comprueba la conexión e inténtalo otra vez.");
+    }finally{clearTimeout(timeout);}
     const data=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(data.detail||("Error del servidor ("+response.status+")."));
     if(data.status!=="success") throw new Error(data.detail||"El procesamiento no devolvió un resultado válido.");
@@ -81,15 +89,32 @@
     const host=$("premiumResults");
     if(!host)return;
     const id="premium-export-"+Math.random().toString(36).slice(2,9);
-    host.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="'+id+'"><strong>Productos cartográficos Premium</strong>'+
+    host.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="'+id+'"><strong>Productos cartográficos y datos</strong>'+
       (kind==="clc"?'<button type="button" class="btn primary" data-export="tiff">GeoTIFF multibanda</button><button type="button" class="btn" data-export="pdf">Informe cartográfico PDF</button><button type="button" class="btn" data-export="csv">Tablas CSV</button>':
-      '<button type="button" class="btn primary" data-export="tiff">Descargar mapa GeoTIFF</button><button type="button" class="btn" data-export="pdf">Informe técnico PDF</button>')+
-      '<small>El TIFF conserva los valores raster y la proyección espacial; el PDF incluye mapas, tablas y metodología.</small></div>');
+      '<button type="button" class="btn primary" data-export="tiff">Descargar GeoTIFF</button><button type="button" class="btn" data-export="png">Mapa PNG</button><button type="button" class="btn" data-export="pdf">Informe técnico PDF</button><button type="button" class="btn" data-export="csv">Serie CSV</button>')+
+      '<small>Exportaciones generadas desde el resultado del análisis. La disponibilidad depende del módulo ejecutado.</small></div>');
     const bar=$(id);
     bar?.querySelector('[data-export="tiff"]')?.addEventListener("click",async()=>{
       try{status("Generando GeoTIFF…");await downloadBlob(kind==="clc"?"/clc-descargar-geotiff":"/descargar-geotiff",p,
         kind==="clc"?"GEOVISOR_CLC_"+p.start+"_"+p.end+".tif":"GEOVISOR_"+p.index+"_"+p.end+".tif");
         status("GeoTIFF descargado correctamente.");
+      }catch(e){status(e.message,true);}
+    });
+    bar?.querySelector('[data-export="png"]')?.addEventListener("click",async()=>{
+      try{status("Renderizando mapa PNG…");await downloadBlob("/descargar-png",p,"MAPA_"+p.index+"_"+p.end+".png");status("Mapa PNG descargado.");}
+      catch(e){status(e.message,true);}
+    });
+    bar?.querySelector('[data-export="csv"]')?.addEventListener("click",async()=>{
+      try{
+        if(kind==="clc"){status("Preparando tablas CLC…");await downloadBlob("/clc-descargar-csv",p,"TABLAS_COBERTURA_"+p.start+"_"+p.end+".csv");}
+        else{
+          const rows=series?.serie||data?.serie||[];
+          if(!rows.length) throw new Error("Este módulo no devolvió una serie tabular exportable.");
+          const csv=["anio,media_indice",...rows.map(x=>[x.anio,x.media].join(","))].join("\n");
+          const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+          const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="SERIE_"+p.index+"_"+p.start+"_"+p.end+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+        }
+        status("CSV descargado correctamente.");
       }catch(e){status(e.message,true);}
     });
     bar?.querySelector('[data-export="pdf"]')?.addEventListener("click",async()=>{
@@ -214,13 +239,15 @@
     try{
       if(module==="temporal"){
         const data=await post("/serie-temporal-zona",p,p.start);drawSeries(data,p,p.method);
-        await addSpectralMapLayers(p);addExportBar(p,"index",data,data);
+        addExportBar(p,"index",data,data);
+        try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);status("Serie calculada. Las estadísticas están listas, pero no se pudieron añadir las capas al mapa: "+layerError.message,true);}
       }else if(module==="classification"||module==="transition"){
         if(p.start<1985||p.end>2025||p.start>=p.end) throw new Error("El análisis CLC MapBiomas Colección 4 requiere un intervalo entre 1985 y 2025, con año inicial menor al final.");
         const data=await post("/clc-multitemporal-zona",p,p.start);drawCLC(data,p);
       }else if(module==="spectral"||module==="radar"){
         const data=await post("/resumen-indices-zona",p,p.end);drawIndices(data,p);
-        await addSpectralMapLayers(p);addExportBar(p,"index",data);
+        addExportBar(p,"index",data);
+        try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);status("Estadísticas espectrales calculadas; las capas del mapa no estuvieron disponibles: "+layerError.message,true);}
       }else if(module==="reports"){
         const [indicators,summary,series]=await Promise.all([
           post("/indicadores-ambientales-zona",p,p.end),
@@ -228,10 +255,10 @@
           post("/serie-temporal-zona",p,p.start)
         ]);
         drawIndicators(indicators,p,summary);
-        await downloadReport(p,indicators,summary,series);
-        await addSpectralMapLayers(p);
         addExportBar(p,"index",indicators,series);
-        status("Indicadores calculados. Informe PDF descargado; también puedes exportar el mapa GeoTIFF.");
+        try{await downloadReport(p,indicators,summary,series);status("Indicadores calculados y PDF generado.");}
+        catch(reportError){status("Indicadores calculados, pero el PDF no se pudo generar: "+reportError.message,true);}
+        try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);}
         return;
       }else{
         throw new Error("Selecciona un módulo Premium disponible.");
