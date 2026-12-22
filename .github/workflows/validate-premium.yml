@@ -13,4 +13,4 @@ jobs:
         with:
           node-version: 22
       - name: Check Premium laboratory JavaScript
-        run: node --check premium/lab-engine.js
+        run: node --check premium/lab-engine.js && node --check js/app.js
