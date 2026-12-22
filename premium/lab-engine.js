@@ -41,7 +41,7 @@
     const bridge=frame?.contentWindow?.GP_LAB_BRIDGE;
     const geometry=bridge?.getGeometry?.();
     if(!geometry) throw new Error("Primero delimita y consulta un área en el geovisor integrado. Después vuelve a ejecutar el módulo Premium.");
-    return {sensor,index,start,end,cloud,geometry,bridge};
+    return {sensor,index,start,end,cloud,geometry,bridge,method:$("pMethod").value};
   }
   async function post(path,p,year=p.end){
     const geometry={...p.geometry};
@@ -59,16 +59,27 @@
   function cards(items){
     return '<div class="result-grid">'+items.map(x=>'<article class="result-card"><small>'+escape(x[0])+'</small><strong>'+escape(x[1])+'</strong></article>').join("")+'</div>';
   }
-  function drawSeries(data,p){
+  function drawSeries(data,p,method){
     const rows=data.serie||[];
     if(!rows.length) throw new Error("El servidor no devolvió valores temporales válidos.");
     const min=Math.min(...rows.map(x=>Number(x.media))),max=Math.max(...rows.map(x=>Number(x.media)));
     const span=(max-min)||1;
+    const mean=rows.reduce((s,x)=>s+Number(x.media),0)/rows.length;
+    const xMean=rows.reduce((s,x)=>s+Number(x.anio),0)/rows.length;
+    const denominator=rows.reduce((s,x)=>s+Math.pow(Number(x.anio)-xMean,2),0)||1;
+    const slope=rows.reduce((s,x)=>s+(Number(x.anio)-xMean)*(Number(x.media)-mean),0)/denominator;
+    const delta=Number(rows[rows.length-1].media)-Number(rows[0].media);
+    const above=rows.filter(x=>Number(x.media)>=mean).length;
+    const methodCards=method==="Persistencia y frecuencia"
+      ? [["Años ≥ media",above+" / "+rows.length],["Frecuencia",((above/rows.length)*100).toFixed(1)+" %"],["Media",mean.toFixed(4)],["Rango",min.toFixed(4)+" a "+max.toFixed(4)]]
+      : method==="Pérdidas y ganancias"
+      ? [["Valor inicial",Number(rows[0].media).toFixed(4)],["Valor final",Number(rows[rows.length-1].media).toFixed(4)],["Variación",delta.toFixed(4)],["Dirección",delta>0?"Aumento":delta<0?"Disminución":"Estable"]]
+      : [["Pendiente anual",slope.toFixed(5)],["Media",mean.toFixed(4)],["Valor mínimo",min.toFixed(4)],["Valor máximo",max.toFixed(4)]];
     const bars=rows.map(x=>{
       const height=Math.max(4,((Number(x.media)-min)/span)*100);
       return '<div class="series-col"><div class="series-value">'+escape(Number(x.media).toFixed(4))+'</div><div class="series-bar" style="height:'+height+'%"></div><small>'+escape(x.anio)+'</small></div>';
     }).join("");
-    result('<h3>Serie temporal · '+escape(p.index)+'</h3><p>Composición anual · '+escape(p.sensor)+' · '+rows.length+' observaciones válidas · intervalo de muestreo '+escape(data.intervalo_muestreo)+' año(s).</p>'+cards([["Año inicial",rows[0].anio],["Año final",rows[rows.length-1].anio],["Valor mínimo",min.toFixed(4)],["Valor máximo",max.toFixed(4)]])+'<div class="series-chart">'+bars+'</div><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Año</th><th>Media de '+escape(p.index)+'</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escape(x.anio)+'</td><td>'+escape(Number(x.media).toFixed(5))+'</td></tr>').join("")+'</tbody></table></div>');
+    result('<h3>'+escape(method)+' · '+escape(p.index)+'</h3><p>Composición anual · '+escape(p.sensor)+' · '+rows.length+' observaciones válidas · intervalo de muestreo '+escape(data.intervalo_muestreo)+' año(s).</p>'+cards(methodCards)+'<div class="series-chart">'+bars+'</div><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Año</th><th>Media de '+escape(p.index)+'</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escape(x.anio)+'</td><td>'+escape(Number(x.media).toFixed(5))+'</td></tr>').join("")+'</tbody></table></div>');
   }
   function drawChange(data,p){
     const labels=data.class_labels||[],colors=data.class_colors||[],areas=data.class_area_km2||{},pct=data.class_percentages||{};
@@ -114,7 +125,7 @@
     status("Ejecutando "+module+" con datos de Google Earth Engine…");
     try{
       if(module==="temporal"){
-        const data=await post("/serie-temporal-zona",p,p.start);drawSeries(data,p);
+        const data=await post("/serie-temporal-zona",p,p.start);drawSeries(data,p,p.method);
       }else if(module==="classification"||module==="transition"){
         const data=await post("/comparar-indice-zona",p,p.start);drawChange(data,p);
       }else if(module==="spectral"||module==="radar"){
@@ -143,18 +154,21 @@
   window.GPLab={run,setActive:(key)=>{activeModule=key;}};
   document.addEventListener("DOMContentLoaded",()=>{
     const index=$("pIndex"),sensor=$("pSensor");
-    const syncYears=()=>{
+    const syncYears=(source="sensor")=>{
+      if(source==="index" && !(indexSensors[index.value]||[]).includes(sensor.value)){
+        sensor.value=(indexSensors[index.value]||[])[0]||sensor.value;
+      }
+      if(!(indexSensors[index.value]||[]).includes(sensor.value)){
+        const first=Object.keys(indexSensors).find(k=>indexSensors[k].includes(sensor.value));
+        if(first) index.value=first;
+      }
       const range=sensorWindows[sensor.value]||[1984,2026];
       $("pStart").min=range[0];$("pStart").max=range[1];
       $("pEnd").min=range[0];$("pEnd").max=range[1];
       if(Number($("pStart").value)<range[0]) $("pStart").value=range[0];
       if(Number($("pEnd").value)>range[1]) $("pEnd").value=range[1];
-      if(!(indexSensors[index.value]||[]).includes(sensor.value)){
-        const first=Object.keys(indexSensors).find(k=>indexSensors[k].includes(sensor.value));
-        if(first) index.value=first;
-      }
     };
-    sensor?.addEventListener("change",syncYears);index?.addEventListener("change",syncYears);syncYears();
+    sensor?.addEventListener("change",()=>syncYears("sensor"));index?.addEventListener("change",()=>syncYears("index"));syncYears();
     const runButton=$("runMap");
     if(runButton) runButton.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();run(activeModule);},true);
   });
