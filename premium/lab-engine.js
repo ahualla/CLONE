@@ -82,7 +82,7 @@
     if(!host)return;
     const id="premium-export-"+Math.random().toString(36).slice(2,9);
     host.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="'+id+'"><strong>Productos cartográficos Premium</strong>'+
-      (kind==="clc"?'<button type="button" class="btn primary" data-export="tiff">Descargar GeoTIFF multibanda</button><button type="button" class="btn" data-export="pdf">Informe cartográfico PDF</button>':
+      (kind==="clc"?'<button type="button" class="btn primary" data-export="tiff">GeoTIFF multibanda</button><button type="button" class="btn" data-export="pdf">Informe cartográfico PDF</button><button type="button" class="btn" data-export="csv">Tablas CSV</button>':
       '<button type="button" class="btn primary" data-export="tiff">Descargar mapa GeoTIFF</button><button type="button" class="btn" data-export="pdf">Informe técnico PDF</button>')+
       '<small>El TIFF conserva los valores raster y la proyección espacial; el PDF incluye mapas, tablas y metodología.</small></div>');
     const bar=$(id);
@@ -97,6 +97,12 @@
         if(kind==="clc") await downloadBlob("/clc-descargar-pdf",p,"INFORME_CLC_MAPBIOMAS_"+p.start+"_"+p.end+".pdf");
         else await downloadGeneralPDF(p,data,series);
         status("Informe PDF descargado correctamente.");
+      }catch(e){status(e.message,true);}
+    });
+    bar?.querySelector('[data-export="csv"]')?.addEventListener("click",async()=>{
+      try{status("Calculando tablas completas de clases y transiciones…");
+        await downloadBlob("/clc-descargar-csv",p,"DATOS_CLC_MAPBIOMAS_"+p.start+"_"+p.end+".csv");
+        status("Tablas CSV descargadas correctamente.");
       }catch(e){status(e.message,true);}
     });
   }
