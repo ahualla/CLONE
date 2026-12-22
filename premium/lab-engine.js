@@ -84,15 +84,23 @@
   }
   function drawCLC(data,p){
     if(!data.transitions || !data.classes_end) throw new Error("El servicio CLC no devolvió estadísticas de cobertura.");
-    p.bridge?.showTile?.(data.end_tile_url);
+    const layerTiles={start:data.start_tile_url,end:data.end_tile_url,changes:data.change_count_tile_url};
+    p.bridge?.showTile?.(layerTiles.end);
     const classRows=Object.entries(data.classes_end).sort((a,b)=>b[1].area_km2-a[1].area_km2)
       .map(([code,x])=>'<tr><td><span class="swatch" style="background:'+escape(x.color)+'"></span>'+escape(x.label)+'</td><td>'+escape(x.area_km2.toFixed(3))+' km²</td><td>'+escape((data.classes_start[code]?.area_km2??0).toFixed(3))+' km²</td></tr>').join("");
     const transitionRows=data.transitions.slice(0,20).map(x=>'<tr><td>'+escape(x.from_class)+'</td><td>'+escape(x.to_class)+'</td><td>'+escape(x.area_km2.toFixed(3))+' km²</td><td>'+ (x.changed?'<span class="tag-change">Cambio</span>':'<span class="tag-stable">Estable</span>')+'</td></tr>').join("");
     result('<h3>CLC multitemporal · MapBiomas Perú C4</h3><p>Clasificación anual oficial de cobertura y uso del suelo a 30 m. Intervalo '+escape(data.year_start)+'–'+escape(data.year_end)+' · '+escape(data.years_analyzed)+' mapas anuales · el mapa final se ha enviado al geovisor.</p>'+
       cards([["Área evaluada",data.total_area_km2.toFixed(2)+" km²"],["Área estable",data.stable_area_km2.toFixed(2)+" km²"],["Área con cambios",data.changed_area_km2.toFixed(2)+" km²"],["Estabilidad",data.stable_percent+" %"],["No observado",data.no_observed_km2.toFixed(2)+" km²"]])+
+      '<div class="actions"><button type="button" class="btn clc-layer" data-layer="start">Mapa inicial</button><button type="button" class="btn clc-layer" data-layer="end">Mapa final</button><button type="button" class="btn clc-layer" data-layer="changes">Número de cambios</button></div>'+
       '<h4>Transiciones principales de cobertura</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase inicial</th><th>Clase final</th><th>Área</th><th>Estado</th></tr></thead><tbody>'+transitionRows+'</tbody></table></div>'+
       '<h4>Superficie por clase en el año final</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase</th><th>Final</th><th>Inicial</th></tr></thead><tbody>'+classRows+'</tbody></table></div>'+
       '<p class="result-note">Fuente: '+escape(data.source)+' · '+escape(data.resolution_m)+' m. El conteo de cambios considera cada transición anual consecutiva dentro del intervalo. Los resultados corresponden al producto publicado por MapBiomas, no a una clasificación independiente entrenada por GEOVISOR.</p>');
+    document.querySelectorAll(".clc-layer").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const tile=layerTiles[button.dataset.layer];
+        if(tile) p.bridge?.showTile?.(tile);
+      });
+    });
   }
   function drawIndices(data,p){
     const values=data.indices||{};
