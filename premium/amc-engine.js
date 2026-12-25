@@ -9,7 +9,8 @@
     urban:"Presión / huella urbana · GHSL",
     water:"Superficie de agua · JRC",
     deforestation:"Pérdida de vegetación · MapBiomas C4",
-    slope:"Pendiente del terreno · SRTM"
+    slope:"Pendiente del terreno · SRTM",
+    primary:"Variable del análisis primario · sensor, índice y periodo del geovisor"
   };
   function payload() {
     const frame = $("geovisor");
@@ -41,7 +42,8 @@
       anio_inicio: Number($("pStart")?.value),
       anio_final: Number($("pEnd")?.value),
       nubosidad_max: $("pSensor")?.value === "Sentinel 1" || $("pCloud")?.value === "" ? null : Number($("pCloud")?.value),
-      metodo: $("pMethod")?.value || null
+      metodo: $("pMethod")?.value || null,
+      orientacion_primaria: $("amcPrimaryDirection")?.value || "auto"
     };
     if (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final) {
       throw new Error("Configura primero un análisis primario válido: sensor, variable y periodo.");
@@ -102,10 +104,12 @@
         '<button class="btn" type="button" data-amc-map="'+esc(k)+'">'+esc(labels[k] || k)+'</button>')
     ].join("");
     const base=p.analisis_base||{};
+    const primary=data.criterio_primario||null;
+    const primaryInfo=primary?("Criterio primario: "+primary.sensor+" · "+primary.indice+" · años muestreados "+(primary.anios_muestreados||[]).join(", ")+" · orientación "+primary.orientacion+" · P5 "+Number(primary.percentil_5).toFixed(4)+" · P95 "+Number(primary.percentil_95).toFixed(4)):"Criterio primario no incluido en esta ejecución.";
     $("premiumResults").innerHTML =
       '<h3>Análisis multicriterio · '+esc(p.objetivo.replaceAll("_"," "))+'</h3>'+
       '<p>Combinación lineal ponderada (WLC) · MapBiomas '+esc(p.anio)+' · escala de cálculo '+esc(p.escala)+' m.</p>'+
-      '<div class="result-context"><strong>Vinculado al análisis primario</strong><span>'+esc(base.sensor||"")+' · '+esc(base.indice||"")+' · '+esc(base.anio_inicio||"")+'–'+esc(base.anio_final||"")+' · Nubosidad '+(base.nubosidad_max==null?"No aplica":esc(base.nubosidad_max+" %"))+'</span><small>Geometría compartida con el geovisor principal.</small></div>'+
+      '<div class="result-context"><strong>Vinculado al análisis primario</strong><span>'+esc(base.sensor||"")+' · '+esc(base.indice||"")+' · '+esc(base.anio_inicio||"")+'–'+esc(base.anio_final||"")+' · Nubosidad '+(base.nubosidad_max==null?"No aplica":esc(base.nubosidad_max+" %"))+'</span><small>Geometría compartida con el geovisor principal.</small><small>'+esc(primaryInfo)+'</small></div>'+
       '<div class="result-grid">'+
       '<article class="result-card"><small>Índice medio</small><strong>'+(stats.media == null ? "N/D" : Number(stats.media).toFixed(4))+'</strong></article>'+
       '<article class="result-card"><small>Desviación estándar</small><strong>'+(stats.desviacion == null ? "N/D" : Number(stats.desviacion).toFixed(4))+'</strong></article>'+
@@ -157,6 +161,7 @@
         distribucion_clases:data.areas_por_clase||[],
         fuentes:data.fuentes||{},
         calidad_datos:data.calidad_datos||{},
+        criterio_primario:data.criterio_primario||null,
         limitaciones:data.nota||""
       };
       const blob=new Blob([JSON.stringify(manifest,null,2)],{type:"application/json;charset=utf-8"});
@@ -203,10 +208,10 @@
   }
 
   const objectivePresets = {
-    conservacion:{clc:30,protected:25,urban:10,water:10,deforestation:15,slope:10},
-    restauracion:{clc:25,protected:10,urban:10,water:15,deforestation:25,slope:15},
-    expansion_urbana:{clc:25,protected:15,urban:25,water:15,deforestation:5,slope:15},
-    riesgo_deforestacion:{clc:25,protected:10,urban:20,water:5,deforestation:30,slope:15}
+    conservacion:{clc:25,protected:15,urban:10,water:10,deforestation:15,slope:10,primary:15},
+    restauracion:{clc:20,protected:10,urban:10,water:10,deforestation:20,slope:15,primary:15},
+    expansion_urbana:{clc:20,protected:15,urban:20,water:10,deforestation:5,slope:15,primary:15},
+    riesgo_deforestacion:{clc:20,protected:10,urban:15,water:5,deforestation:25,slope:10,primary:15}
   };
   const objectiveHelp = {
     conservacion:"Favorece cobertura natural, protección legal y permanencia de ecosistemas. La aptitud alta representa prioridad relativa de conservación.",
