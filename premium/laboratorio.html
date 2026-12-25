@@ -277,6 +277,7 @@ body{display:flex;flex-direction:column;min-height:0}
  ['pSensor','pIndex','pStart','pEnd','pCloud','pMethod'].forEach(id=>{
    const el=document.getElementById(id);if(el){el.addEventListener('change',updateAMCContext);el.addEventListener('input',updateAMCContext);}
  });
+ window.addEventListener('gp:primary-params-changed',updateAMCContext);
  frame.addEventListener('load',()=>{if(active==='amc')updateAMCContext();});
  document.getElementById('applyToMap').addEventListener('click',()=>{apply();if(active==='amc')updateAMCContext();});
  // El motor Premium controla el clic en fase capture y valida el AOI antes de ejecutar.
