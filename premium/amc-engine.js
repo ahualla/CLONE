@@ -5,10 +5,10 @@
   const esc = (v) => String(v ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const labels = {
     clc:"Cobertura y uso del suelo · MapBiomas C4",
-    protected:"Áreas naturales protegidas · WDPA",
+    protected:"Áreas naturales protegidas · SERNANP",
     urban:"Presión / huella urbana · GHSL",
     water:"Superficie de agua · JRC",
-    deforestation:"Pérdida de bosque · Hansen",
+    deforestation:"Pérdida de vegetación · MapBiomas C4",
     slope:"Pendiente del terreno · SRTM"
   };
   function payload() {
