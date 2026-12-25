@@ -185,6 +185,19 @@
     const xMean=rows.reduce((s,x)=>s+Number(x.anio),0)/rows.length;
     const denominator=rows.reduce((s,x)=>s+Math.pow(Number(x.anio)-xMean,2),0)||1;
     const slope=rows.reduce((s,x)=>s+(Number(x.anio)-xMean)*(Number(x.media)-mean),0)/denominator;
+    // Sen slope y Kendall tau complementan OLS con estimadores no paramétricos.
+    const pairSlopes=[],nPairs=rows.length*(rows.length-1)/2;
+    let kendallS=0;
+    for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+      const dx=Number(rows[j].anio)-Number(rows[i].anio),dy=Number(rows[j].media)-Number(rows[i].media);
+      if(dx>0)pairSlopes.push(dy/dx);
+      if(dy>0)kendallS++;else if(dy<0)kendallS--;
+    }
+    pairSlopes.sort((a,b)=>a-b);
+    const mid=Math.floor(pairSlopes.length/2);
+    const senSlope=pairSlopes.length?(pairSlopes.length%2?pairSlopes[mid]:(pairSlopes[mid-1]+pairSlopes[mid])/2):null;
+    const kendallTau=nPairs?kendallS/nPairs:null;
+    const trendLabel=kendallTau===null?"No estimable":kendallTau>0.1?"Tendencia monotónica creciente":kendallTau< -0.1?"Tendencia monotónica decreciente":"Tendencia monotónica débil o no definida";
     const delta=Number(rows[rows.length-1].media)-Number(rows[0].media);
     const above=rows.filter(x=>Number(x.media)>=mean).length;
     const variance=rows.reduce((sum,x)=>sum+Math.pow(Number(x.media)-mean,2),0)/rows.length;
@@ -194,7 +207,10 @@
     const sse=rows.reduce((sum,x)=>sum+Math.pow(Number(x.media)-(intercept+slope*Number(x.anio)),2),0);
     const r2=sst>1e-12?Math.max(0,Math.min(1,1-sse/sst)):null;
     const methodCards=[
-      ["Pendiente anual",slope.toFixed(5)],
+      ["Pendiente OLS anual",slope.toFixed(5)],
+      ["Pendiente robusta Sen",senSlope===null?"N/D":senSlope.toFixed(5)],
+      ["Kendall τ",kendallTau===null?"N/D":kendallTau.toFixed(3)],
+      ["Dirección de tendencia",trendLabel],
       ["R² ajuste lineal",r2===null?"N/D":r2.toFixed(3)],
       ["Media",mean.toFixed(4)],
       ["Desv. estándar",std.toFixed(4)],
@@ -207,7 +223,7 @@
     const points=rows.map((x,i)=>({x:pad+(rows.length===1?0:i/(rows.length-1))*(chartW-2*pad),y:chartH-pad-((Number(x.media)-min)/span)*(chartH-2*pad)}));
     const linePath=points.map((pt,i)=>(i?"L":"M")+pt.x.toFixed(1)+" "+pt.y.toFixed(1)).join(" ");
     const trendPath=rows.length>1?"M"+pad+" "+(chartH-pad-(((intercept+slope*Number(rows[0].anio))-min)/span)*(chartH-2*pad)).toFixed(1)+" L"+(chartW-pad)+" "+(chartH-pad-(((intercept+slope*Number(rows[rows.length-1].anio))-min)/span)*(chartH-2*pad)).toFixed(1):"";
-    const lineChart='<div class="result-note"><strong>Serie observada y tendencia lineal</strong><svg viewBox="0 0 '+chartW+' '+chartH+'" role="img" aria-label="Gráfico de serie temporal y tendencia" style="width:100%;height:auto;display:block"><path d="M'+pad+' '+pad+' V'+(chartH-pad)+' H'+(chartW-pad)+'" fill="none" stroke="#60738f" stroke-width="1"/><path d="'+linePath+'" fill="none" stroke="#22b8cf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="'+trendPath+'" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7 5"/>'+points.map(pt=>'<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="3.5" fill="#a78bfa"/>').join("")+'</svg><small>R² describe el ajuste lineal de la serie; no demuestra causalidad.</small></div>';
+    const lineChart='<div class="result-note"><strong>Serie observada y tendencia lineal</strong><svg viewBox="0 0 '+chartW+' '+chartH+'" role="img" aria-label="Gráfico de serie temporal y tendencia" style="width:100%;height:auto;display:block"><path d="M'+pad+' '+pad+' V'+(chartH-pad)+' H'+(chartW-pad)+'" fill="none" stroke="#60738f" stroke-width="1"/><path d="'+linePath+'" fill="none" stroke="#22b8cf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="'+trendPath+'" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7 5"/>'+points.map(pt=>'<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="3.5" fill="#a78bfa"/>').join("")+'</svg><small>OLS resume la tendencia lineal; Sen reduce la sensibilidad a valores extremos y Kendall τ expresa concordancia temporal. No se calcula significancia estadística ni causalidad con esta salida.</small></div>';
     const bars=rows.map(x=>{
       const height=Math.max(4,((Number(x.media)-min)/span)*100);
       return '<div class="series-col"><div class="series-value">'+escape(Number(x.media).toFixed(4))+'</div><div class="series-bar" style="height:'+height+'%"></div><small>'+escape(x.anio)+'</small></div>';
