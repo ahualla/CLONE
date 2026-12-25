@@ -9,15 +9,23 @@
   const result = (html) => { const el=$("premiumResults"); if(el) el.innerHTML=html; };
   const escape = (v) => String(v ?? "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const sensorWindows = {
-    "Landsat":[1985,2026],"Sentinel":[2015,2026],"Sentinel 1":[2014,2026]
+    "Landsat":[1985,2026],
+    "Landsat 5":[1985,2011],
+    "Landsat 7":[1999,2024],
+    "Landsat 8":[2013,2026],
+    "Landsat 9":[2021,2026],
+    "Sentinel":[2015,2026],
+    "Sentinel 1":[2014,2026]
   };
+  const landsatSensors=["Landsat","Landsat 5","Landsat 7","Landsat 8","Landsat 9"];
+  const opticalSensors=[...landsatSensors,"Sentinel"];
   const indexSensors = {
-    NDVI:["Landsat","Sentinel"], EVI:["Landsat","Sentinel"], SAVI:["Landsat","Sentinel"],
-    GCI:["Landsat","Sentinel"], MSAVI:["Landsat","Sentinel"], ARVI:["Landsat","Sentinel"],
-    NDRE:["Sentinel"], NDWI:["Landsat","Sentinel"], MNDWI:["Landsat","Sentinel"],
-    NDMI:["Landsat","Sentinel"], LSWI:["Landsat","Sentinel"], NDSI:["Landsat","Sentinel"],
-    BSI:["Landsat","Sentinel"], BAI:["Landsat","Sentinel"], NBR:["Landsat","Sentinel"],
-    NDBI:["Landsat","Sentinel"], LST:["Landsat"],
+    NDVI:opticalSensors, EVI:opticalSensors, SAVI:opticalSensors,
+    GCI:opticalSensors, MSAVI:opticalSensors, ARVI:opticalSensors,
+    NDRE:["Sentinel"], NDWI:opticalSensors, MNDWI:opticalSensors,
+    NDMI:opticalSensors, LSWI:opticalSensors, NDSI:opticalSensors,
+    BSI:opticalSensors, BAI:opticalSensors, NBR:opticalSensors,
+    NDBI:opticalSensors, LST:landsatSensors,
     VV:["Sentinel 1"], VH:["Sentinel 1"], VV_VH_RATIO:["Sentinel 1"], RVI:["Sentinel 1"]
   };
   function params(){
