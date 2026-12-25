@@ -202,6 +202,22 @@ body{display:flex;flex-direction:column;min-height:0}
   amc:{title:'Análisis multicriterio espacial',desc:'Combina criterios ambientales y territoriales mediante ponderación configurable.',method:'Análisis multicriterio ponderado',hint:'Selecciona capas y pesos en el panel AMC. El resultado incluye índice compuesto, cinco clases de prioridad, mapas por criterio, estadísticas y GeoTIFF multibanda.'}
  };
  let active='temporal';
+ function updateAMCContext(){
+   const val=id=>document.getElementById(id)?.value||'—';
+   const frame=document.getElementById('geovisor');
+   let hasArea=false;
+   try{hasArea=!!(frame?.contentWindow?.GP_LAB_BRIDGE?.getGeometry?.()||frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria);}catch(e){}
+   const sensorNames={'Landsat':'Landsat','Sentinel':'Sentinel-2','Sentinel 1':'Sentinel-1'};
+   const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+   put('amcBaseSensor',sensorNames[val('pSensor')]||val('pSensor'));
+   put('amcBaseIndex',val('pIndex'));
+   put('amcBasePeriod',val('pStart')+'–'+val('pEnd'));
+   put('amcBaseCloud',val('pSensor')==='Sentinel 1'?'No aplica · radar':val('pCloud')+' %');
+   put('amcBaseMethod',val('pMethod'));
+   put('amcBaseArea',hasArea?'Área delimitada y consultada en el geovisor':'Delimita y consulta un área en el mapa');
+   const state=document.getElementById('amcContextState');
+   if(state){state.textContent=hasArea?'ÁREA VINCULADA':'PENDIENTE DE ÁREA';state.style.color=hasArea?'#86e0b5':'#f4c77b';}
+ }
  function selectModule(key){
    active=key;window.GPLab?.setActive(key);
    document.querySelectorAll('[data-module]').forEach(b=>b.classList.toggle('active',b.dataset.module===key));
@@ -234,6 +250,7 @@ body{display:flex;flex-direction:column;min-height:0}
    }
    document.getElementById('moduleHint').textContent=m.hint;
    document.getElementById('status').textContent='Módulo seleccionado: '+m.title;
+   if(key==='amc')updateAMCContext();
  }
  document.querySelectorAll('[data-module]').forEach(b=>b.addEventListener('click',()=>selectModule(b.dataset.module)));
  function getFrameDoc(){try{return frame.contentDocument||frame.contentWindow.document;}catch(e){return null;}}
@@ -257,7 +274,11 @@ body{display:flex;flex-direction:column;min-height:0}
   document.getElementById('status').textContent='Geovisor actualizado al año final ('+mapYear+'). El análisis Premium conserva el intervalo completo '+start+'–'+end+'.';
   return [a,b,c,d,e].every(Boolean);
  }
- document.getElementById('applyToMap').addEventListener('click',apply);
+ ['pSensor','pIndex','pStart','pEnd','pCloud','pMethod'].forEach(id=>{
+   const el=document.getElementById(id);if(el){el.addEventListener('change',updateAMCContext);el.addEventListener('input',updateAMCContext);}
+ });
+ frame.addEventListener('load',()=>{if(active==='amc')updateAMCContext();});
+ document.getElementById('applyToMap').addEventListener('click',()=>{apply();if(active==='amc')updateAMCContext();});
  // El motor Premium controla el clic en fase capture y valida el AOI antes de ejecutar.
  document.getElementById('focusMap').addEventListener('click',()=>{document.querySelector('.workspace').classList.add('map-focus');document.getElementById('mapState').textContent='Vista de mapa ampliada';});
   document.getElementById('restorePanel').addEventListener('click',()=>{document.querySelector('.workspace').classList.remove('map-focus');document.getElementById('mapState').textContent='Mapa integrado';});
