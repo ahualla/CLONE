@@ -96,7 +96,8 @@ body{display:flex;flex-direction:column;min-height:0}
 <label class="amc-layer"><input type="checkbox" data-amc-layer value="slope" checked> Pendiente SRTM <input class="amc-weight" id="amc-w-slope" type="number" min="0" max="100" value="10"></label>
 </div>
 <p class="amc-help">Los pesos se normalizan automáticamente entre los criterios activos. Selecciona al menos dos. Las capas tienen resoluciones y fechas de referencia diferentes; revisa la ficha de fuentes antes de interpretar el resultado.</p>
-</section>\n<section class="results-panel"><h2>Resultados, mapas y productos descargables</h2><div id="premiumResults" aria-live="polite"><div class="result-empty">Selecciona un área en el geovisor, configura el módulo y ejecuta el análisis para visualizar resultados reales.</div></div></section>
+</section>
+<section class="results-panel"><h2>Resultados, mapas y productos descargables</h2><div id="premiumResults" aria-live="polite"><div class="result-empty">Selecciona un área en el geovisor, configura el módulo y ejecuta el análisis para visualizar resultados reales.</div></div></section>
 <div class="actions"><button class="btn" id="focusMap">Maximizar mapa</button><button class="btn" id="reloadMap">Recargar geovisor</button></div>
 <div class="hint">El geovisor original se carga dentro de este laboratorio. Sus capas, buscador, selectores, análisis disponibles, métricas y exportaciones se mantienen en su propia interfaz.</div>
 </aside>
@@ -122,13 +123,16 @@ body{display:flex;flex-direction:column;min-height:0}
   spectral:{title:'Laboratorio espectral',desc:'Configura el sensor y la variable espectral para consultar el mapa y los resultados disponibles.',method:'Comparación espectral',hint:'Calcula índices compatibles, genera mapas inicial/final y diferencia, exporta el raster GeoTIFF y prepara un informe PDF con mapas y estadísticas.'},
   radar:{title:'Integración radar y óptico',desc:'Selecciona Sentinel-1 para radar o Landsat/Sentinel-2 para óptico.',method:'Comparación espectral',hint:'Sentinel-1 entrega retrodispersión SAR VV/VH; no se confunde con índices ópticos. Visualiza mapas, descarga GeoTIFF y genera el informe técnico.'},
   transition:{title:'Transiciones de cobertura · CLC',desc:'Calcula la matriz de transición de clases entre los años seleccionados usando MapBiomas Perú Colección 4.',method:'Matriz de transición CLC',hint:'Obtiene superficies por clase inicial/final, variación en km², transiciones, diversidad de clases y estabilidad. Exporta mapas GeoTIFF, informe PDF y tablas CSV.'},
-  reports:{title:'Reportes científicos',desc:'Selecciona variable y periodo de referencia antes de preparar la salida.',method:'Indicadores ambientales y reporte PDF',hint:'El informe se genera con indicadores disponibles, serie temporal y resumen espectral del área seleccionada.'},\n  amc:{title:'Análisis multicriterio espacial',desc:'Combina criterios ambientales y territoriales mediante ponderación configurable.',method:'Análisis multicriterio ponderado',hint:'Selecciona capas y pesos en el panel AMC. El resultado incluye índice compuesto, cinco clases de prioridad, mapas por criterio, estadísticas y GeoTIFF multibanda.'}
+  reports:{title:'Reportes científicos',desc:'Selecciona variable y periodo de referencia antes de preparar la salida.',method:'Indicadores ambientales y reporte PDF',hint:'El informe se genera con indicadores disponibles, serie temporal y resumen espectral del área seleccionada.'},
+  amc:{title:'Análisis multicriterio espacial',desc:'Combina criterios ambientales y territoriales mediante ponderación configurable.',method:'Análisis multicriterio ponderado',hint:'Selecciona capas y pesos en el panel AMC. El resultado incluye índice compuesto, cinco clases de prioridad, mapas por criterio, estadísticas y GeoTIFF multibanda.'}
  };
  let active='temporal';
  function selectModule(key){
    active=key;window.GPLab?.setActive(key);
    document.querySelectorAll('[data-module]').forEach(b=>b.classList.toggle('active',b.dataset.module===key));
    const m=modules[key];
+   document.getElementById('standardPanel').hidden=key==='amc';
+   document.getElementById('amcPanel').hidden=key!=='amc';
    document.getElementById('moduleTitle').textContent=m.title;
    document.getElementById('moduleDescription').textContent=m.desc;
    document.getElementById('pMethod').value=m.method;
