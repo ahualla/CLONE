@@ -95,8 +95,12 @@
     const sources = Object.entries(data.fuentes || {}).map(([k,v]) =>
       '<li><strong>'+esc(labels[k] || k)+':</strong> '+esc(v)+'</li>').join("");
     const quality = data.calidad_datos || {};
-    const coverageRows = Object.entries(quality.pixeles_validos_por_criterio || {}).map(([key,value]) =>
-      '<tr><td>'+esc(labels[key] || key)+'</td><td>'+Number(value).toLocaleString("es-PE")+'</td></tr>').join("");
+    const coverageRows = Object.entries(quality.pixeles_validos_por_criterio || {}).map(([key,value]) => {
+      const pct = quality.cobertura_por_criterio_pct?.[key];
+      return '<tr><td>'+esc(labels[key] || key)+'</td><td>'+Number(value).toLocaleString("es-PE")+'</td><td>'+(pct==null?"N/D":Number(pct).toFixed(1)+" %")+'</td></tr>';
+    }).join("");
+    const diagnostics = Object.entries(quality.diagnostico_criterios || {}).map(([key,item]) =>
+      '<tr><td>'+esc(labels[key] || key)+'</td><td>'+(item.media==null?"N/D":Number(item.media).toFixed(4))+'</td><td>'+(item.desviacion==null?"N/D":Number(item.desviacion).toFixed(4))+'</td><td>'+(item.peso_normalizado==null?"N/D":(Number(item.peso_normalizado)*100).toFixed(1)+" %")+'</td><td>'+(item.contribucion_media_ponderada==null?"N/D":Number(item.contribucion_media_ponderada).toFixed(4))+'</td></tr>').join("");
     const tileButtons = [
       '<button class="btn primary" type="button" data-amc-map="score">Índice multicriterio</button>',
       '<button class="btn" type="button" data-amc-map="classes">Clases de prioridad (1–5)</button>',
@@ -121,8 +125,10 @@
       '<h4>Pesos normalizados</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Peso</th></tr></thead><tbody>'+weights+'</tbody></table></div>'+
       '<h4>Fuentes y resolución</h4><ul>'+sources+'</ul>'+
       '<h4>Control de calidad y cobertura de datos</h4>'+
-      '<div class="result-grid"><article class="result-card"><small>Píxeles válidos del índice compuesto</small><strong>'+Number(quality.pixeles_validos_indice||0).toLocaleString("es-PE")+'</strong></article><article class="result-card"><small>Criterios incluidos</small><strong>'+Object.keys(quality.pixeles_validos_por_criterio||{}).length+'</strong></article></div>'+
-      '<div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Píxeles con datos</th></tr></thead><tbody>'+coverageRows+'</tbody></table></div>'+
+      '<div class="result-grid"><article class="result-card"><small>Píxeles válidos del índice compuesto</small><strong>'+Number(quality.pixeles_validos_indice||0).toLocaleString("es-PE")+'</strong></article><article class="result-card"><small>Cobertura válida del AOI</small><strong>'+(quality.cobertura_valida_indice_pct==null?"N/D":Number(quality.cobertura_valida_indice_pct).toFixed(1)+" %")+'</strong></article><article class="result-card"><small>Criterios incluidos</small><strong>'+Object.keys(quality.pixeles_validos_por_criterio||{}).length+'</strong></article></div>'+
+      '<div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Píxeles con datos</th><th>Cobertura AOI</th></tr></thead><tbody>'+coverageRows+'</tbody></table></div>'+
+      '<h4>Diagnóstico estadístico y contribución de criterios</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Media</th><th>Desv.</th><th>Peso</th><th>Contribución media</th></tr></thead><tbody>'+diagnostics+'</tbody></table></div>'+
+      '<p class="result-note">La contribución media ponderada es descriptiva y no representa causalidad ni sensibilidad del modelo. La cobertura indica disponibilidad de píxeles, no precisión temática.</p>'+
       '<p class="result-note">'+esc(quality.regla_nodata||"Los píxeles sin datos se mantienen enmascarados.")+'</p>'+
       '<p class="result-note">'+esc(data.nota)+'</p>'+
       '<div class="premium-export-bar"><strong>Productos del análisis multicriterio</strong><button type="button" class="btn primary" id="amcDownloadTiff">Descargar GeoTIFF multibanda</button><button type="button" class="btn" id="amcDownloadPdf">Informe técnico PDF</button><button type="button" class="btn" id="amcDownloadJSON">Ficha reproducible JSON</button><small>Incluye índice multicriterio, clases, bandas de criterios, ponderaciones y control de cobertura. La escala de cálculo no mejora la resolución nativa de los insumos.</small></div>';
@@ -161,6 +167,7 @@
         distribucion_clases:data.areas_por_clase||[],
         fuentes:data.fuentes||{},
         calidad_datos:data.calidad_datos||{},
+        diagnostico_criterios:data.calidad_datos?.diagnostico_criterios||{},
         criterio_primario:data.criterio_primario||null,
         limitaciones:data.nota||""
       };
