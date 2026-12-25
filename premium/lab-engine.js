@@ -36,7 +36,11 @@
       frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria ||
       null;
     if(!geometry) throw new Error("Primero delimita y consulta un área en el geovisor integrado. Después vuelve a ejecutar el módulo Premium.");
-    return {sensor,index,start,end,cloud,geometry,bridge,method:$("pMethod").value};
+    const ndsiThreshold = Number($("pNDSIThreshold")?.value ?? 0.60);
+    if(index==="NDSI" && (!Number.isFinite(ndsiThreshold)||ndsiThreshold < -1 || ndsiThreshold > 1)) {
+      throw new Error("El umbral NDSI debe estar entre -1 y 1.");
+    }
+    return {sensor,index,start,end,cloud,geometry,bridge,method:$("pMethod").value,ndsiThreshold};
   }
   async function post(path,p,year=p.end){
     const geometry={...p.geometry};
@@ -147,6 +151,31 @@
       const tile=layers[button.dataset.mapLayer];if(tile)p.bridge?.showTile?.(tile);
     }));
   }
+  async function addNDSISnowLayer(p){
+    if(p.index!=="NDSI") return;
+    const threshold=Number.isFinite(p.ndsiThreshold)?p.ndsiThreshold:0.60;
+    const response=await fetch(API+"/clasificar-nieve-ndsi?umbral="+encodeURIComponent(threshold),{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({indice:"NDSI","año":p.end,satelite:p.sensor,nubosidad_max:p.cloud,geometria:p.geometry}),
+      cache:"no-store"
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||data.status!=="success") throw new Error(data.detail||"No se pudo clasificar la nieve mediante NDSI.");
+    p.bridge?.showTile?.(data.tile_url);
+    const host=$("premiumResults");
+    host?.insertAdjacentHTML("beforeend",
+      '<div class="result-note"><strong>Clasificación de nieve · NDSI</strong>'+
+      '<div class="result-grid">'+
+      '<article class="result-card"><small>Umbral aplicado</small><strong>≥ '+escape(Number(data.umbral).toFixed(2))+'</strong></article>'+
+      '<article class="result-card"><small>Superficie clasificada</small><strong>'+escape(Number(data.area_nieve_km2).toFixed(3))+' km²</strong></article>'+
+      '<article class="result-card"><small>Porcentaje del área</small><strong>'+escape(data.porcentaje_area==null?"N/D":Number(data.porcentaje_area).toFixed(2)+" %")+'</strong></article>'+
+      '<article class="result-card"><small>Píxeles clasificados</small><strong>'+escape(data.pixeles_nieve)+'</strong></article></div>'+
+      '<p>Regla: NDSI ≥ '+escape(Number(data.umbral).toFixed(2))+
+      '. Sensor: '+escape(data.sensor)+' · Año: '+escape(data.anio)+
+      ' · Escala efectiva: '+escape(data.escala_m)+' m. La clasificación es espectral y requiere validación visual/terreno.</p>'+
+      '<button type="button" class="btn primary" id="showNDSISnow">Mostrar capa de nieve</button></div>');
+    $("showNDSISnow")?.addEventListener("click",()=>p.bridge?.showTile?.(data.tile_url));
+  }
   function drawSeries(data,p,method){
     const rows=data.serie||[];
     if(!rows.length) throw new Error("El servidor no devolvió valores temporales válidos.");
@@ -228,18 +257,34 @@
     ];
     result('<h3>Indicadores ambientales · '+escape(data.year)+'</h3><p>Indicadores derivados de ERA5-Land, CHIRPS, MODIS y serie temporal del índice. Los valores N/D se conservan como ausentes; no se sustituyen por cero.</p>'+cards(items.map(x=>[x[0],x[1]===null||x[1]===undefined?"N/D":x[1]]))+'<p class="result-note">'+escape(data.temperature_source||"")+' · Muestras temporales: '+escape(data.temporal_samples)+'</p><h4>Índices complementarios</h4><div class="index-grid">'+Object.entries(summary.indices||{}).filter(([,v])=>v!==null).map(([k,v])=>'<article class="index-card"><small>'+escape(k)+'</small><strong>'+escape(v)+'</strong></article>').join("")+'</div><p class="result-note">Interpretación: estabilidad, resiliencia y estrés son proxies exploratorios con las definiciones técnicas del servicio; NPP es productividad primaria neta, no stock de carbono.</p>');
   }
+  function downloadReportDataCSV(p,indicators,summary,series){
+    const rows=[["seccion","variable","valor","unidad_o_nota"]];
+    const add=(section,obj)=>Object.entries(obj||{}).forEach(([key,value])=>{
+      if(value!==null&&value!==undefined&&typeof value!=="object")rows.push([section,key,value,""]);
+    });
+    add("indicadores_ambientales",indicators);
+    add("indices_espectrales",summary?.indices);
+    (series?.serie||[]).forEach(item=>rows.push(["serie_temporal",item.anio,item.media,p.index]));
+    (series?.anos_omitidos||[]).forEach(item=>rows.push(["anios_sin_dato",item.anio,item.motivo,"NoData"]));
+    const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="GEOVISOR_PERU_DATOS_"+p.index+"_"+p.start+"_"+p.end+".csv";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
   async function downloadReport(p,indicators,summary,series){
     const payload={
       indice:p.index,"año":p.start,anio_final:p.end,satelite:p.sensor,
-      departamento:"Área delimitada en el geovisor",provincia:"—",distrito:"—",
-      geometria:p.geometry,nubosidad_max:p.cloud,resultados:{},serie_temporal:series?.serie||[],
+      departamento:"Área delimitada en el geovisor",provincia:"No especificada",distrito:"No especificado",
+      geometria:p.geometry,nubosidad_max:p.cloud,
+      resultados:{final:{},indices:summary?.indices||{}},serie_temporal:series?.serie||[],
       indicadores:indicators||{},indices:summary?.indices||{}
     };
-    status("Preparando el informe PDF con mapas, métricas y serie temporal…");
+    status("Preparando informe científico con indicadores, índices, serie y mapas…");
     const response=await fetch(API+"/descargar-pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
     if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.detail||"No se pudo generar el PDF.");}
     const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download="GEOVISOR_PERU_REPORTE_"+p.index+"_"+p.start+"_"+p.end+".pdf";
+    a.href=url;a.download="GEOVISOR_PERU_REPORTE_CIENTIFICO_"+p.index+"_"+p.start+"_"+p.end+".pdf";
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
@@ -267,6 +312,10 @@
         const data=await post("/resumen-indices-zona",p,p.end);drawIndices(data,p);
         addExportBar(p,"index",data);
         try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);status("Estadísticas espectrales calculadas; las capas del mapa no estuvieron disponibles: "+layerError.message,true);}
+        if(p.index==="NDSI"){
+          try{await addNDSISnowLayer(p);}
+          catch(snowError){console.error("Clasificación NDSI:",snowError);status("El índice se calculó, pero la capa de nieve no pudo generarse: "+snowError.message,true);}
+        }
       }else if(module==="reports"){
         const [indicators,summary,series]=await Promise.all([
           post("/indicadores-ambientales-zona",p,p.end),
@@ -275,6 +324,9 @@
         ]);
         drawIndicators(indicators,p,summary);
         addExportBar(p,"index",indicators,series);
+        const reportHost=$("premiumResults");
+        reportHost?.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="scientific-report-data"><strong>Paquete de datos del informe</strong><button type="button" class="btn" id="downloadReportCSV">Descargar tabla consolidada CSV</button><small>Incluye indicadores ambientales, índices espectrales, serie anual y años sin observación. Los valores ausentes permanecen como NoData.</small></div><div class="result-note"><strong>Control de calidad y trazabilidad</strong><p>El reporte identifica sensor, intervalo, filtro de nubosidad, fuentes de indicadores y muestras temporales disponibles. No se sustituyen observaciones faltantes por cero.</p><p>Años con datos: '+escape((series.serie||[]).length)+' · Años omitidos: '+escape((series.anos_omitidos||[]).length)+' · Intervalo de muestreo: '+escape(series.intervalo_muestreo||"N/D")+' año(s).</p></div>');
+        $("downloadReportCSV")?.addEventListener("click",()=>downloadReportDataCSV(p,indicators,summary,series));
         try{await downloadReport(p,indicators,summary,series);status("Indicadores calculados y PDF generado.");}
         catch(reportError){status("Indicadores calculados, pero el PDF no se pudo generar: "+reportError.message,true);}
         try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);}
@@ -320,6 +372,10 @@
       window.dispatchEvent(new Event("gp:primary-params-changed"));
     };
     sensor?.addEventListener("change",()=>syncYears("sensor"));index?.addEventListener("change",()=>syncYears("index"));syncYears();
+    const thresholdWrap=$("pNDSIThresholdWrap");
+    const syncNDSIThreshold=()=>{if(thresholdWrap)thresholdWrap.hidden=index.value!=="NDSI";};
+    index?.addEventListener("change",syncNDSIThreshold);
+    syncNDSIThreshold();
     const runButton=$("runMap");
     if(runButton) runButton.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();run(activeModule);},true);
   };
