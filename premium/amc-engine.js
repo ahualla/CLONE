@@ -62,7 +62,7 @@
       '<h4>Pesos normalizados</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Peso</th></tr></thead><tbody>'+weights+'</tbody></table></div>'+
       '<h4>Fuentes y resolución</h4><ul>'+sources+'</ul>'+
       '<p class="result-note">'+esc(data.nota)+'</p>'+
-      '<div class="premium-export-bar"><strong>Productos del análisis multicriterio</strong><button type="button" class="btn primary" id="amcDownloadTiff">Descargar GeoTIFF multibanda</button><small>Incluye índice multicriterio, clase de prioridad y bandas de criterios seleccionados. La descarga está sujeta a los límites de área y tamaño de Google Earth Engine.</small></div>';
+      '<div class="premium-export-bar"><strong>Productos del análisis multicriterio</strong><button type="button" class="btn primary" id="amcDownloadTiff">Descargar GeoTIFF multibanda</button><button type="button" class="btn" id="amcDownloadPdf">Informe técnico PDF</button><small>Incluye índice multicriterio, clase de prioridad y bandas de criterios seleccionados. La descarga está sujeta a los límites de área y tamaño de Google Earth Engine.</small></div>';
     const bridge = $("geovisor")?.contentWindow?.GP_LAB_BRIDGE;
     const tiles = {score:data.indice_tile_url, classes:data.clases_tile_url, ...(data.criterios_tile_urls || {})};
     $("premiumResults").querySelectorAll("[data-amc-map]").forEach(btn => btn.addEventListener("click", () => {
@@ -84,6 +84,23 @@
         a.href = url; a.download = "GEOVISOR_PERU_AMC_" + p.objetivo + "_" + p.anio + ".tif";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         $("status").textContent = "GeoTIFF multicriterio descargado.";
+      } catch (error) { $("status").textContent = error.message; }
+    });
+    $("amcDownloadPdf")?.addEventListener("click", async () => {
+      try {
+        $("status").textContent = "Generando informe PDF multicriterio…";
+        const response = await fetch(API + "/amc/descargar-pdf", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(p), cache:"no-store"
+        });
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err.detail || "No se pudo generar el informe PDF.");
+        }
+        const blob = await response.blob(), url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "INFORME_GEOVISOR_PERU_AMC_" + p.objetivo + "_" + p.anio + ".pdf";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+        $("status").textContent = "Informe PDF multicriterio descargado.";
       } catch (error) { $("status").textContent = error.message; }
     });
     if (data.indice_tile_url) bridge?.showTile?.(data.indice_tile_url);
