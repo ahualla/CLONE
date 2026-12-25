@@ -136,6 +136,10 @@ body{display:flex;flex-direction:column;min-height:0}
 .amc-weight-summary strong{margin-left:auto;font-size:15px;color:#a9e8cb}.amc-weight-summary small{width:100%;color:var(--muted);font-size:10px}
 @media(max-width:560px){.amc-objective-grid{grid-template-columns:1fr}.amc-objective-card{min-height:0}}
 
+
+/* Complementos transversales para resultados reproducibles */
+.lab-complementary-suite{margin-top:14px;border-color:#3b5272;background:linear-gradient(145deg,#101f33,#0c192a)}
+.lcs-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.lcs-head h3{font-size:13px;margin:5px 0}.lcs-head p{font-size:10px;line-height:1.5;color:#9aacc7;margin:0}.lcs-kicker{font-size:8px;letter-spacing:.13em;font-weight:900;color:#a78bfa}.lcs-count{white-space:nowrap;border:1px solid #526987;border-radius:18px;padding:6px 9px;font-size:9px;color:#dce8fa}.lcs-checks{display:grid;gap:6px;margin-top:10px}.lcs-item{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:8px;border:1px solid #344a67;border-radius:8px;background:#0b192a}.lcs-item>b{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#173e35;color:#9ce7c5}.lcs-item.warn>b{background:#4a2630;color:#fecaca}.lcs-item strong{display:block;font-size:10px}.lcs-item small{display:block;margin-top:3px;font-size:9px;line-height:1.45;color:#9aacc7}.lcs-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.lcs-actions .btn{font-size:10px}.lcs-foot{display:block;margin-top:8px;font-size:9px;color:#91a7c5}@media(max-width:680px){.lcs-head{flex-direction:column}.lcs-actions .btn{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -323,6 +327,7 @@ body{display:flex;flex-direction:column;min-height:0}
 <script src="lab-engine.js?v=20261225-quality-suite-v1"></script>
 <script src="amc-engine.js?v=20261225-amc-depth-v2"></script>
 <script src="lab-quality-suite.js?v=20261225-quality-suite-v1"></script>
+<script src="lab-complementary-suite.js?v=20261225-complementary-v1"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}/* Reglas finales: priorizar una columna legible y evitar el recorte lateral */
 .amc-grid{grid-template-columns:minmax(0,1fr)!important}
 .amc-layer{grid-template-columns:18px minmax(0,1fr) 72px!important}
