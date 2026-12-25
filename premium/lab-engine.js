@@ -36,7 +36,11 @@
       frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria ||
       null;
     if(!geometry) throw new Error("Primero delimita y consulta un área en el geovisor integrado. Después vuelve a ejecutar el módulo Premium.");
-    return {sensor,index,start,end,cloud,geometry,bridge,method:$("pMethod").value};
+    const ndsiThreshold = Number($("pNDSIThreshold")?.value ?? 0.60);
+    if(index==="NDSI" && (!Number.isFinite(ndsiThreshold)||ndsiThreshold < -1 || ndsiThreshold > 1)) {
+      throw new Error("El umbral NDSI debe estar entre -1 y 1.");
+    }
+    return {sensor,index,start,end,cloud,geometry,bridge,method:$("pMethod").value,ndsiThreshold};
   }
   async function post(path,p,year=p.end){
     const geometry={...p.geometry};
@@ -146,6 +150,31 @@
     host?.querySelectorAll("[data-map-layer]").forEach(button=>button.addEventListener("click",()=>{
       const tile=layers[button.dataset.mapLayer];if(tile)p.bridge?.showTile?.(tile);
     }));
+  }
+  async function addNDSISnowLayer(p){
+    if(p.index!=="NDSI") return;
+    const threshold=Number.isFinite(p.ndsiThreshold)?p.ndsiThreshold:0.60;
+    const response=await fetch(API+"/clasificar-nieve-ndsi?umbral="+encodeURIComponent(threshold),{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({indice:"NDSI","año":p.end,satelite:p.sensor,nubosidad_max:p.cloud,geometria:p.geometry}),
+      cache:"no-store"
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||data.status!=="success") throw new Error(data.detail||"No se pudo clasificar la nieve mediante NDSI.");
+    p.bridge?.showTile?.(data.tile_url);
+    const host=$("premiumResults");
+    host?.insertAdjacentHTML("beforeend",
+      '<div class="result-note"><strong>Clasificación de nieve · NDSI</strong>'+
+      '<div class="result-grid">'+
+      '<article class="result-card"><small>Umbral aplicado</small><strong>≥ '+escape(Number(data.umbral).toFixed(2))+'</strong></article>'+
+      '<article class="result-card"><small>Superficie clasificada</small><strong>'+escape(Number(data.area_nieve_km2).toFixed(3))+' km²</strong></article>'+
+      '<article class="result-card"><small>Porcentaje del área</small><strong>'+escape(data.porcentaje_area==null?"N/D":Number(data.porcentaje_area).toFixed(2)+" %")+'</strong></article>'+
+      '<article class="result-card"><small>Píxeles clasificados</small><strong>'+escape(data.pixeles_nieve)+'</strong></article></div>'+
+      '<p>Regla: NDSI ≥ '+escape(Number(data.umbral).toFixed(2))+
+      '. Sensor: '+escape(data.sensor)+' · Año: '+escape(data.anio)+
+      ' · Escala efectiva: '+escape(data.escala_m)+' m. La clasificación es espectral y requiere validación visual/terreno.</p>'+
+      '<button type="button" class="btn primary" id="showNDSISnow">Mostrar capa de nieve</button></div>');
+    $("showNDSISnow")?.addEventListener("click",()=>p.bridge?.showTile?.(data.tile_url));
   }
   function drawSeries(data,p,method){
     const rows=data.serie||[];
@@ -267,6 +296,10 @@
         const data=await post("/resumen-indices-zona",p,p.end);drawIndices(data,p);
         addExportBar(p,"index",data);
         try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);status("Estadísticas espectrales calculadas; las capas del mapa no estuvieron disponibles: "+layerError.message,true);}
+        if(p.index==="NDSI"){
+          try{await addNDSISnowLayer(p);}
+          catch(snowError){console.error("Clasificación NDSI:",snowError);status("El índice se calculó, pero la capa de nieve no pudo generarse: "+snowError.message,true);}
+        }
       }else if(module==="reports"){
         const [indicators,summary,series]=await Promise.all([
           post("/indicadores-ambientales-zona",p,p.end),
@@ -320,6 +353,10 @@
       window.dispatchEvent(new Event("gp:primary-params-changed"));
     };
     sensor?.addEventListener("change",()=>syncYears("sensor"));index?.addEventListener("change",()=>syncYears("index"));syncYears();
+    const thresholdWrap=$("pNDSIThresholdWrap");
+    const syncNDSIThreshold=()=>{if(thresholdWrap)thresholdWrap.hidden=index.value!=="NDSI";};
+    index?.addEventListener("change",syncNDSIThreshold);
+    syncNDSIThreshold();
     const runButton=$("runMap");
     if(runButton) runButton.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();run(activeModule);},true);
   };
