@@ -69,9 +69,11 @@
       ...Object.keys(data.criterios_tile_urls || {}).map(k =>
         '<button class="btn" type="button" data-amc-map="'+esc(k)+'">'+esc(labels[k] || k)+'</button>')
     ].join("");
+    const base=p.analisis_base||{};
     $("premiumResults").innerHTML =
       '<h3>Análisis multicriterio · '+esc(p.objetivo.replaceAll("_"," "))+'</h3>'+
-      '<p>Combinación lineal ponderada (WLC) · año de cobertura '+esc(p.anio)+' · escala de cálculo '+esc(p.escala)+' m.</p>'+
+      '<p>Combinación lineal ponderada (WLC) · MapBiomas '+esc(p.anio)+' · escala de cálculo '+esc(p.escala)+' m.</p>'+
+      '<div class="result-context"><strong>Vinculado al análisis primario</strong><span>'+esc(base.sensor||"")+' · '+esc(base.indice||"")+' · '+esc(base.anio_inicio||"")+'–'+esc(base.anio_final||"")+' · Nubosidad '+(base.nubosidad_max==null?"No aplica":esc(base.nubosidad_max+" %"))+'</span><small>Geometría compartida con el geovisor principal.</small></div>'+
       '<div class="result-grid">'+
       '<article class="result-card"><small>Índice medio</small><strong>'+(stats.media == null ? "N/D" : Number(stats.media).toFixed(4))+'</strong></article>'+
       '<article class="result-card"><small>Desviación estándar</small><strong>'+(stats.desviacion == null ? "N/D" : Number(stats.desviacion).toFixed(4))+'</strong></article>'+
@@ -144,6 +146,8 @@
       if (button) { button.disabled = false; button.textContent = original || "CALCULAR ANÁLISIS MULTICRITERIO"; }
     }
   }
+
+.result-context{display:grid;gap:4px;margin:10px 0 14px;padding:10px 12px;border:1px solid #36577a;border-radius:9px;background:#10243a}.result-context strong{font-size:10px;color:#a5c8ef}.result-context span{font-size:10px;color:#edf4ff}.result-context small{font-size:9px;color:#9aacc7}
   window.GPAMC = { run };
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-amc-layer]").forEach(check => check.addEventListener("change", () => {
