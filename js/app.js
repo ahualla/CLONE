@@ -235,7 +235,7 @@ function actualizarIndicesPorObjetivo() {
         ? (["Vegetación", "Agua"].includes(objetivo.value) ? ["VV", "VH", "VV_VH_RATIO", "RVI"] : [])
         : (indicesPorObjetivo[objetivo.value] || []);
     const listaS3 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI"];
-    const listaS2 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","BSI","NBR","BAI","NDBI"];
+    const listaS2 = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","NDSI","BSI","NBR","BAI","NDBI"];
     const listaLandsat = ["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDWI","MNDWI","NDMI","LSWI","NDSI","BAI","BSI","NBR","NDBI","LST"];
     const compatibles = satelite?.value === "Sentinel 3" ? lista.filter(ind => listaS3.includes(ind)) : satelite?.value === "Sentinel 2" ? lista.filter(ind => listaS2.includes(ind)) : satelite?.value === "Sentinel 1" ? lista : lista.filter(ind => listaLandsat.includes(ind) && (ind !== "NDRE"));
     if (!compatibles.length) {
@@ -259,6 +259,7 @@ function actualizarIndicesPorObjetivo() {
     if (note) {
         if (radar) note.textContent = "Sentinel-1 SAR: análisis radar VV/VH y RVI. No calcula NDVI ni índices ópticos.";
         else if (satelite?.value === "Sentinel 3") note.textContent = "Sentinel-3 OLCI: radiancia TOA a 300 m; índices espectrales orientativos, no comparables directamente con reflectancia de superficie.";
+        else if (objetivo?.value === "Área Glacial") note.textContent = "Análisis glaciar óptico: NDSI (Green/SWIR) para delimitar nieve y hielo superficial. Verifica umbral, sombras, nubes y fecha; no equivale por sí solo a un inventario glaciar validado.";
         else note.textContent = "Reflectancia de superficie Landsat/Sentinel-2. Resolución e índices disponibles según bandas del sensor.";
     }
 }
