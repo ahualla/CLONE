@@ -266,8 +266,8 @@
     add("indices_espectrales",summary?.indices);
     (series?.serie||[]).forEach(item=>rows.push(["serie_temporal",item.anio,item.media,p.index]));
     (series?.anos_omitidos||[]).forEach(item=>rows.push(["anios_sin_dato",item.anio,item.motivo,"NoData"]));
-    const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
-    const blob=new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+    const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="GEOVISOR_PERU_DATOS_"+p.index+"_"+p.start+"_"+p.end+".csv";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
