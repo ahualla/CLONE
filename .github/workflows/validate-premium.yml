@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: 22
       - name: Check Premium laboratory JavaScript
-        run: node --check premium/lab-engine.js && node --check js/app.js
+        run: node --check premium/lab-engine.js && node --check premium/amc-engine.js && node --check js/app.js
       - name: Check inline laboratory controller
         run: |
           python - <<'PY'
