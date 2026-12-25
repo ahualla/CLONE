@@ -87,6 +87,11 @@ body{display:flex;flex-direction:column;min-height:0}
  .amc-panel .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 
+
+.amc-run-wrap{display:grid;gap:8px;margin:16px 0 8px;padding:12px;border:1px solid #34547a;border-radius:10px;background:linear-gradient(135deg,#142c46,#102137)}
+.amc-run-button{width:100%;min-height:46px;font-size:13px;font-weight:800;letter-spacing:.25px;white-space:normal}
+.amc-run-button:disabled{opacity:.65;cursor:wait}
+
 </style>
 </head>
 <body>
@@ -144,6 +149,7 @@ body{display:flex;flex-direction:column;min-height:0}
 <label class="amc-layer"><input type="checkbox" data-amc-layer value="slope" checked><span class="amc-name">Pendiente SRTM</span><input class="amc-weight" id="amc-w-slope" type="number" min="0" max="100" value="10"></label>
 </div>
 <p class="amc-help">Los pesos se normalizan automáticamente entre los criterios activos. Selecciona al menos dos. Las capas tienen resoluciones y fechas de referencia diferentes; revisa la ficha de fuentes antes de interpretar el resultado.</p>
+<div class="amc-run-wrap"><button class="btn primary amc-run-button" type="button" id="amcRun">CALCULAR ANÁLISIS MULTICRITERIO</button><p class="amc-help">Primero delimita y consulta el área de estudio en el mapa. Luego calcula para generar el índice, mapas, estadísticas y prioridades.</p></div>
 </section>
 <section class="results-panel"><h2>Resultados, mapas y productos descargables</h2><div id="premiumResults" aria-live="polite"><div class="result-empty">Selecciona un área en el geovisor, configura el módulo y ejecuta el análisis para visualizar resultados reales.</div></div></section>
 <div class="actions"><button class="btn" id="focusMap">Maximizar mapa</button><button class="btn" id="reloadMap">Recargar geovisor</button></div>
