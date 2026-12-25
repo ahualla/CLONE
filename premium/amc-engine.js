@@ -40,6 +40,13 @@
   }
   function render(data, p) {
     const stats = data.estadisticas || {};
+    const classNames = {1:"Muy baja",2:"Baja",3:"Media",4:"Alta",5:"Muy alta"};
+    const classAreas = data.areas_por_clase || [];
+    const classTotal = classAreas.reduce((sum, x) => sum + Number(x.sum || 0), 0) || 1;
+    const classRows = classAreas.sort((a,b) => Number(a.class_id)-Number(b.class_id)).map(x => {
+      const value = Number(x.class_id ?? x.group ?? 0), area = Number(x.sum || 0), pct = area / classTotal * 100;
+      return '<tr><td>'+esc(value+' · '+(classNames[value] || "Sin clase"))+'</td><td>'+area.toFixed(3)+' km²</td><td>'+pct.toFixed(2)+' %</td></tr>';
+    }).join("");
     const weights = Object.entries(data.pesos_normalizados || {}).map(([k,v]) =>
       '<tr><td>'+esc(labels[k] || k)+'</td><td>'+(Number(v)*100).toFixed(1)+' %</td></tr>').join("");
     const sources = Object.entries(data.fuentes || {}).map(([k,v]) =>
@@ -59,6 +66,8 @@
       '<article class="result-card"><small>Área válida</small><strong>'+Number(stats.area_valida_km2 || 0).toFixed(2)+' km²</strong></article>'+
       '<article class="result-card"><small>Rango observado</small><strong>'+(stats.minimo == null ? "N/D" : Number(stats.minimo).toFixed(3)+" – "+Number(stats.maximo).toFixed(3))+'</strong></article></div>'+
       '<div class="premium-map-layers"><strong>Visualización de resultados y criterios</strong>'+tileButtons+'</div>'+
+      '<h4>Distribución de prioridad territorial</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase</th><th>Superficie</th><th>Porcentaje</th></tr></thead><tbody>'+classRows+'</tbody></table></div>'+
+      '<p class="result-note">1 = muy baja · 2 = baja · 3 = media · 4 = alta · 5 = muy alta. Las clases se derivan de intervalos iguales del índice compuesto 0–1.</p>'+
       '<h4>Pesos normalizados</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Peso</th></tr></thead><tbody>'+weights+'</tbody></table></div>'+
       '<h4>Fuentes y resolución</h4><ul>'+sources+'</ul>'+
       '<p class="result-note">'+esc(data.nota)+'</p>'+
