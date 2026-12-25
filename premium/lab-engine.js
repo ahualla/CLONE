@@ -9,15 +9,23 @@
   const result = (html) => { const el=$("premiumResults"); if(el) el.innerHTML=html; };
   const escape = (v) => String(v ?? "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const sensorWindows = {
-    "Landsat":[1985,2026],"Sentinel":[2015,2026],"Sentinel 1":[2014,2026]
+    "Landsat":[1985,2026],
+    "Landsat 5":[1985,2011],
+    "Landsat 7":[1999,2024],
+    "Landsat 8":[2013,2026],
+    "Landsat 9":[2021,2026],
+    "Sentinel":[2015,2026],
+    "Sentinel 1":[2014,2026]
   };
+  const landsatSensors=["Landsat","Landsat 5","Landsat 7","Landsat 8","Landsat 9"];
+  const opticalSensors=[...landsatSensors,"Sentinel"];
   const indexSensors = {
-    NDVI:["Landsat","Sentinel"], EVI:["Landsat","Sentinel"], SAVI:["Landsat","Sentinel"],
-    GCI:["Landsat","Sentinel"], MSAVI:["Landsat","Sentinel"], ARVI:["Landsat","Sentinel"],
-    NDRE:["Sentinel"], NDWI:["Landsat","Sentinel"], MNDWI:["Landsat","Sentinel"],
-    NDMI:["Landsat","Sentinel"], LSWI:["Landsat","Sentinel"], NDSI:["Landsat","Sentinel"],
-    BSI:["Landsat","Sentinel"], BAI:["Landsat","Sentinel"], NBR:["Landsat","Sentinel"],
-    NDBI:["Landsat","Sentinel"], LST:["Landsat"],
+    NDVI:opticalSensors, EVI:opticalSensors, SAVI:opticalSensors,
+    GCI:opticalSensors, MSAVI:opticalSensors, ARVI:opticalSensors,
+    NDRE:["Sentinel"], NDWI:opticalSensors, MNDWI:opticalSensors,
+    NDMI:opticalSensors, LSWI:opticalSensors, NDSI:opticalSensors,
+    BSI:opticalSensors, BAI:opticalSensors, NBR:opticalSensors,
+    NDBI:opticalSensors, LST:landsatSensors,
     VV:["Sentinel 1"], VH:["Sentinel 1"], VV_VH_RATIO:["Sentinel 1"], RVI:["Sentinel 1"]
   };
   function params(){
@@ -126,7 +134,7 @@
         status("Informe PDF descargado correctamente.");
       }catch(e){status(e.message,true);}
     });
-    bar?.querySelector('[data-export="csv"]')?.addEventListener("click",async()=>{
+    if(kind==="clc") bar?.querySelector('[data-export="csv"]')?.addEventListener("click",async()=>{
       try{status("Calculando tablas completas de clases y transiciones…");
         await downloadBlob("/clc-descargar-csv",p,"DATOS_CLC_MAPBIOMAS_"+p.start+"_"+p.end+".csv");
         status("Tablas CSV descargadas correctamente.");
@@ -237,7 +245,7 @@
     result('<h3>Comparación de cambios · '+escape(p.index)+'</h3><p>'+escape(data.anio_inicial)+' → '+escape(data.anio_final)+'. Se muestra una clasificación de cinco niveles de variación del índice; no equivale por sí sola a una clasificación de cobertura.</p>'+cards([["Año base",data.anio_inicial],["Año comparado",data.anio_final],["Umbrales","Cuantiles / rangos"],["Sensor",p.sensor]])+'<div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase de cambio</th><th>Superficie (%)</th><th>Superficie</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="result-note">El mapa de clases se ha añadido al geovisor integrado. Usa la leyenda para interpretar disminución, estabilidad y aumento del índice seleccionado.</p>');
   }
   function drawCLC(data,p){
-    if(!data.transitions || !data.classes_end) throw new Error("El servicio CLC no devolvió estadísticas de cobertura.");
+    if(!Array.isArray(data.transitions) || !data.classes_end || typeof data.classes_end!=="object") throw new Error("El servicio CLC no devolvió estadísticas de cobertura válidas.");
     const layerTiles={start:data.start_tile_url,end:data.end_tile_url,changes:data.change_count_tile_url,stable:data.stable_tile_url,changed:data.changed_tile_url,diversity:data.class_diversity_tile_url};
     const totalArea=Number(data.total_area_km2||0),noObserved=Number(data.no_observed_km2||0);
     const observedPct=totalArea>0?Math.max(0,Math.min(100,(totalArea-noObserved)/totalArea*100)):null;
@@ -245,9 +253,9 @@
     p.bridge?.showTile?.(layerTiles.end);
     const classRows=Object.entries(data.classes_end).sort((a,b)=>b[1].area_km2-a[1].area_km2)
       .map(([code,x])=>{const startArea=Number(data.classes_start[code]?.area_km2??0),endArea=Number(x.area_km2??0),total=Number(data.total_area_km2||0);return '<tr><td><span class="swatch" style="background:'+escape(x.color)+'"></span>'+escape(x.label)+'</td><td>'+escape(endArea.toFixed(3))+' km²</td><td>'+escape(startArea.toFixed(3))+' km²</td><td>'+escape((endArea-startArea).toFixed(3))+' km²</td><td>'+escape((total?endArea/total*100:0).toFixed(2))+' %</td></tr>';}).join("");
-    const transitionRows=[...(data.transitions||[])].sort((a,b)=>Number(b.area_km2||0)-Number(a.area_km2||0)).map(x=>'<tr><td>'+escape(x.from_class)+'</td><td>'+escape(x.to_class)+'</td><td>'+escape(x.area_km2.toFixed(3))+' km²</td><td>'+ (x.changed?'<span class="tag-change">Cambio</span>':'<span class="tag-stable">Estable</span>')+'</td></tr>').join("");
+    const transitionRows=[...(data.transitions||[])].sort((a,b)=>Number(b.area_km2||0)-Number(a.area_km2||0)).map(x=>'<tr><td>'+escape(x.from_class)+'</td><td>'+escape(x.to_class)+'</td><td>'+escape(Number(x.area_km2||0).toFixed(3))+' km²</td><td>'+ (x.changed?'<span class="tag-change">Cambio</span>':'<span class="tag-stable">Estable</span>')+'</td></tr>').join("");
     result('<h3>CLC multitemporal · MapBiomas Perú C4</h3><p>Clasificación anual oficial de cobertura y uso del suelo a 30 m. Intervalo '+escape(data.year_start)+'–'+escape(data.year_end)+' · '+escape(data.years_analyzed)+' mapas anuales · el mapa final se ha enviado al geovisor.</p>'+
-      cards([["Área evaluada",data.total_area_km2.toFixed(2)+" km²"],["Área estable",data.stable_area_km2.toFixed(2)+" km²"],["Área con cambios",data.changed_area_km2.toFixed(2)+" km²"],["Estabilidad",data.stable_percent+" %"],["No observado",noObserved.toFixed(2)+" km²"],["Cobertura observada",observedPct===null?"N/D":observedPct.toFixed(2)+" %"],["Transiciones",transitionCount],["Clases distintas promedio",Number(data.mean_distinct_classes||0).toFixed(2)]])+
+      cards([["Área evaluada",totalArea.toFixed(2)+" km²"],["Área estable",Number(data.stable_area_km2||0).toFixed(2)+" km²"],["Área con cambios",Number(data.changed_area_km2||0).toFixed(2)+" km²"],["Estabilidad",data.stable_percent+" %"],["No observado",noObserved.toFixed(2)+" km²"],["Cobertura observada",observedPct===null?"N/D":observedPct.toFixed(2)+" %"],["Transiciones",transitionCount],["Clases distintas promedio",Number(data.mean_distinct_classes||0).toFixed(2)]])+
       '<div class="actions"><button type="button" class="btn clc-layer" data-layer="start">Cobertura inicial</button><button type="button" class="btn clc-layer" data-layer="end">Cobertura final</button><button type="button" class="btn clc-layer" data-layer="changes">Número de cambios</button><button type="button" class="btn clc-layer" data-layer="stable">Áreas estables</button><button type="button" class="btn clc-layer" data-layer="changed">Áreas transformadas</button><button type="button" class="btn clc-layer" data-layer="diversity">Diversidad de clases</button></div>'+
       '<h4>Matriz detallada de transiciones de cobertura ('+transitionCount+' combinaciones)</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase inicial</th><th>Clase final</th><th>Área</th><th>Estado</th></tr></thead><tbody>'+transitionRows+'</tbody></table></div>'+
       '<h4>Superficie por clase en el año final</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Clase</th><th>Final</th><th>Inicial</th><th>Δ km²</th><th>% final</th></tr></thead><tbody>'+classRows+'</tbody></table></div>'+
