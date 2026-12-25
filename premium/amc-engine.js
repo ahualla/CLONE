@@ -22,7 +22,12 @@
     const capas = [...document.querySelectorAll("[data-amc-layer]:checked")].map(x => x.value);
     if (capas.length < 2) throw new Error("Selecciona al menos dos capas temáticas.");
     const pesos = {};
-    capas.forEach(key => { pesos[key] = Number($("amc-w-" + key)?.value || 0); });
+    capas.forEach(key => {
+      const raw=$("amc-w-"+key)?.value;
+      const value=raw===""?NaN:Number(raw);
+      if(!Number.isFinite(value)||value<0||value>100)throw new Error("Revisa el peso de "+(labels[key]||key)+": debe estar entre 0 y 100.");
+      pesos[key]=value;
+    });
     if (Object.values(pesos).filter(x => x > 0).length < 2) throw new Error("Asigna pesos mayores que cero a por lo menos dos criterios activos.");
     const base = {
       sensor: $("pSensor")?.value || null,
@@ -150,13 +155,55 @@
     }
   }
 
-  window.GPAMC = { run };
+  const objectivePresets = {
+    conservacion:{clc:30,protected:25,urban:10,water:10,deforestation:15,slope:10},
+    restauracion:{clc:25,protected:10,urban:10,water:15,deforestation:25,slope:15},
+    expansion_urbana:{clc:25,protected:15,urban:25,water:15,deforestation:5,slope:15},
+    riesgo_deforestacion:{clc:25,protected:10,urban:20,water:5,deforestation:30,slope:15}
+  };
+  const objectiveHelp = {
+    conservacion:"Favorece cobertura natural, protección legal y permanencia de ecosistemas. La aptitud alta representa prioridad relativa de conservación.",
+    restauracion:"Favorece sectores con pérdida o degradación de vegetación y condiciones biofísicas potencialmente recuperables.",
+    expansion_urbana:"Explora aptitud relativa fuera de áreas urbanizadas, considerando proximidad urbana, restricciones hídricas, áreas protegidas y pendiente. No es zonificación urbana oficial.",
+    riesgo_deforestacion:"Prioriza sectores con pérdida de vegetación y presión antrópica. Es un indicador exploratorio, no un pronóstico de deforestación."
+  };
+  function updateWeightSummary(){
+    const checks=[...document.querySelectorAll("[data-amc-layer]")];
+    const active=checks.filter(x=>x.checked);
+    const total=active.reduce((sum,x)=>sum+Math.max(0,Number($("amc-w-"+x.value)?.value)||0),0);
+    const totalEl=$("amcWeightTotal"),stateEl=$("amcWeightState");
+    if(totalEl)totalEl.textContent=total.toFixed(1)+" %";
+    if(stateEl)stateEl.textContent=active.length<2?"Activa al menos dos criterios":total<=0?"Asigna pesos mayores que cero":"Los pesos se normalizan automáticamente al ejecutar";
+    if(totalEl)totalEl.style.color=active.length>=2&&total>0?"#a9e8cb":"#f3c879";
+  }
+  function selectObjective(value,applyPreset=true){
+    const select=$("amcObjective");
+    if(!select||!objectivePresets[value])return;
+    select.value=value;
+    document.querySelectorAll("[data-amc-objective]").forEach(card=>card.classList.toggle("active",card.dataset.amcObjective===value));
+    const help=$("amcObjectiveHelp");if(help)help.textContent=objectiveHelp[value];
+    if(applyPreset){
+      const preset=objectivePresets[value];
+      Object.entries(preset).forEach(([key,weight])=>{const input=$("amc-w-"+key);if(input)input.value=weight;});
+      document.querySelectorAll("[data-amc-layer]").forEach(check=>{check.checked=true;const input=$("amc-w-"+check.value);if(input)input.disabled=false;});
+      updateWeightSummary();
+    }
+  }
+  window.GPAMC = { run, selectObjective };
   document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("[data-amc-layer]").forEach(check => check.addEventListener("change", () => {
+    document.querySelectorAll("[data-amc-objective]").forEach(card=>card.addEventListener("click",()=>selectObjective(card.dataset.amcObjective,true)));
+    $("amcObjective")?.addEventListener("change",event=>selectObjective(event.target.value,true));
+    document.querySelectorAll("[data-amc-layer]").forEach(check => {
       const input = $("amc-w-" + check.value);
-      if (input) input.disabled = !check.checked;
-    }));
+      if(input){input.disabled=!check.checked;input.addEventListener("input",updateWeightSummary);}
+      check.addEventListener("change", () => {
+        if (input) input.disabled = !check.checked;
+        updateWeightSummary();
+      });
+    });
     const calculate = $("amcRun");
     if (calculate) calculate.addEventListener("click", run);
+    selectObjective($("amcObjective")?.value||"conservacion",false);
+    updateWeightSummary();
   });
 })();
