@@ -14,13 +14,18 @@
   function payload() {
     const frame = $("geovisor");
     const bridge = frame?.contentWindow?.GP_LAB_BRIDGE;
-    const geometry = bridge?.getGeometry?.() || frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria || null;
+    let geometry = bridge?.getGeometry?.() || frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria || null;
     if (!geometry) throw new Error("Primero delimita y consulta un área en el mapa integrado.");
+    if (geometry.type === "Feature") geometry = geometry.geometry;
+    if (!geometry || !["Polygon", "MultiPolygon", "GeometryCollection"].includes(geometry.type)) {
+      throw new Error("La geometría heredada no es un Polygon o MultiPolygon válido. Vuelve a consultar el área en el geovisor.");
+    }
     const areaLabel = $("amcBaseArea"), areaState = $("amcContextState");
     if (areaLabel) areaLabel.textContent = "Área delimitada y consultada en el geovisor";
     if (areaState) { areaState.textContent = "ÁREA VINCULADA"; areaState.style.color = "#86e0b5"; }
     const capas = [...document.querySelectorAll("[data-amc-layer]:checked")].map(x => x.value);
     if (capas.length < 2) throw new Error("Selecciona al menos dos capas temáticas.");
+    if (new Set(capas).size !== capas.length) throw new Error("Hay criterios duplicados; revisa la selección AMC.");
     const pesos = {};
     capas.forEach(key => {
       const raw=$("amc-w-"+key)?.value;
@@ -29,6 +34,7 @@
       pesos[key]=value;
     });
     if (Object.values(pesos).filter(x => x > 0).length < 2) throw new Error("Asigna pesos mayores que cero a por lo menos dos criterios activos.");
+    if (Object.values(pesos).reduce((sum, value) => sum + value, 0) <= 0) throw new Error("La suma de ponderaciones debe ser mayor que cero.");
     const base = {
       sensor: $("pSensor")?.value || null,
       indice: $("pIndex")?.value || null,
@@ -40,20 +46,35 @@
     if (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final) {
       throw new Error("Configura primero un análisis primario válido: sensor, variable y periodo.");
     }
+    const objective = $("amcObjective")?.value;
+    const year = Number($("amcYear")?.value);
+    const scale = Number($("amcScale")?.value);
+    if (!["conservacion", "restauracion", "expansion_urbana", "riesgo_deforestacion"].includes(objective)) throw new Error("Selecciona un objetivo AMC válido.");
+    if (!Number.isInteger(year) || year < 1985 || year > 2025) throw new Error("El año MapBiomas debe estar entre 1985 y 2025.");
+    if (![30,100,250,500,1000].includes(scale)) throw new Error("Selecciona una escala de cálculo admitida.");
+    if (!Number.isFinite(base.nubosidad_max) && base.nubosidad_max !== null) throw new Error("La nubosidad del análisis primario no es válida.");
     return {
       geometria: geometry,
-      objetivo: $("amcObjective").value,
-      anio: Number($("amcYear").value),
+      objetivo: objective,
+      anio: year,
       capas, pesos,
-      escala: Number($("amcScale").value),
+      escala: scale,
       analisis_base: base
     };
   }
   async function post(path, data) {
-    const response = await fetch(API + path, {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(data), cache:"no-store"
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 180000);
+    let response;
+    try {
+      response = await fetch(API + path, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(data), cache:"no-store", signal:controller.signal
+      });
+    } catch (error) {
+      if (error.name === "AbortError") throw new Error("El AMC superó el tiempo máximo de espera. Reduce el área o utiliza una escala de 100–1000 m.");
+      throw new Error("No se pudo conectar con el servicio AMC: " + error.message);
+    } finally { clearTimeout(timeout); }
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result.status === "error") throw new Error(result.detail || "El servidor no pudo completar el análisis multicriterio.");
     return result;
@@ -71,6 +92,9 @@
       '<tr><td>'+esc(labels[k] || k)+'</td><td>'+(Number(v)*100).toFixed(1)+' %</td></tr>').join("");
     const sources = Object.entries(data.fuentes || {}).map(([k,v]) =>
       '<li><strong>'+esc(labels[k] || k)+':</strong> '+esc(v)+'</li>').join("");
+    const quality = data.calidad_datos || {};
+    const coverageRows = Object.entries(quality.pixeles_validos_por_criterio || {}).map(([key,value]) =>
+      '<tr><td>'+esc(labels[key] || key)+'</td><td>'+Number(value).toLocaleString("es-PE")+'</td></tr>').join("");
     const tileButtons = [
       '<button class="btn primary" type="button" data-amc-map="score">Índice multicriterio</button>',
       '<button class="btn" type="button" data-amc-map="classes">Clases de prioridad (1–5)</button>',
@@ -92,8 +116,12 @@
       '<p class="result-note">1 = muy baja · 2 = baja · 3 = media · 4 = alta · 5 = muy alta. Las clases se derivan de intervalos iguales del índice compuesto 0–1.</p>'+
       '<h4>Pesos normalizados</h4><div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Peso</th></tr></thead><tbody>'+weights+'</tbody></table></div>'+
       '<h4>Fuentes y resolución</h4><ul>'+sources+'</ul>'+
+      '<h4>Control de calidad y cobertura de datos</h4>'+
+      '<div class="result-grid"><article class="result-card"><small>Píxeles válidos del índice compuesto</small><strong>'+Number(quality.pixeles_validos_indice||0).toLocaleString("es-PE")+'</strong></article><article class="result-card"><small>Criterios incluidos</small><strong>'+Object.keys(quality.pixeles_validos_por_criterio||{}).length+'</strong></article></div>'+
+      '<div class="result-table-wrap"><table class="result-table"><thead><tr><th>Criterio</th><th>Píxeles con datos</th></tr></thead><tbody>'+coverageRows+'</tbody></table></div>'+
+      '<p class="result-note">'+esc(quality.regla_nodata||"Los píxeles sin datos se mantienen enmascarados.")+'</p>'+
       '<p class="result-note">'+esc(data.nota)+'</p>'+
-      '<div class="premium-export-bar"><strong>Productos del análisis multicriterio</strong><button type="button" class="btn primary" id="amcDownloadTiff">Descargar GeoTIFF multibanda</button><button type="button" class="btn" id="amcDownloadPdf">Informe técnico PDF</button><small>Incluye índice multicriterio, clase de prioridad y bandas de criterios seleccionados. La descarga está sujeta a los límites de área y tamaño de Google Earth Engine.</small></div>';
+      '<div class="premium-export-bar"><strong>Productos del análisis multicriterio</strong><button type="button" class="btn primary" id="amcDownloadTiff">Descargar GeoTIFF multibanda</button><button type="button" class="btn" id="amcDownloadPdf">Informe técnico PDF</button><button type="button" class="btn" id="amcDownloadJSON">Ficha reproducible JSON</button><small>Incluye índice multicriterio, clases, bandas de criterios, ponderaciones y control de cobertura. La escala de cálculo no mejora la resolución nativa de los insumos.</small></div>';
     const bridge = $("geovisor")?.contentWindow?.GP_LAB_BRIDGE;
     const tiles = {score:data.indice_tile_url, classes:data.clases_tile_url, ...(data.criterios_tile_urls || {})};
     $("premiumResults").querySelectorAll("[data-amc-map]").forEach(btn => btn.addEventListener("click", () => {
@@ -116,6 +144,25 @@
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         $("status").textContent = "GeoTIFF multicriterio descargado.";
       } catch (error) { $("status").textContent = error.message; }
+    });
+    $("amcDownloadJSON")?.addEventListener("click", () => {
+      const manifest = {
+        producto:"GEOVISOR PERÚ · AMC Premium",
+        version:"2.0",
+        generado_en:new Date().toISOString(),
+        parametros:p,
+        metodo:data.metodo||"Combinación lineal ponderada (WLC)",
+        pesos_normalizados:data.pesos_normalizados||{},
+        estadisticas:data.estadisticas||{},
+        distribucion_clases:data.areas_por_clase||[],
+        fuentes:data.fuentes||{},
+        calidad_datos:data.calidad_datos||{},
+        limitaciones:data.nota||""
+      };
+      const blob=new Blob([JSON.stringify(manifest,null,2)],{type:"application/json;charset=utf-8"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download="GEOVISOR_PERU_AMC_FICHA_"+p.objetivo+"_"+p.anio+".json";
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
     });
     $("amcDownloadPdf")?.addEventListener("click", async () => {
       try {
