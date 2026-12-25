@@ -20,13 +20,25 @@
     if (capas.length < 2) throw new Error("Selecciona al menos dos capas temáticas.");
     const pesos = {};
     capas.forEach(key => { pesos[key] = Number($("amc-w-" + key)?.value || 0); });
-    if (Object.values(pesos).every(x => x <= 0)) throw new Error("Asigna un peso mayor que cero a por lo menos un criterio.");
+    if (Object.values(pesos).filter(x => x > 0).length < 2) throw new Error("Asigna pesos mayores que cero a por lo menos dos criterios activos.");
+    const base = {
+      sensor: $("pSensor")?.value || null,
+      indice: $("pIndex")?.value || null,
+      anio_inicio: Number($("pStart")?.value),
+      anio_final: Number($("pEnd")?.value),
+      nubosidad_max: $("pCloud")?.value === "" ? null : Number($("pCloud")?.value),
+      metodo: $("pMethod")?.value || null
+    };
+    if (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final) {
+      throw new Error("Configura primero un análisis primario válido: sensor, variable y periodo.");
+    }
     return {
       geometria: geometry,
       objetivo: $("amcObjective").value,
       anio: Number($("amcYear").value),
       capas, pesos,
-      escala: Number($("amcScale").value)
+      escala: Number($("amcScale").value),
+      analisis_base: base
     };
   }
   async function post(path, data) {
