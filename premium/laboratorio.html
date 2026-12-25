@@ -92,6 +92,26 @@ body{display:flex;flex-direction:column;min-height:0}
 .amc-run-button{width:100%;min-height:46px;font-size:13px;font-weight:800;letter-spacing:.25px;white-space:normal}
 .amc-run-button:disabled{opacity:.65;cursor:wait}
 
+
+/* Jerarquía de navegación del laboratorio */
+.module-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.module{min-width:0;min-height:58px;padding:11px;border-radius:10px;font-size:10px;line-height:1.3;transition:background .18s,border-color .18s,transform .18s}
+.module:hover{border-color:#607da6;background:#172b45}
+.module.active{border-color:#a78bfa;background:linear-gradient(135deg,#302052,#1b2b49);box-shadow:inset 0 0 0 1px #8b5cf655,0 5px 16px #080f1e66}
+.module small{font-size:9px;line-height:1.35}
+.module-wide{grid-column:1/-1}
+.navtitle{margin:9px 0 2px;padding-left:2px;font-size:9px;letter-spacing:.13em}
+.amc-base-context{margin:12px 0 15px;padding:12px;border:1px solid #36577a;border-radius:11px;background:linear-gradient(135deg,#132a42,#101e31);box-shadow:0 8px 20px #050b1555}
+.amc-context-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.amc-context-head span{font-size:8px;letter-spacing:.12em;font-weight:850;color:#9db4d3}
+.amc-context-head b{font-size:9px;color:#86e0b5}
+.amc-context-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.amc-context-grid>div{min-width:0;padding:8px;border:1px solid #2b425e;border-radius:8px;background:#0a192b}
+.amc-context-grid small{display:block;font-size:8px;color:#91a7c5;margin-bottom:4px}
+.amc-context-grid strong{display:block;font-size:10px;color:#edf4ff;overflow-wrap:anywhere}
+.amc-context-grid .amc-context-wide{grid-column:1/-1}
+.amc-context-note{font-size:9px!important;line-height:1.45!important;color:#9fb1ca!important;margin:9px 0 0!important}
+
 </style>
 </head>
 <body>
@@ -104,17 +124,17 @@ body{display:flex;flex-direction:column;min-height:0}
 <div class="access"><span>Sesión de creador verificada</span><strong style="color:#7ce2b1">ACTIVA</strong></div>
 <div><div class="navtitle">Módulos Premium</div>
 <div class="navtitle">01 · Análisis temporal y cobertura</div><div class="module-list">
-<button class="module active" data-module="temporal">◷ Multitemporal<small>Series y cambios</small></button>
-<button class="module" data-module="classification">▦ CLC multitemporal<small>Cobertura y uso del suelo</small></button>
-<button class="module" data-module="transition">▤ Transiciones CLC<small>Matriz y áreas por clase</small></button>
+<button class="module" data-module="temporal">◷ Análisis multitemporal<small>Series, tendencias y variación</small></button>
+<button class="module" data-module="classification">▦ Cobertura y uso del suelo · CLC<small>Clasificación anual MapBiomas</small></button>
+<button class="module module-wide" data-module="transition">▤ Matriz de transiciones CLC<small>Transiciones, estabilidad y superficies por clase</small></button>
 </div>
 <div class="navtitle">02 · Análisis especializado</div><div class="module-list">
 <button class="module" data-module="spectral">◈ Laboratorio espectral<small>Bandas e índices</small></button>
 <button class="module" data-module="radar">⌁ Radar + óptico<small>SAR y multisensor</small></button>
-<button class="module" data-module="amc">⚖ Análisis multicriterio<small>WLC · aptitud y prioridad</small></button>
+<button class="module module-wide" data-module="amc">⚖ Análisis multicriterio espacial<small>WLC · aptitud, conservación y prioridad territorial</small></button>
 </div>
 <div class="navtitle">03 · Resultados y documentación</div><div class="module-list">
-<button class="module" data-module="reports">▧ Reportes científicos<small>Exportación</small></button>
+<button class="module module-wide" data-module="reports">▧ Reportes científicos y exportaciones<small>Informes técnicos, mapas y productos descargables</small></button>
 </div></div>
 <section class="panel" id="standardPanel"><h2 id="moduleTitle">Análisis multitemporal</h2><p id="moduleDescription">Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.</p>
 <div class="formgrid">
@@ -131,7 +151,8 @@ body{display:flex;flex-direction:column;min-height:0}
 </section>
 <section class="panel amc-panel" id="amcPanel" hidden>
 <h2>Análisis multicriterio espacial (AMC)</h2>
-<p>Integra criterios ambientales y territoriales mediante combinación lineal ponderada (WLC). Selecciona capas, ajusta pesos y define el objetivo del análisis.</p>
+<p>Evalúa la aptitud y prioridad territorial sobre la misma área y el contexto del análisis primario del geovisor. Los criterios temáticos se combinan mediante WLC.</p>
+<div class="amc-base-context" id="amcBaseContext"><div class="amc-context-head"><span>CONTEXTO HEREDADO DEL ANÁLISIS PRIMARIO</span><b id="amcContextState">Pendiente de área</b></div><div class="amc-context-grid"><div><small>Sensor principal</small><strong id="amcBaseSensor">—</strong></div><div><small>Índice / variable</small><strong id="amcBaseIndex">—</strong></div><div><small>Periodo principal</small><strong id="amcBasePeriod">—</strong></div><div><small>Nubosidad máxima</small><strong id="amcBaseCloud">—</strong></div><div class="amc-context-wide"><small>Método primario</small><strong id="amcBaseMethod">—</strong></div></div><p class="amc-context-note">El AMC reutiliza la geometría consultada en el mapa. El año MapBiomas, los criterios y sus ponderaciones se configuran específicamente para este modelo.</p></div>
 <div class="formgrid">
 <div class="field full"><label for="amcObjective">Objetivo de evaluación</label><select id="amcObjective">
 <option value="conservacion">Priorización para conservación</option><option value="restauracion">Priorización para restauración ecológica</option><option value="expansion_urbana">Aptitud para expansión urbana (exploratoria)</option><option value="riesgo_deforestacion">Riesgo / presión de deforestación</option>
