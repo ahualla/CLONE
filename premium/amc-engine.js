@@ -29,7 +29,7 @@
       indice: $("pIndex")?.value || null,
       anio_inicio: Number($("pStart")?.value),
       anio_final: Number($("pEnd")?.value),
-      nubosidad_max: $("pCloud")?.value === "" ? null : Number($("pCloud")?.value),
+      nubosidad_max: $("pSensor")?.value === "Sentinel 1" || $("pCloud")?.value === "" ? null : Number($("pCloud")?.value),
       metodo: $("pMethod")?.value || null
     };
     if (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final) {
