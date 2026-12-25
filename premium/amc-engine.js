@@ -150,7 +150,6 @@
     }
   }
 
-.result-context{display:grid;gap:4px;margin:10px 0 14px;padding:10px 12px;border:1px solid #36577a;border-radius:9px;background:#10243a}.result-context strong{font-size:10px;color:#a5c8ef}.result-context span{font-size:10px;color:#edf4ff}.result-context small{font-size:9px;color:#9aacc7}
   window.GPAMC = { run };
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-amc-layer]").forEach(check => check.addEventListener("change", () => {
