@@ -16,6 +16,9 @@
     const bridge = frame?.contentWindow?.GP_LAB_BRIDGE;
     const geometry = bridge?.getGeometry?.() || frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria || null;
     if (!geometry) throw new Error("Primero delimita y consulta un área en el mapa integrado.");
+    const areaLabel = $("amcBaseArea"), areaState = $("amcContextState");
+    if (areaLabel) areaLabel.textContent = "Área delimitada y consultada en el geovisor";
+    if (areaState) { areaState.textContent = "ÁREA VINCULADA"; areaState.style.color = "#86e0b5"; }
     const capas = [...document.querySelectorAll("[data-amc-layer]:checked")].map(x => x.value);
     if (capas.length < 2) throw new Error("Selecciona al menos dos capas temáticas.");
     const pesos = {};
