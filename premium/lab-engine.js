@@ -244,6 +244,11 @@
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
   async function run(module){
+    if(module==="amc"){
+      if(!window.GPAMC?.run){status("El módulo AMC no terminó de cargar. Recarga el laboratorio e inténtalo otra vez.",true);return;}
+      await window.GPAMC.run();
+      return;
+    }
     let p;
     try{p=params();}catch(e){status(e.message,true);return;}
     const button=$("runMap"),old=button?.textContent;
