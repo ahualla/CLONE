@@ -51,7 +51,7 @@
     const objective = $("amcObjective")?.value;
     const year = Number($("amcYear")?.value);
     const scale = Number($("amcScale")?.value);
-    if (!["conservacion", "restauracion", "expansion_urbana", "riesgo_deforestacion"].includes(objective)) throw new Error("Selecciona un objetivo AMC válido.");
+    if (!["conservacion", "restauracion", "expansion_urbana", "riesgo_deforestacion", "conectividad_ecologica", "aptitud_agroforestal", "priorizacion_hidrica", "degradacion_vegetal", "presion_antropica"].includes(objective)) throw new Error("Selecciona un objetivo AMC válido.");
     if (!Number.isInteger(year) || year < 1985 || year > 2025) throw new Error("El año MapBiomas debe estar entre 1985 y 2025.");
     if (![30,100,250,500,1000].includes(scale)) throw new Error("Selecciona una escala de cálculo admitida.");
     if (!Number.isFinite(base.nubosidad_max) && base.nubosidad_max !== null) throw new Error("La nubosidad del análisis primario no es válida.");
@@ -211,13 +211,23 @@
     conservacion:{clc:25,protected:15,urban:10,water:10,deforestation:15,slope:10,primary:15},
     restauracion:{clc:20,protected:10,urban:10,water:10,deforestation:20,slope:15,primary:15},
     expansion_urbana:{clc:20,protected:15,urban:20,water:10,deforestation:5,slope:15,primary:15},
-    riesgo_deforestacion:{clc:20,protected:10,urban:15,water:5,deforestation:25,slope:10,primary:15}
+    riesgo_deforestacion:{clc:20,protected:10,urban:15,water:5,deforestation:25,slope:10,primary:15},
+    conectividad_ecologica:{clc:25,protected:20,urban:10,water:10,deforestation:15,slope:5,primary:15},
+    aptitud_agroforestal:{clc:25,protected:10,urban:10,water:10,deforestation:10,slope:20,primary:15},
+    priorizacion_hidrica:{clc:20,protected:15,urban:10,water:20,deforestation:10,slope:10,primary:15},
+    degradacion_vegetal:{clc:15,protected:5,urban:10,water:5,deforestation:25,slope:10,primary:30},
+    presion_antropica:{clc:15,protected:5,urban:25,water:5,deforestation:25,slope:5,primary:20}
   };
   const objectiveHelp = {
-    conservacion:"Favorece cobertura natural, protección legal y permanencia de ecosistemas. La aptitud alta representa prioridad relativa de conservación.",
+    conservacion:"Favorece cobertura natural, protección legal y permanencia de ecosistemas. Prioridad relativa, no categoría legal.",
     restauracion:"Favorece sectores con pérdida o degradación de vegetación y condiciones biofísicas potencialmente recuperables.",
-    expansion_urbana:"Explora aptitud relativa fuera de áreas urbanizadas, considerando proximidad urbana, restricciones hídricas, áreas protegidas y pendiente. No es zonificación urbana oficial.",
-    riesgo_deforestacion:"Prioriza sectores con pérdida de vegetación y presión antrópica. Es un indicador exploratorio, no un pronóstico de deforestación."
+    expansion_urbana:"Explora aptitud relativa fuera de áreas urbanizadas, considerando proximidad urbana, restricciones hídricas, áreas protegidas y pendiente. No es zonificación oficial.",
+    riesgo_deforestacion:"Prioriza señales históricas de pérdida de vegetación y presión antrópica. No es un pronóstico ni una probabilidad de deforestación.",
+    conectividad_ecologica:"Combina cobertura natural, áreas protegidas, presión urbana y pérdida de vegetación como proxy de continuidad ecológica. No calcula corredores ni conectividad funcional.",
+    aptitud_agroforestal:"Explora compatibilidad territorial con coberturas intervenidas, menor pendiente y exclusión relativa de áreas protegidas. No sustituye estudios de suelo, clima, tenencia ni evaluación agronómica.",
+    priorizacion_hidrica:"Prioriza coberturas naturales y presencia de agua superficial para conservación de ambientes asociados al agua. No modela caudales, recarga, inundación ni calidad hídrica.",
+    degradacion_vegetal:"Integra pérdida histórica MapBiomas y variable primaria del geovisor. Es una señal exploratoria; la interpretación depende del índice y su orientación.",
+    presion_antropica:"Combina huella urbana, pérdida de vegetación y cobertura intervenida. Representa presión relativa, no causalidad ni proyección futura."
   };
   function updateWeightSummary(){
     const checks=[...document.querySelectorAll("[data-amc-layer]")];

@@ -183,13 +183,18 @@ body{display:flex;flex-direction:column;min-height:0}
 <div class="amc-base-context" id="amcBaseContext"><div class="amc-context-head"><span>CONTEXTO HEREDADO DEL ANÁLISIS PRIMARIO</span><b id="amcContextState">Pendiente de área</b></div><div class="amc-context-grid"><div><small>Sensor principal</small><strong id="amcBaseSensor">—</strong></div><div><small>Índice / variable</small><strong id="amcBaseIndex">—</strong></div><div><small>Periodo principal</small><strong id="amcBasePeriod">—</strong></div><div><small>Nubosidad máxima</small><strong id="amcBaseCloud">—</strong></div><div class="amc-context-wide"><small>Método primario</small><strong id="amcBaseMethod">—</strong></div><div class="amc-context-wide"><small>Área de estudio</small><strong id="amcBaseArea">—</strong></div></div><p class="amc-context-note">El AMC reutiliza la geometría consultada en el mapa. El año MapBiomas, los criterios y sus ponderaciones se configuran específicamente para este modelo.</p></div>
 <div class="formgrid">
 <div class="field full amc-objective-field"><label for="amcObjective">¿Qué análisis multicriterio deseas ejecutar?</label><select id="amcObjective" aria-describedby="amcObjectiveHelp">
-<option value="conservacion">Conservación de ecosistemas</option><option value="restauracion">Restauración ecológica</option><option value="expansion_urbana">Aptitud para expansión urbana (exploratoria)</option><option value="riesgo_deforestacion">Riesgo / presión de deforestación</option>
+<option value="conservacion">Conservación de ecosistemas</option><option value="restauracion">Restauración ecológica</option><option value="expansion_urbana">Aptitud para expansión urbana (exploratoria)</option><option value="riesgo_deforestacion">Riesgo / presión de deforestación</option><option value="conectividad_ecologica">Conectividad ecológica</option><option value="aptitud_agroforestal">Aptitud agroforestal exploratoria</option><option value="priorizacion_hidrica">Priorización para conservación hídrica</option><option value="degradacion_vegetal">Degradación de cobertura vegetal</option><option value="presion_antropica">Presión antrópica territorial</option>
 </select>
 <div class="amc-objective-grid" role="group" aria-label="Tipo de análisis multicriterio">
 <button type="button" class="amc-objective-card active" data-amc-objective="conservacion"><strong>🌳 Conservación</strong><span>Priorizar ecosistemas naturales, áreas protegidas y conectividad territorial.</span></button>
 <button type="button" class="amc-objective-card" data-amc-objective="restauracion"><strong>🌱 Restauración</strong><span>Identificar zonas degradadas con potencial de recuperación ecológica.</span></button>
 <button type="button" class="amc-objective-card" data-amc-objective="expansion_urbana"><strong>🏙️ Aptitud urbana</strong><span>Explorar aptitud territorial considerando tejido urbano, agua y pendiente.</span></button>
 <button type="button" class="amc-objective-card" data-amc-objective="riesgo_deforestacion"><strong>🛰️ Riesgo de deforestación</strong><span>Priorizar sectores con pérdida de vegetación y presión antrópica.</span></button>
+<button type="button" class="amc-objective-card" data-amc-objective="conectividad_ecologica"><strong>🧩 Conectividad ecológica</strong><span>Priorizar continuidad de coberturas naturales y reducir fragmentación por presión urbana.</span></button>
+<button type="button" class="amc-objective-card" data-amc-objective="aptitud_agroforestal"><strong>🌾 Aptitud agroforestal</strong><span>Explorar áreas no protegidas, con cobertura intervenida y pendientes relativamente suaves.</span></button>
+<button type="button" class="amc-objective-card" data-amc-objective="priorizacion_hidrica"><strong>💧 Conservación hídrica</strong><span>Priorizar coberturas naturales y superficies de agua para conservación de ambientes asociados al agua.</span></button>
+<button type="button" class="amc-objective-card" data-amc-objective="degradacion_vegetal"><strong>🟠 Degradación vegetal</strong><span>Identificar señales espaciales de pérdida de cobertura natural y condición espectral desfavorable.</span></button>
+<button type="button" class="amc-objective-card" data-amc-objective="presion_antropica"><strong>🏗️ Presión antrópica</strong><span>Evaluar huella urbana y pérdida de vegetación como señales de presión territorial.</span></button>
 </div><p class="amc-help" id="amcObjectiveHelp">El objetivo seleccionado cambia la interpretación y la normalización temática de los criterios.</p>
 </div>
 <div class="field"><label for="amcYear">Año MapBiomas C4</label><input id="amcYear" type="number" min="1985" max="2025" value="2025"></div>
@@ -327,7 +332,7 @@ body{display:flex;flex-direction:column;min-height:0}
 })();
 </script>
 <script src="lab-engine.js?v=20261225-missions-export-v2"></script>
-<script src="amc-engine.js?v=20261225-primary-index-v1"></script>
+<script src="amc-engine.js?v=20261225-expanded-scenarios-v1"></script>
 <script src="lab-quality-suite.js?v=20261225-quality-suite-v1"></script>
 <script src="lab-complementary-suite.js?v=20261225-complementary-v1"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}/* Reglas finales: priorizar una columna legible y evitar el recorte lateral */
