@@ -257,18 +257,34 @@
     ];
     result('<h3>Indicadores ambientales · '+escape(data.year)+'</h3><p>Indicadores derivados de ERA5-Land, CHIRPS, MODIS y serie temporal del índice. Los valores N/D se conservan como ausentes; no se sustituyen por cero.</p>'+cards(items.map(x=>[x[0],x[1]===null||x[1]===undefined?"N/D":x[1]]))+'<p class="result-note">'+escape(data.temperature_source||"")+' · Muestras temporales: '+escape(data.temporal_samples)+'</p><h4>Índices complementarios</h4><div class="index-grid">'+Object.entries(summary.indices||{}).filter(([,v])=>v!==null).map(([k,v])=>'<article class="index-card"><small>'+escape(k)+'</small><strong>'+escape(v)+'</strong></article>').join("")+'</div><p class="result-note">Interpretación: estabilidad, resiliencia y estrés son proxies exploratorios con las definiciones técnicas del servicio; NPP es productividad primaria neta, no stock de carbono.</p>');
   }
+  function downloadReportDataCSV(p,indicators,summary,series){
+    const rows=[["seccion","variable","valor","unidad_o_nota"]];
+    const add=(section,obj)=>Object.entries(obj||{}).forEach(([key,value])=>{
+      if(value!==null&&value!==undefined&&typeof value!=="object")rows.push([section,key,value,""]);
+    });
+    add("indicadores_ambientales",indicators);
+    add("indices_espectrales",summary?.indices);
+    (series?.serie||[]).forEach(item=>rows.push(["serie_temporal",item.anio,item.media,p.index]));
+    (series?.anos_omitidos||[]).forEach(item=>rows.push(["anios_sin_dato",item.anio,item.motivo,"NoData"]));
+    const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+    const blob=new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="GEOVISOR_PERU_DATOS_"+p.index+"_"+p.start+"_"+p.end+".csv";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
   async function downloadReport(p,indicators,summary,series){
     const payload={
       indice:p.index,"año":p.start,anio_final:p.end,satelite:p.sensor,
-      departamento:"Área delimitada en el geovisor",provincia:"—",distrito:"—",
-      geometria:p.geometry,nubosidad_max:p.cloud,resultados:{},serie_temporal:series?.serie||[],
+      departamento:"Área delimitada en el geovisor",provincia:"No especificada",distrito:"No especificado",
+      geometria:p.geometry,nubosidad_max:p.cloud,
+      resultados:{final:{},indices:summary?.indices||{}},serie_temporal:series?.serie||[],
       indicadores:indicators||{},indices:summary?.indices||{}
     };
-    status("Preparando el informe PDF con mapas, métricas y serie temporal…");
+    status("Preparando informe científico con indicadores, índices, serie y mapas…");
     const response=await fetch(API+"/descargar-pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
     if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.detail||"No se pudo generar el PDF.");}
     const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download="GEOVISOR_PERU_REPORTE_"+p.index+"_"+p.start+"_"+p.end+".pdf";
+    a.href=url;a.download="GEOVISOR_PERU_REPORTE_CIENTIFICO_"+p.index+"_"+p.start+"_"+p.end+".pdf";
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
@@ -308,6 +324,9 @@
         ]);
         drawIndicators(indicators,p,summary);
         addExportBar(p,"index",indicators,series);
+        const reportHost=$("premiumResults");
+        reportHost?.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="scientific-report-data"><strong>Paquete de datos del informe</strong><button type="button" class="btn" id="downloadReportCSV">Descargar tabla consolidada CSV</button><small>Incluye indicadores ambientales, índices espectrales, serie anual y años sin observación. Los valores ausentes permanecen como NoData.</small></div><div class="result-note"><strong>Control de calidad y trazabilidad</strong><p>El reporte identifica sensor, intervalo, filtro de nubosidad, fuentes de indicadores y muestras temporales disponibles. No se sustituyen observaciones faltantes por cero.</p><p>Años con datos: '+escape((series.serie||[]).length)+' · Años omitidos: '+escape((series.anos_omitidos||[]).length)+' · Intervalo de muestreo: '+escape(series.intervalo_muestreo||"N/D")+' año(s).</p></div>');
+        $("downloadReportCSV")?.addEventListener("click",()=>downloadReportDataCSV(p,indicators,summary,series));
         try{await downloadReport(p,indicators,summary,series);status("Indicadores calculados y PDF generado.");}
         catch(reportError){status("Indicadores calculados, pero el PDF no se pudo generar: "+reportError.message,true);}
         try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);}
