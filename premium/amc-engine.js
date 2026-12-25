@@ -115,7 +115,7 @@
     if (data.indice_tile_url) bridge?.showTile?.(data.indice_tile_url);
   }
   async function run() {
-    const button = $("runMap"), original = button?.textContent;
+    const button = $("amcRun"), original = button?.textContent;
     try {
       const p = payload();
       if (button) { button.disabled = true; button.textContent = "Calculando AMC…"; }
@@ -124,11 +124,12 @@
       const data = await post("/amc/analizar", p);
       render(data, p);
       $("status").textContent = "Análisis multicriterio completado. Revisa las fuentes, pesos y limitaciones antes de interpretar el mapa.";
+      $("premiumResults")?.scrollIntoView({behavior:"smooth",block:"start"});
     } catch (error) {
       $("premiumResults").innerHTML = '<div class="result-empty error"><strong>No se pudo completar el AMC</strong><p>'+esc(error.message)+'</p></div>';
       $("status").textContent = error.message;
     } finally {
-      if (button) { button.disabled = false; button.textContent = original || "Ejecutar análisis Premium"; }
+      if (button) { button.disabled = false; button.textContent = original || "CALCULAR ANÁLISIS MULTICRITERIO"; }
     }
   }
   window.GPAMC = { run };
@@ -137,5 +138,7 @@
       const input = $("amc-w-" + check.value);
       if (input) input.disabled = !check.checked;
     }));
+    const calculate = $("amcRun");
+    if (calculate) calculate.addEventListener("click", run);
   });
 })();
