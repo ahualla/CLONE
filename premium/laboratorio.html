@@ -116,6 +116,9 @@ body{display:flex;flex-direction:column;min-height:0}
 .result-context{display:grid;gap:4px;margin:10px 0 14px;padding:10px 12px;border:1px solid #36577a;border-radius:9px;background:#10243a}.result-context strong{font-size:10px;color:#a5c8ef}.result-context span{font-size:10px;color:#edf4ff}.result-context small{font-size:9px;color:#9aacc7}
 
 
+#pNDSIThresholdWrap[hidden]{display:none!important}
+#pNDSIThresholdWrap{padding:10px;border:1px solid #42617f;border-radius:9px;background:#10243a}
+#pNDSIThreshold{font-weight:800;color:#dff7ff}
 /* AMC premium interaction and visual hierarchy */
 .amc-objective-field select{margin-bottom:10px}
 .amc-objective-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
@@ -162,7 +165,7 @@ body{display:flex;flex-direction:column;min-height:0}
 <div class="field full"><label for="pSensor">Serie satelital</label><select id="pSensor"><option value="Landsat" selected>Landsat · serie completa (1985–2026)</option><option value="Sentinel">Sentinel-2 · serie óptica (2015–2026)</option><option value="Sentinel 1">Sentinel-1 · serie radar (2014–2026)</option></select></div>
 <div class="field"><label for="pStart">Año inicial</label><input id="pStart" type="number" min="1985" max="2026" value="1985"></div>
 <div class="field"><label for="pEnd">Año final</label><input id="pEnd" type="number" min="1985" max="2026" value="2026"></div>
-<div class="field"><label for="pIndex">Índice / variable</label><select id="pIndex"><option>NDVI</option><option>EVI</option><option>SAVI</option><option>GCI</option><option>MSAVI</option><option>ARVI</option><option>NDRE</option><option>NDWI</option><option>MNDWI</option><option>NDMI</option><option>LSWI</option><option>BSI</option><option>BAI</option><option>NDBI</option><option>NBR</option><option>NDSI</option><option>LST</option><option>VV</option><option>VH</option><option>VV_VH_RATIO</option><option>RVI</option></select></div>
+<div class="field full" id="pNDSIThresholdWrap" hidden><label for="pNDSIThreshold">Umbral de nieve NDSI</label><input id="pNDSIThreshold" type="number" min="-1" max="1" step="0.01" value="0.60"><small style="display:block;color:#9aacc7;margin-top:5px">Se clasifica como nieve cada píxel con NDSI ≥ 0.60. Disponible solo al seleccionar NDSI.</small></div><div class="field"><label for="pIndex">Índice / variable</label><select id="pIndex"><option>NDVI</option><option>EVI</option><option>SAVI</option><option>GCI</option><option>MSAVI</option><option>ARVI</option><option>NDRE</option><option>NDWI</option><option>MNDWI</option><option>NDMI</option><option>LSWI</option><option>BSI</option><option>BAI</option><option>NDBI</option><option>NBR</option><option>NDSI</option><option>LST</option><option>VV</option><option>VH</option><option>VV_VH_RATIO</option><option>RVI</option></select></div>
 <div class="field"><label for="pCloud">Nubosidad máx. (Landsat / S2, %)</label><input id="pCloud" type="number" min="0" max="100" step="1" value="30"></div>
 <div class="field full"><label for="pMethod">Método / procesamiento</label><select id="pMethod"><option>Serie anual y tendencia</option><option>Persistencia y frecuencia</option><option>Variación entre extremos</option><option>Clasificación de cambio (5 clases)</option><option>Comparación espectral</option><option>Indicadores ambientales y reporte PDF</option><option>CLC MapBiomas · clasificación anual</option><option>Matriz de transición CLC</option></select></div>
 </div>
