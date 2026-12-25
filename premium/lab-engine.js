@@ -317,6 +317,7 @@
         if(Number($("pEnd").value)>range[1]) $("pEnd").value=range[1];
         if(Number($("pStart").value)>Number($("pEnd").value)) $("pStart").value=range[0];
       }
+      window.dispatchEvent(new Event("gp:primary-params-changed"));
     };
     sensor?.addEventListener("change",()=>syncYears("sensor"));index?.addEventListener("change",()=>syncYears("index"));syncYears();
     const runButton=$("runMap");
