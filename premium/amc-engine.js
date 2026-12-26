@@ -48,7 +48,24 @@
     if (capas.includes("primary") && (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final)) {
       throw new Error("El criterio primario está activado, pero falta sensor, índice compatible o periodo válido. Completa el análisis principal o desactiva «Variable primaria» y ejecuta el AMC con los demás criterios.");
     }
-    const objective = $("amcObjective")?.value;
+    const rawObjective = $("amcObjective")?.value || document.querySelector("[data-amc-objective].active")?.dataset.amcObjective || "";
+    const objectiveAliases = {
+      "conservacion de ecosistemas":"conservacion",
+      "restauracion ecologica":"restauracion",
+      "aptitud_urbana":"expansion_urbana",
+      "aptitud para expansion urbana":"expansion_urbana",
+      "aptitud para expansion urbana (exploratoria)":"expansion_urbana",
+      "riesgo de deforestacion":"riesgo_deforestacion",
+      "riesgo / presion de deforestacion":"riesgo_deforestacion",
+      "conectividad ecologica":"conectividad_ecologica",
+      "aptitud agroforestal exploratoria":"aptitud_agroforestal",
+      "priorizacion para conservacion hidrica":"priorizacion_hidrica",
+      "conservacion hidrica":"priorizacion_hidrica",
+      "degradacion de cobertura vegetal":"degradacion_vegetal",
+      "degradacion vegetal":"degradacion_vegetal",
+      "presion antropica territorial":"presion_antropica"
+    };
+    const objective = objectiveAliases[String(rawObjective).trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")] || rawObjective;
     const year = Number($("amcYear")?.value);
     const scale = Number($("amcScale")?.value);
     if (!["conservacion", "restauracion", "expansion_urbana", "riesgo_deforestacion", "conectividad_ecologica", "aptitud_agroforestal", "priorizacion_hidrica", "degradacion_vegetal", "presion_antropica"].includes(objective)) throw new Error("Selecciona un objetivo AMC válido.");
