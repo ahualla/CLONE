@@ -45,8 +45,8 @@
       metodo: $("pMethod")?.value || null,
       orientacion_primaria: $("amcPrimaryDirection")?.value || "auto"
     };
-    if (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final) {
-      throw new Error("Configura primero un análisis primario válido: sensor, variable y periodo.");
+    if (capas.includes("primary") && (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final)) {
+      throw new Error("El criterio primario está activado, pero falta sensor, índice compatible o periodo válido. Completa el análisis principal o desactiva «Variable primaria» y ejecuta el AMC con los demás criterios.");
     }
     const objective = $("amcObjective")?.value;
     const year = Number($("amcYear")?.value);
@@ -245,6 +245,23 @@
     if(stateEl)stateEl.textContent=active.length<2?"Activa al menos dos criterios":total<=0?"Asigna pesos mayores que cero":"Los pesos se normalizan automáticamente al ejecutar";
     if(totalEl)totalEl.style.color=active.length>=2&&total>0?"#a9e8cb":"#f3c879";
   }
+  function primaryContextReady(){
+    const sensor=$("pSensor")?.value, index=$("pIndex");
+    const start=Number($("pStart")?.value), end=Number($("pEnd")?.value);
+    const selected=index?.options?.[index.selectedIndex];
+    return Boolean(sensor && index?.value && !selected?.disabled &&
+      Number.isInteger(start) && Number.isInteger(end) && start<=end);
+  }
+  function syncPrimaryAvailability(){
+    const check=document.querySelector('[data-amc-layer][value="primary"]');
+    const input=$("amc-w-primary");
+    if(!check)return;
+    const ready=primaryContextReady();
+    if(!ready)check.checked=false;
+    check.disabled=!ready;
+    if(input)input.disabled=!ready||!check.checked;
+    updateWeightSummary();
+  }
   function selectObjective(value,applyPreset=true){
     const select=$("amcObjective");
     if(!select||!objectivePresets[value])return;
@@ -254,9 +271,15 @@
     if(applyPreset){
       const preset=objectivePresets[value];
       Object.entries(preset).forEach(([key,weight])=>{const input=$("amc-w-"+key);if(input)input.value=weight;});
-      document.querySelectorAll("[data-amc-layer]").forEach(check=>{check.checked=true;const input=$("amc-w-"+check.value);if(input)input.disabled=false;});
+      const primaryReady=primaryContextReady();
+      document.querySelectorAll("[data-amc-layer]").forEach(check=>{
+        check.checked=check.value==="primary"?primaryReady:true;
+        const input=$("amc-w-"+check.value);
+        if(input)input.disabled=check.value==="primary"?!primaryReady:!check.checked;
+      });
       updateWeightSummary();
     }
+    syncPrimaryAvailability();
   }
   window.GPAMC = { run, selectObjective };
   document.addEventListener("DOMContentLoaded", () => {
@@ -273,6 +296,8 @@
     const calculate = $("amcRun");
     if (calculate) calculate.addEventListener("click", run);
     selectObjective($("amcObjective")?.value||"conservacion",false);
+    ["pSensor","pIndex","pStart","pEnd"].forEach(id=>$(id)?.addEventListener("change",syncPrimaryAvailability));
+    syncPrimaryAvailability();
     updateWeightSummary();
   });
 })();
