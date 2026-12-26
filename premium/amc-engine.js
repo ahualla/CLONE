@@ -49,23 +49,35 @@
       throw new Error("El criterio primario está activado, pero falta sensor, índice compatible o periodo válido. Completa el análisis principal o desactiva «Variable primaria» y ejecuta el AMC con los demás criterios.");
     }
     const rawObjective = $("amcObjective")?.value || document.querySelector("[data-amc-objective].active")?.dataset.amcObjective || "";
+    const normalizedObjective = String(rawObjective).trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
     const objectiveAliases = {
+      "conservacion":"conservacion",
       "conservacion de ecosistemas":"conservacion",
+      "restauracion":"restauracion",
       "restauracion ecologica":"restauracion",
-      "aptitud_urbana":"expansion_urbana",
+      "expansion urbana":"expansion_urbana",
+      "aptitud urbana":"expansion_urbana",
       "aptitud para expansion urbana":"expansion_urbana",
-      "aptitud para expansion urbana (exploratoria)":"expansion_urbana",
+      "aptitud para expansion urbana exploratoria":"expansion_urbana",
+      "riesgo deforestacion":"riesgo_deforestacion",
       "riesgo de deforestacion":"riesgo_deforestacion",
-      "riesgo / presion de deforestacion":"riesgo_deforestacion",
+      "riesgo presion de deforestacion":"riesgo_deforestacion",
+      "presion de deforestacion":"riesgo_deforestacion",
       "conectividad ecologica":"conectividad_ecologica",
+      "aptitud agroforestal":"aptitud_agroforestal",
       "aptitud agroforestal exploratoria":"aptitud_agroforestal",
+      "priorizacion hidrica":"priorizacion_hidrica",
       "priorizacion para conservacion hidrica":"priorizacion_hidrica",
       "conservacion hidrica":"priorizacion_hidrica",
-      "degradacion de cobertura vegetal":"degradacion_vegetal",
       "degradacion vegetal":"degradacion_vegetal",
+      "degradacion de cobertura vegetal":"degradacion_vegetal",
+      "presion antropica":"presion_antropica",
       "presion antropica territorial":"presion_antropica"
     };
-    const objective = objectiveAliases[String(rawObjective).trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")] || rawObjective;
+    const objective = objectiveAliases[normalizedObjective];
+    if (!objective) throw new Error("El objetivo AMC seleccionado no coincide con los nueve objetivos disponibles. Vuelve a seleccionarlo.");
     const year = Number($("amcYear")?.value);
     const scale = Number($("amcScale")?.value);
     if (!["conservacion", "restauracion", "expansion_urbana", "riesgo_deforestacion", "conectividad_ecologica", "aptitud_agroforestal", "priorizacion_hidrica", "degradacion_vegetal", "presion_antropica"].includes(objective)) throw new Error("Selecciona un objetivo AMC válido.");
