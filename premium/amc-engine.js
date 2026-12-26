@@ -62,7 +62,7 @@
       const range=windows[base.sensor];
       if(!range || base.anio_inicio<range[0] || base.anio_final>range[1]) throw new Error("El periodo no coincide con la disponibilidad de "+base.sensor+". Rango: "+(range?range.join("–"):"no disponible")+".");
       const radar=base.sensor==="Sentinel 1";
-      const allowed=radar?["VV","VH","VV_VH_RATIO","RVI"]:["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","NDSI","BAI","BSI","NBR","NDBI",...(base.sensor.startsWith("Landsat")?["LST"]:[])];
+      const allowed=radar?["VV","VH","VV_VH_RATIO","RVI"]:["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","NDSI","BAI","BSI","NBR",...(base.sensor==="Sentinel 3"?[]:["NDBI"]),...(base.sensor.startsWith("Landsat")?["LST"]:[])];
       if(!allowed.includes(String(base.indice).toUpperCase())) throw new Error(base.indice+" no es compatible con "+base.sensor+". Selecciona una variable compatible.");
     }
     const rawObjective = $("amcObjective")?.value || document.querySelector("[data-amc-objective].active")?.dataset.amcObjective || "";
@@ -343,7 +343,7 @@
     }
     [...sensor.options].forEach(o=>o.hidden=family.value==="landsat"?!o.value.startsWith("Landsat"):!o.value.startsWith("Sentinel"));
     if(!sensor.value.startsWith(family.value==="landsat"?"Landsat":"Sentinel"))sensor.value=family.value==="landsat"?"Landsat 8":"Sentinel 2";
-    const chosen=sensor.value,radar=chosen==="Sentinel 1",allowed=radar?["VV","VH","VV_VH_RATIO","RVI"]:[...OPTICAL_INDICES,...(chosen.startsWith("Landsat")?["LST"]:[])];
+    const chosen=sensor.value,radar=chosen==="Sentinel 1",allowed=radar?["VV","VH","VV_VH_RATIO","RVI"]:OPTICAL_INDICES.filter(v=>chosen!=="Sentinel 3"||v!=="NDBI").concat(chosen.startsWith("Landsat")?["LST"]:[]);
     const old=index.value;
     index.innerHTML=allowed.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
     if(allowed.includes(old))index.value=old;
