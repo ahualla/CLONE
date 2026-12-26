@@ -209,7 +209,7 @@ body{display:flex;flex-direction:column;min-height:0}
 <div class="amc-layer"><input id="amc-check-water" type="checkbox" data-amc-layer value="water" checked><label class="amc-name" for="amc-check-water">Agua superficial · JRC</label><input class="amc-weight" id="amc-w-water" aria-label="Peso de agua superficial" type="number" min="0" max="100" value="10"></div>
 <div class="amc-layer"><input id="amc-check-deforestation" type="checkbox" data-amc-layer value="deforestation" checked><label class="amc-name" for="amc-check-deforestation">Pérdida de vegetación · MapBiomas</label><input class="amc-weight" id="amc-w-deforestation" aria-label="Peso de pérdida de vegetación" type="number" min="0" max="100" value="15"></div>
 <div class="amc-layer"><input id="amc-check-slope" type="checkbox" data-amc-layer value="slope" checked><label class="amc-name" for="amc-check-slope">Pendiente del terreno · SRTM</label><input class="amc-weight" id="amc-w-slope" aria-label="Peso de pendiente" type="number" min="0" max="100" value="10"></div>
-<div class="amc-layer"><input id="amc-check-primary" type="checkbox" data-amc-layer value="primary" checked><label class="amc-name" for="amc-check-primary">Variable primaria del geovisor · índice y periodo seleccionado</label><input class="amc-weight" id="amc-w-primary" aria-label="Peso de variable primaria" type="number" min="0" max="100" value="15"></div>
+<div class="amc-layer"><input id="amc-check-primary" type="checkbox" data-amc-layer value="primary"><label class="amc-name" for="amc-check-primary">Variable primaria del geovisor · índice y periodo seleccionado</label><input class="amc-weight" id="amc-w-primary" aria-label="Peso de variable primaria" type="number" min="0" max="100" value="15"></div>
 </div>
 <div class="amc-weight-summary"><span>Pesos activos</span><strong id="amcWeightTotal">100 %</strong><small id="amcWeightState">Distribución inicial de ponderaciones</small></div>
 <p class="amc-help">Los pesos se normalizan automáticamente entre los criterios activos. Selecciona al menos dos. Las capas tienen resoluciones y fechas de referencia diferentes; revisa la ficha de fuentes antes de interpretar el resultado.</p>
@@ -332,7 +332,7 @@ body{display:flex;flex-direction:column;min-height:0}
 })();
 </script>
 <script src="lab-engine.js?v=20261225-missions-export-v2"></script>
-<script src="amc-engine.js?v=20261225-science-report-v1"></script>
+<script src="amc-engine.js?v=20261226-amc-reliability-v1"></script>
 <script src="lab-quality-suite.js?v=20261225-quality-suite-v1"></script>
 <script src="lab-complementary-suite.js?v=20261225-complementary-v1"></script>
 <style>.map-focus{grid-template-columns:0 minmax(0,1fr)!important}.map-focus .sidebar{display:none}/* Reglas finales: priorizar una columna legible y evitar el recorte lateral */
