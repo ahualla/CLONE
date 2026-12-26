@@ -18,8 +18,16 @@
     let geometry = bridge?.getGeometry?.() || frame?.contentWindow?.ultimaConsultaGeoespacial?.geometria || null;
     if (!geometry) throw new Error("Primero delimita y consulta un área en el mapa integrado.");
     if (geometry.type === "Feature") geometry = geometry.geometry;
-    if (!geometry || !["Polygon", "MultiPolygon", "GeometryCollection"].includes(geometry.type)) {
-      throw new Error("La geometría heredada no es un Polygon o MultiPolygon válido. Vuelve a consultar el área en el geovisor.");
+    if (geometry && geometry.type === "FeatureCollection") {
+      const valid = (geometry.features || []).filter(f => f && f.geometry && ["Polygon","MultiPolygon","GeometryCollection"].includes(f.geometry.type));
+      if (!valid.length) throw new Error("La selección ANP/ACP/ACR no contiene polígonos GeoJSON válidos. Vuelve a seleccionar el área.");
+      geometry = {type:"FeatureCollection",features:valid};
+    } else if (geometry && geometry.type === "Feature") {
+      if (!geometry.geometry) throw new Error("La entidad seleccionada no contiene geometría.");
+      geometry = geometry.geometry;
+    }
+    if (!geometry || !["Polygon", "MultiPolygon", "GeometryCollection", "FeatureCollection"].includes(geometry.type)) {
+      throw new Error("El área seleccionada no tiene una geometría Polygon, MultiPolygon o FeatureCollection válida.");
     }
     const areaLabel = $("amcBaseArea"), areaState = $("amcContextState");
     if (areaLabel) areaLabel.textContent = "Área delimitada y consultada en el geovisor";
@@ -37,16 +45,25 @@
     if (Object.values(pesos).filter(x => x > 0).length < 2) throw new Error("Asigna pesos mayores que cero a por lo menos dos criterios activos.");
     if (Object.values(pesos).reduce((sum, value) => sum + value, 0) <= 0) throw new Error("La suma de ponderaciones debe ser mayor que cero.");
     const base = {
-      sensor: $("pSensor")?.value || null,
-      indice: $("pIndex")?.value || null,
-      anio_inicio: Number($("pStart")?.value),
-      anio_final: Number($("pEnd")?.value),
-      nubosidad_max: $("pSensor")?.value === "Sentinel 1" || $("pCloud")?.value === "" ? null : Number($("pCloud")?.value),
-      metodo: $("pMethod")?.value || null,
+      sensor: $("amcSensor")?.value || $("pSensor")?.value || null,
+      familia: $("amcSensorFamily")?.value || null,
+      indice: $("amcIndex")?.value || $("pIndex")?.value || null,
+      anio_inicio: Number($("amcStart")?.value || $("pStart")?.value),
+      anio_final: Number($("amcEnd")?.value || $("pEnd")?.value),
+      nubosidad_max: $("amcSensor")?.value === "Sentinel 1" || $("amcSensor")?.value === "Sentinel 3" ? null : Number($("amcCloud")?.value ?? $("pCloud")?.value ?? 80),
+      metodo: $("amcMethod")?.value || $("pMethod")?.value || "mediana_anual",
       orientacion_primaria: $("amcPrimaryDirection")?.value || "auto"
     };
-    if (capas.includes("primary") && (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final)) {
-      throw new Error("El criterio primario está activado, pero falta sensor, índice compatible o periodo válido. Completa el análisis principal o desactiva «Variable primaria» y ejecuta el AMC con los demás criterios.");
+    if (capas.includes("primary")) {
+      if (!base.sensor || !base.indice || !Number.isInteger(base.anio_inicio) || !Number.isInteger(base.anio_final) || base.anio_inicio > base.anio_final) {
+        throw new Error("Completa sensor, índice y periodo del contexto satelital AMC.");
+      }
+      const windows={"Landsat 5":[1984,2011],"Landsat 7":[1999,2024],"Landsat 8":[2013,2026],"Landsat 9":[2021,2026],"Sentinel 1":[2014,2026],"Sentinel 2":[2015,2026],"Sentinel 3":[2016,2026]};
+      const range=windows[base.sensor];
+      if(!range || base.anio_inicio<range[0] || base.anio_final>range[1]) throw new Error("El periodo no coincide con la disponibilidad de "+base.sensor+". Rango: "+(range?range.join("–"):"no disponible")+".");
+      const radar=base.sensor==="Sentinel 1";
+      const allowed=radar?["VV","VH","VV_VH_RATIO","RVI"]:["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","NDSI","BAI","BSI","NBR",...(base.sensor==="Sentinel 3"?[]:["NDBI"]),...(base.sensor.startsWith("Landsat")?["LST"]:[])];
+      if(!allowed.includes(String(base.indice).toUpperCase())) throw new Error(base.indice+" no es compatible con "+base.sensor+". Selecciona una variable compatible.");
     }
     const rawObjective = $("amcObjective")?.value || document.querySelector("[data-amc-objective].active")?.dataset.amcObjective || "";
     const normalizedObjective = String(rawObjective).trim().toLowerCase()
@@ -310,7 +327,44 @@
     }
     syncPrimaryAvailability();
   }
-  window.GPAMC = { run, selectObjective };
+  const SENSOR_WINDOWS={"Landsat 5":[1984,2011],"Landsat 7":[1999,2024],"Landsat 8":[2013,2026],"Landsat 9":[2021,2026],"Sentinel 1":[2014,2026],"Sentinel 2":[2015,2026],"Sentinel 3":[2016,2026]};
+  const OPTICAL_INDICES=["NDVI","EVI","SAVI","GCI","MSAVI","ARVI","NDRE","NDWI","MNDWI","NDMI","LSWI","NDSI","BAI","BSI","NBR","NDBI"];
+  function configureSensorControls(preferInherited=true){
+    const family=$("amcSensorFamily"),sensor=$("amcSensor"),index=$("amcIndex");
+    if(!family||!sensor||!index)return;
+    const inherited=$("pSensor")?.value||"";
+    if(preferInherited && inherited){
+      if(/sentinel/i.test(inherited)) family.value="sentinel";
+      else if(/landsat/i.test(inherited)) family.value="landsat";
+      const match=[...sensor.options].find(o=>o.value.toLowerCase()===inherited.toLowerCase());
+      if(match)sensor.value=match.value;
+      else if(/sentinel/i.test(inherited))sensor.value="Sentinel 2";
+      else if(/landsat/i.test(inherited))sensor.value="Landsat 8";
+    }
+    [...sensor.options].forEach(o=>o.hidden=family.value==="landsat"?!o.value.startsWith("Landsat"):!o.value.startsWith("Sentinel"));
+    if(!sensor.value.startsWith(family.value==="landsat"?"Landsat":"Sentinel"))sensor.value=family.value==="landsat"?"Landsat 8":"Sentinel 2";
+    const chosen=sensor.value,radar=chosen==="Sentinel 1",allowed=radar?["VV","VH","VV_VH_RATIO","RVI"]:OPTICAL_INDICES.filter(v=>chosen!=="Sentinel 3"||v!=="NDBI").concat(chosen.startsWith("Landsat")?["LST"]:[]);
+    const old=index.value;
+    index.innerHTML=allowed.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
+    if(allowed.includes(old))index.value=old;
+    else if(preferInherited && $("pIndex")?.value && allowed.includes($("pIndex").value.toUpperCase()))index.value=$("pIndex").value.toUpperCase();
+    else index.value=radar?"VV":"NDVI";
+    const [min,max]=SENSOR_WINDOWS[chosen];
+    $("amcStart").min=min;$("amcStart").max=max;$("amcEnd").min=min;$("amcEnd").max=max;
+    const inheritedStart=Number($("pStart")?.value),inheritedEnd=Number($("pEnd")?.value);
+    if(preferInherited && Number.isInteger(inheritedStart) && inheritedStart>=min && inheritedStart<=max)$("amcStart").value=inheritedStart;
+    else if(!Number($("amcStart").value)||Number($("amcStart").value)<min||Number($("amcStart").value)>max)$("amcStart").value=min;
+    if(preferInherited && Number.isInteger(inheritedEnd) && inheritedEnd>=min && inheritedEnd<=max)$("amcEnd").value=inheritedEnd;
+    else if(!Number($("amcEnd").value)||Number($("amcEnd").value)>max||Number($("amcEnd").value)<min)$("amcEnd").value=max;
+    $("amcCloud").disabled=radar||chosen==="Sentinel 3";
+    $("amcSensorHelp").textContent=chosen+" · disponibilidad "+min+"–"+max+". Índices filtrados según las bandas disponibles.";
+    if($("amcBaseSensor"))$("amcBaseSensor").textContent=chosen;
+    if($("amcBaseIndex"))$("amcBaseIndex").textContent=index.value;
+    if($("amcBasePeriod"))$("amcBasePeriod").textContent=$("amcStart").value+"–"+$("amcEnd").value;
+    if($("amcBaseCloud"))$("amcBaseCloud").textContent=radar||chosen==="Sentinel 3"?"No aplica":$("amcCloud").value+" %";
+    if($("amcBaseMethod"))$("amcBaseMethod").textContent=$("amcMethod").selectedOptions[0]?.textContent||"—";
+  }
+  window.GPAMC = { run, selectObjective, configureSensorControls };
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-amc-objective]").forEach(card=>card.addEventListener("click",()=>selectObjective(card.dataset.amcObjective,true)));
     $("amcObjective")?.addEventListener("change",event=>selectObjective(event.target.value,true));
@@ -325,6 +379,11 @@
     const calculate = $("amcRun");
     if (calculate) calculate.addEventListener("click", run);
     selectObjective($("amcObjective")?.value||"conservacion",false);
+    configureSensorControls(true);
+    $("amcSensorFamily")?.addEventListener("change",()=>configureSensorControls(false));
+    $("amcSensor")?.addEventListener("change",()=>configureSensorControls(false));
+    ["amcIndex","amcStart","amcEnd","amcCloud","amcMethod"].forEach(id=>$(id)?.addEventListener("change",()=>configureSensorControls(false)));
+    ["pSensor","pIndex","pStart","pEnd"].forEach(id=>$(id)?.addEventListener("change",()=>configureSensorControls(true)));
     ["pSensor","pIndex","pStart","pEnd"].forEach(id=>$(id)?.addEventListener("change",syncPrimaryAvailability));
     syncPrimaryAvailability();
     updateWeightSummary();
