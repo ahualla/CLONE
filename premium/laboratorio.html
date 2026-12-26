@@ -165,6 +165,22 @@ body{display:flex;flex-direction:column;min-height:0}
 <button class="module module-wide" data-module="reports">▧ Reportes científicos y exportaciones<small>Informes técnicos, mapas y productos descargables</small></button>
 </div></div>
 <section class="panel" id="standardPanel"><h2 id="moduleTitle">Análisis multitemporal</h2><p id="moduleDescription">Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.</p>
+<div class="amc-editable-context" id="amcEditableContext">
+<div class="amc-context-edit-head"><strong>CONFIGURACIÓN SATELITAL DEL AMC</strong><span>Editable · independiente del panel principal</span></div>
+<div class="formgrid">
+<div class="field"><label for="amcSensorFamily">Familia satelital</label><select id="amcSensorFamily"><option value="landsat">Familia Landsat</option><option value="sentinel">Familia Sentinel</option></select></div>
+<div class="field"><label for="amcSensor">Sensor / misión</label><select id="amcSensor">
+<option value="Landsat 5">Landsat 5 TM</option><option value="Landsat 7">Landsat 7 ETM+</option><option value="Landsat 8">Landsat 8 OLI/TIRS</option><option value="Landsat 9">Landsat 9 OLI-2/TIRS-2</option>
+<option value="Sentinel 1">Sentinel-1 SAR</option><option value="Sentinel 2">Sentinel-2 MSI</option><option value="Sentinel 3">Sentinel-3 OLCI</option></select></div>
+<div class="field"><label for="amcIndex">Índice / variable</label><select id="amcIndex"></select></div>
+<div class="field"><label for="amcMethod">Método / producto</label><select id="amcMethod"><option value="mediana_anual">Composición anual · mediana</option><option value="mediana_periodo">Composición multianual · mediana</option><option value="percentil">Composición por percentil</option></select></div>
+<div class="field"><label for="amcStart">Año inicial</label><input id="amcStart" type="number" min="1984" max="2026"></div>
+<div class="field"><label for="amcEnd">Año final</label><input id="amcEnd" type="number" min="1984" max="2026"></div>
+<div class="field"><label for="amcCloud">Nubosidad máxima (%)</label><input id="amcCloud" type="number" min="0" max="100" step="1" value="80"></div>
+<div class="field"><label for="amcPrimaryDirection">Orientación del criterio</label><select id="amcPrimaryDirection"><option value="auto">Automática según variable</option><option value="alto">Valores altos = mayor prioridad</option><option value="bajo">Valores bajos = mayor prioridad</option></select></div>
+</div>
+<p class="amc-help" id="amcSensorHelp">Elige libremente familia, misión, variable y periodo. Los rangos se ajustan a la disponibilidad de cada sensor.</p>
+</div>
 <div class="formgrid">
 <div class="field full"><label for="pSensor">Serie satelital</label><select id="pSensor"><option value="Landsat" selected>Landsat · serie automática completa (1985–2026)</option><option value="Landsat 5">Landsat 5 · TM (1985–2011)</option><option value="Landsat 7">Landsat 7 · ETM+ (1999–2024)</option><option value="Landsat 8">Landsat 8 · OLI/TIRS (2013–2026)</option><option value="Landsat 9">Landsat 9 · OLI-2/TIRS-2 (2021–2026)</option><option value="Sentinel">Sentinel-2 · serie óptica (2015–2026)</option><option value="Sentinel 1">Sentinel-1 · serie radar (2014–2026)</option></select></div>
 <div class="field"><label for="pStart">Año inicial</label><input id="pStart" type="number" min="1985" max="2026" value="1985"></div>
@@ -372,4 +388,11 @@ body{display:flex;flex-direction:column;min-height:0}
 @media(max-width:680px){.lqs-head{flex-direction:column}.lqs-actions .btn{flex:1 1 100%}}
 
 </style>
-</body></html>
+
+<style>
+.amc-editable-context{margin:14px 0 18px;padding:14px;border:1px solid rgba(123,164,208,.35);border-radius:14px;background:rgba(8,24,43,.58)}
+.amc-context-edit-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:11px;letter-spacing:.08em;color:#a9d9ff}
+.amc-context-edit-head span{font-size:10px;letter-spacing:0;color:#8fe0b7}
+.amc-editable-context .formgrid{margin:0;gap:10px}
+.amc-editable-context input,.amc-editable-context select{width:100%;min-width:0}
+</style></body></html>
